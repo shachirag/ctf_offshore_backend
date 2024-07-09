@@ -1,0 +1,137 @@
+extend type Query {
+  seller: SellerLoginResponse!
+  approvelStatus: ApprovelStatusResponse!
+}
+
+extend type Mutation {
+  sellerLoginResponse(input: SellerLoginRequestInput!): SellerLoginResponse!
+  sellerSignup(input: SignUpRequestInput!): Response!
+  sellerVerifyOtpForSignup(
+    input: VerifyOtpForSignUpRequestInput!
+  ): SellerLoginResponse
+  sellerForgotPassword(input: ForgotPasswordRequestInput!): Response!
+  sellerVerifyOtpForResetPassword(
+    input: VerifyOtpForResetPasswordRequestInput!
+  ): Response!
+  sellerResetPassword(input: ResetPasswordRequestInput!): Response!
+  sellerChangePassword(input: ChangePasswordRequestInput!): Response!
+  sellerEditProfile(input: SellerEditProfileRequestInput!): Response!
+}
+
+input SellerLoginRequestInput {
+  email: String!
+  password: String!
+}
+
+input SellerEditProfileRequestInput {
+  editSignUpReqInfo: EditSignupInfo!
+  editPersonalReqInfo: EditPersonalInfo!
+  editCompanyReqInfo: EditCompanyInfo!
+}
+
+input SignUpRequestInput {
+  email: String!
+}
+
+type SellerLoginResponse {
+  id: ID!
+  signUpInfo: LoginSignupInfo!
+  personalInfo: LoginPersonalInfo!
+  companyInfo: LoginCompanyInfo!
+  token: String!
+}
+
+input VerifyOtpForSignUpRequestInput {
+  signUpInfoReq: SignupInfoInput!
+  personalInfoReq: PersonalInfoInput!
+  companyInfoReq: CompanyInfoInput!
+  otp: String!
+}
+
+input SignupInfoInput {
+  name: String!
+  email: String!
+  phoneNumber: PhoneNumberInput!
+  password: String!
+}
+
+input PersonalInfoInput {
+  address: String!
+  bio: String!
+  image: Upload
+}
+
+input CompanyInfoInput {
+  name: String
+  website: String
+  state: String!
+  ein: String!
+  stateLicenseNumber: String!
+  federalLicenseNumber: String!
+  species: [String!]!
+  logo: Upload
+}
+
+input PhoneNumberInput {
+  dialCode: String!
+  number: String!
+  countryCode: String!
+}
+
+input EditSignupInfo {
+  name: String!
+  phoneNumber: PhoneNumberInput!
+}
+
+input EditPersonalInfo {
+  address: String!
+  bio: String!
+  oldProfileImageUrl: String!
+  newProfileImageFile: Upload
+}
+
+input EditCompanyInfo {
+  name: String!
+  website: String!
+  state: String!
+  ein: String!
+  stateLicenseNumber: String!
+  federalLicenseNumber: String!
+  species: [String!]!
+  oldLogoUrl: String!
+  newLogoFile: Upload
+}
+
+type LoginSignupInfo {
+  name: String!
+  email: String!
+  phoneNumber: PhoneNumber!
+}
+
+type LoginPersonalInfo {
+  address: String!
+  bio: String!
+  image: String!
+}
+
+type LoginCompanyInfo {
+  name: String
+  website: String
+  state: String!
+  ein: String!
+  stateLicenseNumber: String!
+  federalLicenseNumber: String!
+  species: [String!]!
+  logo: String
+}
+
+type PhoneNumber {
+  dialCode: String!
+  number: String!
+  countryCode: String!
+}
+
+type ApprovelStatusResponse {
+  id: ID!
+  approvelStatus: String!
+}

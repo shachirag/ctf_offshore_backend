@@ -3,7 +3,7 @@ package main
 import (
 	"ctfOffShore/app"
 	"ctfOffShore/database"
-	graph "laughifi/graph/resolvers"
+	graph "ctfOffShore/graph/resolvers"
 	"ctfOffShore/middleware"
 	"log"
 	"net/http"

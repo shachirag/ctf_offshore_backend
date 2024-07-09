@@ -2,25 +2,255 @@
 
 package model
 
+import (
+	"github.com/99designs/gqlgen/graphql"
+)
+
+type ApprovelStatusResponse struct {
+	ID             string `json:"id"`
+	ApprovelStatus string `json:"approvelStatus"`
+}
+
+type ChangePasswordRequestInput struct {
+	CurrentPassword string `json:"currentPassword"`
+	NewPassword     string `json:"newPassword"`
+	ConfirmPassword string `json:"confirmPassword"`
+}
+
+type CompanyInfoData struct {
+	Name                 *string  `json:"name,omitempty"`
+	Website              *string  `json:"website,omitempty"`
+	Logo                 *string  `json:"logo,omitempty"`
+	Species              []string `json:"species"`
+	State                string   `json:"state"`
+	StateLicenseNumber   string   `json:"stateLicenseNumber"`
+	FederalLicenseNumber string   `json:"federalLicenseNumber"`
+}
+
+type CompanyInfoInput struct {
+	Name                 *string         `json:"name,omitempty"`
+	Website              *string         `json:"website,omitempty"`
+	State                string          `json:"state"`
+	Ein                  string          `json:"ein"`
+	StateLicenseNumber   string          `json:"stateLicenseNumber"`
+	FederalLicenseNumber string          `json:"federalLicenseNumber"`
+	Species              []string        `json:"species"`
+	Logo                 *graphql.Upload `json:"logo,omitempty"`
+}
+
+type EditCompanyInfo struct {
+	Name                 string          `json:"name"`
+	Website              string          `json:"website"`
+	State                string          `json:"state"`
+	Ein                  string          `json:"ein"`
+	StateLicenseNumber   string          `json:"stateLicenseNumber"`
+	FederalLicenseNumber string          `json:"federalLicenseNumber"`
+	Species              []string        `json:"species"`
+	OldLogoURL           string          `json:"oldLogoUrl"`
+	NewLogoFile          *graphql.Upload `json:"newLogoFile,omitempty"`
+}
+
+type EditFishInventoryRequestInput struct {
+	SpeciesName  string          `json:"speciesName"`
+	BuyerPrice   float64         `json:"buyerPrice"`
+	SellerPrice  float64         `json:"sellerPrice"`
+	OldImageURL  string          `json:"oldImageUrl"`
+	NewImageFile *graphql.Upload `json:"newImageFile,omitempty"`
+}
+
+type EditPersonalInfo struct {
+	Address             string          `json:"address"`
+	Bio                 string          `json:"bio"`
+	OldProfileImageURL  string          `json:"oldProfileImageUrl"`
+	NewProfileImageFile *graphql.Upload `json:"newProfileImageFile,omitempty"`
+}
+
+type EditProfileRequestInput struct {
+	FirstName           string          `json:"firstName"`
+	LastName            string          `json:"lastName"`
+	OldProfileImageURL  string          `json:"oldProfileImageUrl"`
+	NewProfileImageFile *graphql.Upload `json:"newProfileImageFile,omitempty"`
+}
+
+type EditSignupInfo struct {
+	Name        string            `json:"name"`
+	PhoneNumber *PhoneNumberInput `json:"phoneNumber"`
+}
+
+type FishInventories struct {
+	ID              string  `json:"id"`
+	SpeciesName     string  `json:"speciesName"`
+	BuyerPrice      float64 `json:"buyerPrice"`
+	SellerPrice     float64 `json:"sellerPrice"`
+	Image           string  `json:"image"`
+	QuantityInStock float64 `json:"quantityInStock"`
+}
+
+type FishInventory struct {
+	ID          string `json:"id"`
+	SpeciesName string `json:"speciesName"`
+	BuyerPrice  int    `json:"buyerPrice"`
+	SellerPrice int    `json:"sellerPrice"`
+	Image       string `json:"image"`
+}
+
+type FishInventoryRequestInput struct {
+	SpeciesName string          `json:"speciesName"`
+	BuyerPrice  int             `json:"buyerPrice"`
+	SellerPrice int             `json:"sellerPrice"`
+	Image       *graphql.Upload `json:"image,omitempty"`
+}
+
+type ForgotPasswordRequestInput struct {
+	Email string `json:"email"`
+}
+
+type LoginCompanyInfo struct {
+	Name                 *string  `json:"name,omitempty"`
+	Website              *string  `json:"website,omitempty"`
+	State                string   `json:"state"`
+	Ein                  string   `json:"ein"`
+	StateLicenseNumber   string   `json:"stateLicenseNumber"`
+	FederalLicenseNumber string   `json:"federalLicenseNumber"`
+	Species              []string `json:"species"`
+	Logo                 *string  `json:"logo,omitempty"`
+}
+
+type LoginPersonalInfo struct {
+	Address string `json:"address"`
+	Bio     string `json:"bio"`
+	Image   string `json:"image"`
+}
+
+type LoginRequestInput struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type LoginResponse struct {
+	ID        string `json:"id"`
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
+	Email     string `json:"email"`
+	Image     string `json:"image"`
+	CreatedAt string `json:"createdAt"`
+	UpdatedAt string `json:"updatedAt"`
+	Token     string `json:"token"`
+}
+
+type LoginSignupInfo struct {
+	Name        string       `json:"name"`
+	Email       string       `json:"email"`
+	PhoneNumber *PhoneNumber `json:"phoneNumber"`
+}
+
 type Mutation struct {
 }
 
-type NewTodo struct {
-	Text   string `json:"text"`
-	UserID string `json:"userId"`
+type PersonalInfoData struct {
+	Name        string       `json:"name"`
+	Email       string       `json:"email"`
+	Image       string       `json:"image"`
+	PhoneNumber *PhoneNumber `json:"phoneNumber"`
+	Address     string       `json:"address"`
+	Bio         string       `json:"bio"`
+}
+
+type PersonalInfoInput struct {
+	Address string          `json:"address"`
+	Bio     string          `json:"bio"`
+	Image   *graphql.Upload `json:"image,omitempty"`
+}
+
+type PhoneNumber struct {
+	DialCode    string `json:"dialCode"`
+	Number      string `json:"number"`
+	CountryCode string `json:"countryCode"`
+}
+
+type PhoneNumberInput struct {
+	DialCode    string `json:"dialCode"`
+	Number      string `json:"number"`
+	CountryCode string `json:"countryCode"`
 }
 
 type Query struct {
 }
 
-type Todo struct {
-	ID   string `json:"id"`
-	Text string `json:"text"`
-	Done bool   `json:"done"`
-	User *User  `json:"user"`
+type ResendOtpRequestInput struct {
+	Email string `json:"email"`
 }
 
-type User struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+type ResetPasswordRequestInput struct {
+	Email           string `json:"email"`
+	NewPassword     string `json:"newPassword"`
+	ConfirmPassword string `json:"confirmPassword"`
+}
+
+type Response struct {
+	Message string `json:"message"`
+}
+
+type SellerEditProfileRequestInput struct {
+	EditSignUpReqInfo   *EditSignupInfo   `json:"editSignUpReqInfo"`
+	EditPersonalReqInfo *EditPersonalInfo `json:"editPersonalReqInfo"`
+	EditCompanyReqInfo  *EditCompanyInfo  `json:"editCompanyReqInfo"`
+}
+
+type SellerLoginRequestInput struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type SellerLoginResponse struct {
+	ID           string             `json:"id"`
+	SignUpInfo   *LoginSignupInfo   `json:"signUpInfo"`
+	PersonalInfo *LoginPersonalInfo `json:"personalInfo"`
+	CompanyInfo  *LoginCompanyInfo  `json:"companyInfo"`
+	Token        string             `json:"token"`
+}
+
+type SellerRequest struct {
+	ID           string            `json:"id"`
+	PersonalInfo *PersonalInfoData `json:"personalInfo"`
+	CompanyInfo  *CompanyInfoData  `json:"companyInfo"`
+}
+
+type SellerRequests struct {
+	ID          string       `json:"id"`
+	RequestID   string       `json:"requestId"`
+	Name        string       `json:"name"`
+	Ein         string       `json:"ein"`
+	PhoneNumber *PhoneNumber `json:"phoneNumber"`
+}
+
+type SellerRequestsPaginationResponse struct {
+	Total          int               `json:"total"`
+	PerPage        int               `json:"perPage"`
+	CurrentPage    int               `json:"currentPage"`
+	TotalPages     int               `json:"totalPages"`
+	SellerRequests []*SellerRequests `json:"sellerRequests"`
+}
+
+type SignUpRequestInput struct {
+	Email string `json:"email"`
+}
+
+type SignupInfoInput struct {
+	Name        string            `json:"name"`
+	Email       string            `json:"email"`
+	PhoneNumber *PhoneNumberInput `json:"phoneNumber"`
+	Password    string            `json:"password"`
+}
+
+type VerifyOtpForResetPasswordRequestInput struct {
+	Email string `json:"email"`
+	Otp   string `json:"otp"`
+}
+
+type VerifyOtpForSignUpRequestInput struct {
+	SignUpInfoReq   *SignupInfoInput   `json:"signUpInfoReq"`
+	PersonalInfoReq *PersonalInfoInput `json:"personalInfoReq"`
+	CompanyInfoReq  *CompanyInfoInput  `json:"companyInfoReq"`
+	Otp             string             `json:"otp"`
 }

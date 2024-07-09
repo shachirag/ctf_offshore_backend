@@ -1,0 +1,42 @@
+extend type Mutation {
+  fishInventory(input: FishInventoryRequestInput!): Response!
+  editFishInventory(id: ID!, input: EditFishInventoryRequestInput!): Response!
+  deleteCategory(id: ID!): Response!
+}
+
+input FishInventoryRequestInput {
+  speciesName: String!
+  buyerPrice: Int!
+  sellerPrice: Int!
+  image: Upload
+}
+
+input EditFishInventoryRequestInput {
+  speciesName: String!
+  buyerPrice: Float!
+  sellerPrice: Float!
+  oldImageUrl: String!
+  newImageFile: Upload
+}
+
+extend type Query {
+  getFishInventories: [FishInventories!]!
+  getFishInventory(id: ID!): FishInventory!
+}
+
+type FishInventory {
+  id: ID!
+  speciesName: String!
+  buyerPrice: Int!
+  sellerPrice: Int!
+  image: String!
+}
+
+type FishInventories {
+  id: ID!
+  speciesName: String!
+  buyerPrice: Float!
+  sellerPrice: Float!
+  image: String!
+  quantityInStock: Float!
+}

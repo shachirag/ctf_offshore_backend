@@ -1,0 +1,69 @@
+scalar Upload
+
+extend type Query {
+  admin: LoginResponse!
+}
+
+extend type Mutation {
+  AdminLoginResponseogin(input: LoginRequestInput!): LoginResponse!
+  forgotPassword(input: ForgotPasswordRequestInput!): Response!
+  verifyOtpForResetPassword(
+    input: VerifyOtpForResetPasswordRequestInput!
+  ): Response!
+  resetPassword(input: ResetPasswordRequestInput!): Response!
+  changePassword(input: ChangePasswordRequestInput!): Response!
+  editProfile(input: EditProfileRequestInput!): Response!
+  resendOtp(input: ResendOtpRequestInput!): Response!
+}
+
+input LoginRequestInput {
+  email: String!
+  password: String!
+}
+
+input EditProfileRequestInput {
+  firstName: String!
+  lastName: String!
+  oldProfileImageUrl: String!
+  newProfileImageFile: Upload
+}
+
+type LoginResponse {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  image: String!
+  createdAt: String!
+  updatedAt: String!
+  token: String!
+}
+
+type Response {
+  message: String!
+}
+
+input ForgotPasswordRequestInput {
+  email: String!
+}
+
+input VerifyOtpForResetPasswordRequestInput {
+  email: String!
+  otp: String!
+}
+
+input ResetPasswordRequestInput {
+  email: String!
+  newPassword: String!
+  confirmPassword: String!
+}
+
+input ChangePasswordRequestInput {
+  currentPassword: String!
+  newPassword: String!
+  confirmPassword: String!
+}
+
+input ResendOtpRequestInput {
+  email: String!
+}

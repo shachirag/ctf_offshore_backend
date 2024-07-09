@@ -1,0 +1,45 @@
+package sellerRequests
+
+import (
+	"context"
+	"ctfOffShore/database"
+	"ctfOffShore/graph/model"
+	"time"
+
+	"github.com/vektah/gqlparser/v2/gqlerror"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+func ChangeStatus(ctx context.Context, db *database.DB, sellerId string) (*model.Response, error) {
+	var (
+		sellerColl = db.GetCollection("seller")
+	)
+
+	sellerObjId, err := primitive.ObjectIDFromHex(sellerId)
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid wouldYouRather Id")
+	}
+
+	filter := bson.M{"_id": sellerObjId}
+
+	update := bson.M{
+		"$set": bson.M{
+			"status":    "approved",
+			"updatedAt": time.Now().UTC(),
+		},
+	}
+
+	updateRes, err := sellerColl.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to update seller status")
+	}
+
+	if updateRes.MatchedCount == 0 {
+		return nil, gqlerror.Errorf("No seller found")
+	}
+
+	return &model.Response{
+		Message: "Status Updated Successfully",
+	}, nil
+}

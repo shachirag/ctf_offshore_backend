@@ -1,0 +1,49 @@
+extend type Query {
+  getSellerRequests(
+    page: Int!
+    limit: Int!
+  ): SellerRequestsPaginationResponse!
+  getSellerRequestDetail(id: ID!): SellerRequest!
+  changeStatus(id: ID!): Response!
+}
+
+type SellerRequestsPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  sellerRequests: [SellerRequests!]!
+}
+
+type SellerRequests {
+  id: ID!
+  requestId: String!
+  name: String!
+  ein: String!
+  phoneNumber: PhoneNumber!
+}
+
+type SellerRequest {
+  id: ID!
+  personalInfo: PersonalInfoData!
+  companyInfo: CompanyInfoData!
+}
+
+type PersonalInfoData {
+  name: String!
+  email: String!
+  image: String!
+  phoneNumber: PhoneNumber!
+  address: String!
+  bio: String!
+}
+
+type CompanyInfoData {
+  name: String
+  website: String
+  logo: String
+  species: [String!]!
+  state: String!
+  stateLicenseNumber: String!
+  federalLicenseNumber: String!
+}

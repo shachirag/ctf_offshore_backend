@@ -1,0 +1,56 @@
+package fishinventory
+
+import (
+	"context"
+	"ctfOffShore/database"
+	"ctfOffShore/entity"
+	"ctfOffShore/graph/model"
+	"ctfOffShore/utils"
+	"fmt"
+	"time"
+
+	"github.com/vektah/gqlparser/v2/gqlerror"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+func AddFishInventory(ctx context.Context, db *database.DB, data model.FishInventoryRequestInput) (*model.Response, error) {
+	var (
+		fishInventoryColl = db.GetCollection("fishInventory")
+		fishInventory     entity.FishInventoryEntity
+	)
+
+	var imageUrl string
+	var err error
+	if data.Image != nil {
+		imageFile := data.Image.File
+
+		logoFileName := fmt.Sprintf("comapny/%v-logo.jpg", primitive.NewObjectID().Hex())
+
+		imageUrl, err = utils.UploadToS3(logoFileName, imageFile)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to uplaod logo")
+		}
+	}
+
+	id := primitive.NewObjectID()
+
+	fishInventory = entity.FishInventoryEntity{
+		Id:          id,
+		SpeciesName: data.SpeciesName,
+		SellerPrice: float64(data.SellerPrice),
+		BuyerPrice:  float64(data.BuyerPrice),
+		IsDeleted:   false,
+		Image:       imageUrl,
+		CreatedAt:   time.Now().UTC(),
+		UpdatedAt:   time.Now().UTC(),
+	}
+
+	_, err = fishInventoryColl.InsertOne(ctx, fishInventory)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to insert fishInventory")
+	}
+
+	return &model.Response{
+		Message: "FishInventory Saved Successfully",
+	}, nil
+}
