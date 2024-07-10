@@ -55,6 +55,50 @@ type ApprovelStatusResponse struct {
 	ApprovelStatus string `json:"approvelStatus"`
 }
 
+type BuyerCompanyInfoInput struct {
+	Name        *string         `json:"name,omitempty"`
+	Website     *string         `json:"website,omitempty"`
+	Species     []string        `json:"species"`
+	Logo        *graphql.Upload `json:"logo,omitempty"`
+	Certificate *graphql.Upload `json:"certificate,omitempty"`
+}
+
+type BuyerEditProfileRequestInput struct {
+	PersonalInfoReq *EditBuyerPersonalInfoInput `json:"personalInfoReq"`
+	CompanyInfoReq  *EditBuyerCompanyInfoInput  `json:"companyInfoReq"`
+}
+
+type BuyerLoginRequestInput struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type BuyerLoginResponse struct {
+	ID        string `json:"id"`
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
+	Email     string `json:"email"`
+	Image     string `json:"image"`
+	CreatedAt string `json:"createdAt"`
+	UpdatedAt string `json:"updatedAt"`
+	Token     string `json:"token"`
+}
+
+type BuyerPersonalInfoInput struct {
+	Name        string            `json:"name"`
+	Email       string            `json:"email"`
+	PhoneNumber *PhoneNumberInput `json:"phoneNumber"`
+	Password    string            `json:"password"`
+	Ein         string            `json:"ein"`
+	Role        string            `json:"role"`
+}
+
+type BuyerVerifyOtpForSignUpRequestInput struct {
+	PersonalInfoReq *BuyerPersonalInfoInput `json:"personalInfoReq"`
+	CompanyInfoReq  *BuyerCompanyInfoInput  `json:"companyInfoReq"`
+	Otp             string                  `json:"otp"`
+}
+
 type Catch struct {
 	ID         string   `json:"id"`
 	Name       string   `json:"name"`
@@ -145,6 +189,21 @@ type CompanyInfoInput struct {
 type Earnings struct {
 	TotalEarnings float64 `json:"totalEarnings"`
 	TotalCatches  int     `json:"totalCatches"`
+}
+
+type EditBuyerCompanyInfoInput struct {
+	Name        *string         `json:"name,omitempty"`
+	Website     *string         `json:"website,omitempty"`
+	Species     []string        `json:"species"`
+	Logo        *graphql.Upload `json:"logo,omitempty"`
+	Certificate *graphql.Upload `json:"certificate,omitempty"`
+}
+
+type EditBuyerPersonalInfoInput struct {
+	Name        string            `json:"name"`
+	PhoneNumber *PhoneNumberInput `json:"phoneNumber"`
+	Ein         string            `json:"ein"`
+	Role        string            `json:"role"`
 }
 
 type EditCompanyInfo struct {

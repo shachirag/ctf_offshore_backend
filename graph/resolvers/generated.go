@@ -95,6 +95,17 @@ type ComplexityRoot struct {
 		ID             func(childComplexity int) int
 	}
 
+	BuyerLoginResponse struct {
+		CreatedAt func(childComplexity int) int
+		Email     func(childComplexity int) int
+		FirstName func(childComplexity int) int
+		ID        func(childComplexity int) int
+		Image     func(childComplexity int) int
+		LastName  func(childComplexity int) int
+		Token     func(childComplexity int) int
+		UpdatedAt func(childComplexity int) int
+	}
+
 	Catch struct {
 		DateTime   func(childComplexity int) int
 		ID         func(childComplexity int) int
@@ -243,6 +254,14 @@ type ComplexityRoot struct {
 	Mutation struct {
 		AddCatches                      func(childComplexity int, input model.CatchRequestInput) int
 		AdminLoginResponseogin          func(childComplexity int, input model.LoginRequestInput) int
+		BuyerChangePassword             func(childComplexity int, input model.ChangePasswordRequestInput) int
+		BuyerEditProfile                func(childComplexity int, input model.BuyerEditProfileRequestInput) int
+		BuyerForgotPassword             func(childComplexity int, input model.ForgotPasswordRequestInput) int
+		BuyerLoginResponseogin          func(childComplexity int, input model.BuyerLoginRequestInput) int
+		BuyerResetPassword              func(childComplexity int, input model.ResetPasswordRequestInput) int
+		BuyerSignup                     func(childComplexity int, input model.SignUpRequestInput) int
+		BuyerVerifyOtpForResetPassword  func(childComplexity int, input model.VerifyOtpForResetPasswordRequestInput) int
+		BuyerVerifyOtpForSignup         func(childComplexity int, input model.BuyerVerifyOtpForSignUpRequestInput) int
 		ChangePassword                  func(childComplexity int, input model.ChangePasswordRequestInput) int
 		DeleteCategory                  func(childComplexity int, id string) int
 		EditFishInventory               func(childComplexity int, id string, input model.EditFishInventoryRequestInput) int
@@ -280,6 +299,7 @@ type ComplexityRoot struct {
 	Query struct {
 		Admin                  func(childComplexity int) int
 		ApprovelStatus         func(childComplexity int) int
+		Buyer                  func(childComplexity int) int
 		CatchChangeStatus      func(childComplexity int, id string, status string) int
 		CatchDetail            func(childComplexity int, id string) int
 		ChangeStatus           func(childComplexity int, id string, status string) int
@@ -371,6 +391,14 @@ type MutationResolver interface {
 	FishInventory(ctx context.Context, input model.FishInventoryRequestInput) (*model.Response, error)
 	EditFishInventory(ctx context.Context, id string, input model.EditFishInventoryRequestInput) (*model.Response, error)
 	DeleteCategory(ctx context.Context, id string) (*model.Response, error)
+	BuyerLoginResponseogin(ctx context.Context, input model.BuyerLoginRequestInput) (*model.BuyerLoginResponse, error)
+	BuyerSignup(ctx context.Context, input model.SignUpRequestInput) (*model.Response, error)
+	BuyerVerifyOtpForSignup(ctx context.Context, input model.BuyerVerifyOtpForSignUpRequestInput) (*model.BuyerLoginResponse, error)
+	BuyerForgotPassword(ctx context.Context, input model.ForgotPasswordRequestInput) (*model.Response, error)
+	BuyerVerifyOtpForResetPassword(ctx context.Context, input model.VerifyOtpForResetPasswordRequestInput) (*model.Response, error)
+	BuyerResetPassword(ctx context.Context, input model.ResetPasswordRequestInput) (*model.Response, error)
+	BuyerChangePassword(ctx context.Context, input model.ChangePasswordRequestInput) (*model.Response, error)
+	BuyerEditProfile(ctx context.Context, input model.BuyerEditProfileRequestInput) (*model.Response, error)
 	AddCatches(ctx context.Context, input model.CatchRequestInput) (*model.Response, error)
 	SellerLoginResponse(ctx context.Context, input model.SellerLoginRequestInput) (*model.SellerLoginResponse, error)
 	SellerSignup(ctx context.Context, input model.SignUpRequestInput) (*model.Response, error)
@@ -395,6 +423,7 @@ type QueryResolver interface {
 	GetSellerRequests(ctx context.Context, page int, limit int) (*model.SellerRequestsPaginationResponse, error)
 	GetSellerRequestDetail(ctx context.Context, id string) (*model.SellerRequest, error)
 	ChangeStatus(ctx context.Context, id string, status string) (*model.Response, error)
+	Buyer(ctx context.Context) (*model.BuyerLoginResponse, error)
 	FishDetail(ctx context.Context, tagNumber string) (*model.Fish, error)
 	GetCatches(ctx context.Context, page int, limit int, status string) (*model.GetCatchesPaginationResponse, error)
 	GetCatch(ctx context.Context, id string) (*model.Catch, error)
@@ -639,6 +668,62 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.ApprovelStatusResponse.ID(childComplexity), true
+
+	case "BuyerLoginResponse.createdAt":
+		if e.complexity.BuyerLoginResponse.CreatedAt == nil {
+			break
+		}
+
+		return e.complexity.BuyerLoginResponse.CreatedAt(childComplexity), true
+
+	case "BuyerLoginResponse.email":
+		if e.complexity.BuyerLoginResponse.Email == nil {
+			break
+		}
+
+		return e.complexity.BuyerLoginResponse.Email(childComplexity), true
+
+	case "BuyerLoginResponse.firstName":
+		if e.complexity.BuyerLoginResponse.FirstName == nil {
+			break
+		}
+
+		return e.complexity.BuyerLoginResponse.FirstName(childComplexity), true
+
+	case "BuyerLoginResponse.id":
+		if e.complexity.BuyerLoginResponse.ID == nil {
+			break
+		}
+
+		return e.complexity.BuyerLoginResponse.ID(childComplexity), true
+
+	case "BuyerLoginResponse.image":
+		if e.complexity.BuyerLoginResponse.Image == nil {
+			break
+		}
+
+		return e.complexity.BuyerLoginResponse.Image(childComplexity), true
+
+	case "BuyerLoginResponse.lastName":
+		if e.complexity.BuyerLoginResponse.LastName == nil {
+			break
+		}
+
+		return e.complexity.BuyerLoginResponse.LastName(childComplexity), true
+
+	case "BuyerLoginResponse.token":
+		if e.complexity.BuyerLoginResponse.Token == nil {
+			break
+		}
+
+		return e.complexity.BuyerLoginResponse.Token(childComplexity), true
+
+	case "BuyerLoginResponse.updatedAt":
+		if e.complexity.BuyerLoginResponse.UpdatedAt == nil {
+			break
+		}
+
+		return e.complexity.BuyerLoginResponse.UpdatedAt(childComplexity), true
 
 	case "Catch.dateTime":
 		if e.complexity.Catch.DateTime == nil {
@@ -1322,6 +1407,102 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.AdminLoginResponseogin(childComplexity, args["input"].(model.LoginRequestInput)), true
 
+	case "Mutation.BuyerChangePassword":
+		if e.complexity.Mutation.BuyerChangePassword == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_BuyerChangePassword_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.BuyerChangePassword(childComplexity, args["input"].(model.ChangePasswordRequestInput)), true
+
+	case "Mutation.buyerEditProfile":
+		if e.complexity.Mutation.BuyerEditProfile == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_buyerEditProfile_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.BuyerEditProfile(childComplexity, args["input"].(model.BuyerEditProfileRequestInput)), true
+
+	case "Mutation.buyerForgotPassword":
+		if e.complexity.Mutation.BuyerForgotPassword == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_buyerForgotPassword_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.BuyerForgotPassword(childComplexity, args["input"].(model.ForgotPasswordRequestInput)), true
+
+	case "Mutation.BuyerLoginResponseogin":
+		if e.complexity.Mutation.BuyerLoginResponseogin == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_BuyerLoginResponseogin_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.BuyerLoginResponseogin(childComplexity, args["input"].(model.BuyerLoginRequestInput)), true
+
+	case "Mutation.buyerResetPassword":
+		if e.complexity.Mutation.BuyerResetPassword == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_buyerResetPassword_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.BuyerResetPassword(childComplexity, args["input"].(model.ResetPasswordRequestInput)), true
+
+	case "Mutation.buyerSignup":
+		if e.complexity.Mutation.BuyerSignup == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_buyerSignup_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.BuyerSignup(childComplexity, args["input"].(model.SignUpRequestInput)), true
+
+	case "Mutation.buyerVerifyOtpForResetPassword":
+		if e.complexity.Mutation.BuyerVerifyOtpForResetPassword == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_buyerVerifyOtpForResetPassword_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.BuyerVerifyOtpForResetPassword(childComplexity, args["input"].(model.VerifyOtpForResetPasswordRequestInput)), true
+
+	case "Mutation.buyerVerifyOtpForSignup":
+		if e.complexity.Mutation.BuyerVerifyOtpForSignup == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_buyerVerifyOtpForSignup_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.BuyerVerifyOtpForSignup(childComplexity, args["input"].(model.BuyerVerifyOtpForSignUpRequestInput)), true
+
 	case "Mutation.changePassword":
 		if e.complexity.Mutation.ChangePassword == nil {
 			break
@@ -1602,6 +1783,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.ApprovelStatus(childComplexity), true
+
+	case "Query.buyer":
+		if e.complexity.Query.Buyer == nil {
+			break
+		}
+
+		return e.complexity.Query.Buyer(childComplexity), true
 
 	case "Query.catchChangeStatus":
 		if e.complexity.Query.CatchChangeStatus == nil {
@@ -2047,9 +2235,16 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	rc := graphql.GetOperationContext(ctx)
 	ec := executionContext{rc, e, 0, 0, make(chan graphql.DeferredResult)}
 	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
+		ec.unmarshalInputBuyerCompanyInfoInput,
+		ec.unmarshalInputBuyerEditProfileRequestInput,
+		ec.unmarshalInputBuyerLoginRequestInput,
+		ec.unmarshalInputBuyerPersonalInfoInput,
+		ec.unmarshalInputBuyerVerifyOtpForSignUpRequestInput,
 		ec.unmarshalInputCatchRequestInput,
 		ec.unmarshalInputChangePasswordRequestInput,
 		ec.unmarshalInputCompanyInfoInput,
+		ec.unmarshalInputEditBuyerCompanyInfoInput,
+		ec.unmarshalInputEditBuyerPersonalInfoInput,
 		ec.unmarshalInputEditCompanyInfo,
 		ec.unmarshalInputEditFishInventoryRequestInput,
 		ec.unmarshalInputEditPersonalInfo,
@@ -2459,6 +2654,84 @@ type CompanyInfoData {
   federalLicenseNumber: String!
 }
 `, BuiltIn: false},
+	{Name: "../schema/buyer/buyerAuth.graphqls", Input: `extend type Query {
+  buyer: BuyerLoginResponse!
+}
+
+extend type Mutation {
+  BuyerLoginResponseogin(input: BuyerLoginRequestInput!): BuyerLoginResponse!
+  buyerSignup(input: SignUpRequestInput!): Response!
+  buyerVerifyOtpForSignup(
+    input: BuyerVerifyOtpForSignUpRequestInput!
+  ): BuyerLoginResponse
+  buyerForgotPassword(input: ForgotPasswordRequestInput!): Response!
+  buyerVerifyOtpForResetPassword(
+    input: VerifyOtpForResetPasswordRequestInput!
+  ): Response!
+  buyerResetPassword(input: ResetPasswordRequestInput!): Response!
+  BuyerChangePassword(input: ChangePasswordRequestInput!): Response!
+  buyerEditProfile(input: BuyerEditProfileRequestInput!): Response!
+}
+
+input BuyerLoginRequestInput {
+  email: String!
+  password: String!
+}
+
+input BuyerEditProfileRequestInput {
+  personalInfoReq: EditBuyerPersonalInfoInput!
+  companyInfoReq: EditBuyerCompanyInfoInput!
+}
+
+type BuyerLoginResponse {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  image: String!
+  createdAt: String!
+  updatedAt: String!
+  token: String!
+}
+
+input BuyerVerifyOtpForSignUpRequestInput {
+  personalInfoReq: BuyerPersonalInfoInput!
+  companyInfoReq: BuyerCompanyInfoInput!
+  otp: String!
+}
+
+input BuyerPersonalInfoInput {
+  name: String!
+  email: String!
+  phoneNumber: PhoneNumberInput!
+  password: String!
+  ein: String!
+  role: String!
+}
+
+input BuyerCompanyInfoInput {
+  name: String
+  website: String
+  species: [String!]!
+  logo: Upload
+  certificate: Upload
+}
+
+input EditBuyerPersonalInfoInput {
+  name: String!
+  phoneNumber: PhoneNumberInput!
+  ein: String!
+  role: String!
+}
+
+input EditBuyerCompanyInfoInput {
+  name: String
+  website: String
+  species: [String!]!
+  logo: Upload
+  certificate: Upload
+}
+`, BuiltIn: false},
 	{Name: "../schema/delieveryBoy/delieveryBoy.graphqls", Input: `extend type Query {
   fishDetail(tagNumber: String!): Fish!
 }
@@ -2702,6 +2975,36 @@ func (ec *executionContext) field_Mutation_AdminLoginResponseogin_args(ctx conte
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_BuyerChangePassword_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.ChangePasswordRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNChangePasswordRequestInput2ctfOffShoreᚋgraphᚋmodelᚐChangePasswordRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_BuyerLoginResponseogin_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.BuyerLoginRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNBuyerLoginRequestInput2ctfOffShoreᚋgraphᚋmodelᚐBuyerLoginRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_addCatches_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
 	var err error
 	args := map[string]interface{}{}
@@ -2709,6 +3012,96 @@ func (ec *executionContext) field_Mutation_addCatches_args(ctx context.Context, 
 	if tmp, ok := rawArgs["input"]; ok {
 		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
 		arg0, err = ec.unmarshalNCatchRequestInput2ctfOffShoreᚋgraphᚋmodelᚐCatchRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_buyerEditProfile_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.BuyerEditProfileRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNBuyerEditProfileRequestInput2ctfOffShoreᚋgraphᚋmodelᚐBuyerEditProfileRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_buyerForgotPassword_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.ForgotPasswordRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNForgotPasswordRequestInput2ctfOffShoreᚋgraphᚋmodelᚐForgotPasswordRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_buyerResetPassword_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.ResetPasswordRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNResetPasswordRequestInput2ctfOffShoreᚋgraphᚋmodelᚐResetPasswordRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_buyerSignup_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.SignUpRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNSignUpRequestInput2ctfOffShoreᚋgraphᚋmodelᚐSignUpRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_buyerVerifyOtpForResetPassword_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.VerifyOtpForResetPasswordRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNVerifyOtpForResetPasswordRequestInput2ctfOffShoreᚋgraphᚋmodelᚐVerifyOtpForResetPasswordRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_buyerVerifyOtpForSignup_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.BuyerVerifyOtpForSignUpRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNBuyerVerifyOtpForSignUpRequestInput2ctfOffShoreᚋgraphᚋmodelᚐBuyerVerifyOtpForSignUpRequestInput(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
@@ -4756,6 +5149,358 @@ func (ec *executionContext) _ApprovelStatusResponse_approvelStatus(ctx context.C
 func (ec *executionContext) fieldContext_ApprovelStatusResponse_approvelStatus(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "ApprovelStatusResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerLoginResponse_id(ctx context.Context, field graphql.CollectedField, obj *model.BuyerLoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerLoginResponse_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerLoginResponse_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerLoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerLoginResponse_firstName(ctx context.Context, field graphql.CollectedField, obj *model.BuyerLoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerLoginResponse_firstName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FirstName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerLoginResponse_firstName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerLoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerLoginResponse_lastName(ctx context.Context, field graphql.CollectedField, obj *model.BuyerLoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerLoginResponse_lastName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerLoginResponse_lastName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerLoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerLoginResponse_email(ctx context.Context, field graphql.CollectedField, obj *model.BuyerLoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerLoginResponse_email(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Email, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerLoginResponse_email(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerLoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerLoginResponse_image(ctx context.Context, field graphql.CollectedField, obj *model.BuyerLoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerLoginResponse_image(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Image, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerLoginResponse_image(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerLoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerLoginResponse_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.BuyerLoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerLoginResponse_createdAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CreatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerLoginResponse_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerLoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerLoginResponse_updatedAt(ctx context.Context, field graphql.CollectedField, obj *model.BuyerLoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerLoginResponse_updatedAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.UpdatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerLoginResponse_updatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerLoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerLoginResponse_token(ctx context.Context, field graphql.CollectedField, obj *model.BuyerLoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerLoginResponse_token(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Token, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerLoginResponse_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerLoginResponse",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
@@ -9543,6 +10288,503 @@ func (ec *executionContext) fieldContext_Mutation_deleteCategory(ctx context.Con
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_BuyerLoginResponseogin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_BuyerLoginResponseogin(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().BuyerLoginResponseogin(rctx, fc.Args["input"].(model.BuyerLoginRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.BuyerLoginResponse)
+	fc.Result = res
+	return ec.marshalNBuyerLoginResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐBuyerLoginResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_BuyerLoginResponseogin(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_BuyerLoginResponse_id(ctx, field)
+			case "firstName":
+				return ec.fieldContext_BuyerLoginResponse_firstName(ctx, field)
+			case "lastName":
+				return ec.fieldContext_BuyerLoginResponse_lastName(ctx, field)
+			case "email":
+				return ec.fieldContext_BuyerLoginResponse_email(ctx, field)
+			case "image":
+				return ec.fieldContext_BuyerLoginResponse_image(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_BuyerLoginResponse_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_BuyerLoginResponse_updatedAt(ctx, field)
+			case "token":
+				return ec.fieldContext_BuyerLoginResponse_token(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type BuyerLoginResponse", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_BuyerLoginResponseogin_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_buyerSignup(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_buyerSignup(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().BuyerSignup(rctx, fc.Args["input"].(model.SignUpRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_buyerSignup(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_buyerSignup_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_buyerVerifyOtpForSignup(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_buyerVerifyOtpForSignup(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().BuyerVerifyOtpForSignup(rctx, fc.Args["input"].(model.BuyerVerifyOtpForSignUpRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		return graphql.Null
+	}
+	res := resTmp.(*model.BuyerLoginResponse)
+	fc.Result = res
+	return ec.marshalOBuyerLoginResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐBuyerLoginResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_buyerVerifyOtpForSignup(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_BuyerLoginResponse_id(ctx, field)
+			case "firstName":
+				return ec.fieldContext_BuyerLoginResponse_firstName(ctx, field)
+			case "lastName":
+				return ec.fieldContext_BuyerLoginResponse_lastName(ctx, field)
+			case "email":
+				return ec.fieldContext_BuyerLoginResponse_email(ctx, field)
+			case "image":
+				return ec.fieldContext_BuyerLoginResponse_image(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_BuyerLoginResponse_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_BuyerLoginResponse_updatedAt(ctx, field)
+			case "token":
+				return ec.fieldContext_BuyerLoginResponse_token(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type BuyerLoginResponse", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_buyerVerifyOtpForSignup_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_buyerForgotPassword(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_buyerForgotPassword(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().BuyerForgotPassword(rctx, fc.Args["input"].(model.ForgotPasswordRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_buyerForgotPassword(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_buyerForgotPassword_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_buyerVerifyOtpForResetPassword(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_buyerVerifyOtpForResetPassword(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().BuyerVerifyOtpForResetPassword(rctx, fc.Args["input"].(model.VerifyOtpForResetPasswordRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_buyerVerifyOtpForResetPassword(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_buyerVerifyOtpForResetPassword_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_buyerResetPassword(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_buyerResetPassword(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().BuyerResetPassword(rctx, fc.Args["input"].(model.ResetPasswordRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_buyerResetPassword(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_buyerResetPassword_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_BuyerChangePassword(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_BuyerChangePassword(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().BuyerChangePassword(rctx, fc.Args["input"].(model.ChangePasswordRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_BuyerChangePassword(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_BuyerChangePassword_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_buyerEditProfile(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_buyerEditProfile(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().BuyerEditProfile(rctx, fc.Args["input"].(model.BuyerEditProfileRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_buyerEditProfile(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_buyerEditProfile_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_addCatches(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Mutation_addCatches(ctx, field)
 	if err != nil {
@@ -11309,6 +12551,68 @@ func (ec *executionContext) fieldContext_Query_changeStatus(ctx context.Context,
 	if fc.Args, err = ec.field_Query_changeStatus_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_buyer(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_buyer(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().Buyer(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.BuyerLoginResponse)
+	fc.Result = res
+	return ec.marshalNBuyerLoginResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐBuyerLoginResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_buyer(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_BuyerLoginResponse_id(ctx, field)
+			case "firstName":
+				return ec.fieldContext_BuyerLoginResponse_firstName(ctx, field)
+			case "lastName":
+				return ec.fieldContext_BuyerLoginResponse_lastName(ctx, field)
+			case "email":
+				return ec.fieldContext_BuyerLoginResponse_email(ctx, field)
+			case "image":
+				return ec.fieldContext_BuyerLoginResponse_image(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_BuyerLoginResponse_createdAt(ctx, field)
+			case "updatedAt":
+				return ec.fieldContext_BuyerLoginResponse_updatedAt(ctx, field)
+			case "token":
+				return ec.fieldContext_BuyerLoginResponse_token(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type BuyerLoginResponse", field.Name)
+		},
 	}
 	return fc, nil
 }
@@ -15286,6 +16590,232 @@ func (ec *executionContext) fieldContext___Type_specifiedByURL(_ context.Context
 
 // region    **************************** input.gotpl *****************************
 
+func (ec *executionContext) unmarshalInputBuyerCompanyInfoInput(ctx context.Context, obj interface{}) (model.BuyerCompanyInfoInput, error) {
+	var it model.BuyerCompanyInfoInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"name", "website", "species", "logo", "certificate"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Name = data
+		case "website":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("website"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Website = data
+		case "species":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("species"))
+			data, err := ec.unmarshalNString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Species = data
+		case "logo":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("logo"))
+			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Logo = data
+		case "certificate":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("certificate"))
+			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Certificate = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputBuyerEditProfileRequestInput(ctx context.Context, obj interface{}) (model.BuyerEditProfileRequestInput, error) {
+	var it model.BuyerEditProfileRequestInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"personalInfoReq", "companyInfoReq"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "personalInfoReq":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("personalInfoReq"))
+			data, err := ec.unmarshalNEditBuyerPersonalInfoInput2ᚖctfOffShoreᚋgraphᚋmodelᚐEditBuyerPersonalInfoInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PersonalInfoReq = data
+		case "companyInfoReq":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("companyInfoReq"))
+			data, err := ec.unmarshalNEditBuyerCompanyInfoInput2ᚖctfOffShoreᚋgraphᚋmodelᚐEditBuyerCompanyInfoInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.CompanyInfoReq = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputBuyerLoginRequestInput(ctx context.Context, obj interface{}) (model.BuyerLoginRequestInput, error) {
+	var it model.BuyerLoginRequestInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"email", "password"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "email":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("email"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Email = data
+		case "password":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("password"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Password = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputBuyerPersonalInfoInput(ctx context.Context, obj interface{}) (model.BuyerPersonalInfoInput, error) {
+	var it model.BuyerPersonalInfoInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"name", "email", "phoneNumber", "password", "ein", "role"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Name = data
+		case "email":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("email"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Email = data
+		case "phoneNumber":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("phoneNumber"))
+			data, err := ec.unmarshalNPhoneNumberInput2ᚖctfOffShoreᚋgraphᚋmodelᚐPhoneNumberInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PhoneNumber = data
+		case "password":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("password"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Password = data
+		case "ein":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ein"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Ein = data
+		case "role":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("role"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Role = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputBuyerVerifyOtpForSignUpRequestInput(ctx context.Context, obj interface{}) (model.BuyerVerifyOtpForSignUpRequestInput, error) {
+	var it model.BuyerVerifyOtpForSignUpRequestInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"personalInfoReq", "companyInfoReq", "otp"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "personalInfoReq":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("personalInfoReq"))
+			data, err := ec.unmarshalNBuyerPersonalInfoInput2ᚖctfOffShoreᚋgraphᚋmodelᚐBuyerPersonalInfoInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PersonalInfoReq = data
+		case "companyInfoReq":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("companyInfoReq"))
+			data, err := ec.unmarshalNBuyerCompanyInfoInput2ᚖctfOffShoreᚋgraphᚋmodelᚐBuyerCompanyInfoInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.CompanyInfoReq = data
+		case "otp":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("otp"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Otp = data
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputCatchRequestInput(ctx context.Context, obj interface{}) (model.CatchRequestInput, error) {
 	var it model.CatchRequestInput
 	asMap := map[string]interface{}{}
@@ -15480,6 +17010,109 @@ func (ec *executionContext) unmarshalInputCompanyInfoInput(ctx context.Context, 
 				return it, err
 			}
 			it.Logo = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputEditBuyerCompanyInfoInput(ctx context.Context, obj interface{}) (model.EditBuyerCompanyInfoInput, error) {
+	var it model.EditBuyerCompanyInfoInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"name", "website", "species", "logo", "certificate"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Name = data
+		case "website":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("website"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Website = data
+		case "species":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("species"))
+			data, err := ec.unmarshalNString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Species = data
+		case "logo":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("logo"))
+			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Logo = data
+		case "certificate":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("certificate"))
+			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Certificate = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputEditBuyerPersonalInfoInput(ctx context.Context, obj interface{}) (model.EditBuyerPersonalInfoInput, error) {
+	var it model.EditBuyerPersonalInfoInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"name", "phoneNumber", "ein", "role"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Name = data
+		case "phoneNumber":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("phoneNumber"))
+			data, err := ec.unmarshalNPhoneNumberInput2ᚖctfOffShoreᚋgraphᚋmodelᚐPhoneNumberInput(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PhoneNumber = data
+		case "ein":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ein"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Ein = data
+		case "role":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("role"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Role = data
 		}
 	}
 
@@ -16586,6 +18219,80 @@ func (ec *executionContext) _ApprovelStatusResponse(ctx context.Context, sel ast
 			}
 		case "approvelStatus":
 			out.Values[i] = ec._ApprovelStatusResponse_approvelStatus(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var buyerLoginResponseImplementors = []string{"BuyerLoginResponse"}
+
+func (ec *executionContext) _BuyerLoginResponse(ctx context.Context, sel ast.SelectionSet, obj *model.BuyerLoginResponse) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, buyerLoginResponseImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BuyerLoginResponse")
+		case "id":
+			out.Values[i] = ec._BuyerLoginResponse_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "firstName":
+			out.Values[i] = ec._BuyerLoginResponse_firstName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "lastName":
+			out.Values[i] = ec._BuyerLoginResponse_lastName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "email":
+			out.Values[i] = ec._BuyerLoginResponse_email(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "image":
+			out.Values[i] = ec._BuyerLoginResponse_image(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createdAt":
+			out.Values[i] = ec._BuyerLoginResponse_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updatedAt":
+			out.Values[i] = ec._BuyerLoginResponse_updatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "token":
+			out.Values[i] = ec._BuyerLoginResponse_token(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -17722,6 +19429,59 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "BuyerLoginResponseogin":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_BuyerLoginResponseogin(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "buyerSignup":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_buyerSignup(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "buyerVerifyOtpForSignup":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_buyerVerifyOtpForSignup(ctx, field)
+			})
+		case "buyerForgotPassword":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_buyerForgotPassword(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "buyerVerifyOtpForResetPassword":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_buyerVerifyOtpForResetPassword(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "buyerResetPassword":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_buyerResetPassword(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "BuyerChangePassword":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_BuyerChangePassword(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "buyerEditProfile":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_buyerEditProfile(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "addCatches":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_addCatches(ctx, field)
@@ -18211,6 +19971,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_changeStatus(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "buyer":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_buyer(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -19400,6 +21182,45 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 	return res
 }
 
+func (ec *executionContext) unmarshalNBuyerCompanyInfoInput2ᚖctfOffShoreᚋgraphᚋmodelᚐBuyerCompanyInfoInput(ctx context.Context, v interface{}) (*model.BuyerCompanyInfoInput, error) {
+	res, err := ec.unmarshalInputBuyerCompanyInfoInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNBuyerEditProfileRequestInput2ctfOffShoreᚋgraphᚋmodelᚐBuyerEditProfileRequestInput(ctx context.Context, v interface{}) (model.BuyerEditProfileRequestInput, error) {
+	res, err := ec.unmarshalInputBuyerEditProfileRequestInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNBuyerLoginRequestInput2ctfOffShoreᚋgraphᚋmodelᚐBuyerLoginRequestInput(ctx context.Context, v interface{}) (model.BuyerLoginRequestInput, error) {
+	res, err := ec.unmarshalInputBuyerLoginRequestInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNBuyerLoginResponse2ctfOffShoreᚋgraphᚋmodelᚐBuyerLoginResponse(ctx context.Context, sel ast.SelectionSet, v model.BuyerLoginResponse) graphql.Marshaler {
+	return ec._BuyerLoginResponse(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNBuyerLoginResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐBuyerLoginResponse(ctx context.Context, sel ast.SelectionSet, v *model.BuyerLoginResponse) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._BuyerLoginResponse(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNBuyerPersonalInfoInput2ᚖctfOffShoreᚋgraphᚋmodelᚐBuyerPersonalInfoInput(ctx context.Context, v interface{}) (*model.BuyerPersonalInfoInput, error) {
+	res, err := ec.unmarshalInputBuyerPersonalInfoInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNBuyerVerifyOtpForSignUpRequestInput2ctfOffShoreᚋgraphᚋmodelᚐBuyerVerifyOtpForSignUpRequestInput(ctx context.Context, v interface{}) (model.BuyerVerifyOtpForSignUpRequestInput, error) {
+	res, err := ec.unmarshalInputBuyerVerifyOtpForSignUpRequestInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNCatch2ctfOffShoreᚋgraphᚋmodelᚐCatch(ctx context.Context, sel ast.SelectionSet, v model.Catch) graphql.Marshaler {
 	return ec._Catch(ctx, sel, &v)
 }
@@ -19543,6 +21364,16 @@ func (ec *executionContext) marshalNEarnings2ᚖctfOffShoreᚋgraphᚋmodelᚐEa
 		return graphql.Null
 	}
 	return ec._Earnings(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNEditBuyerCompanyInfoInput2ᚖctfOffShoreᚋgraphᚋmodelᚐEditBuyerCompanyInfoInput(ctx context.Context, v interface{}) (*model.EditBuyerCompanyInfoInput, error) {
+	res, err := ec.unmarshalInputEditBuyerCompanyInfoInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNEditBuyerPersonalInfoInput2ᚖctfOffShoreᚋgraphᚋmodelᚐEditBuyerPersonalInfoInput(ctx context.Context, v interface{}) (*model.EditBuyerPersonalInfoInput, error) {
+	res, err := ec.unmarshalInputEditBuyerPersonalInfoInput(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalNEditCompanyInfo2ᚖctfOffShoreᚋgraphᚋmodelᚐEditCompanyInfo(ctx context.Context, v interface{}) (*model.EditCompanyInfo, error) {
@@ -20473,6 +22304,13 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	}
 	res := graphql.MarshalBoolean(*v)
 	return res
+}
+
+func (ec *executionContext) marshalOBuyerLoginResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐBuyerLoginResponse(ctx context.Context, sel ast.SelectionSet, v *model.BuyerLoginResponse) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._BuyerLoginResponse(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalOSellerLoginResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐSellerLoginResponse(ctx context.Context, sel ast.SelectionSet, v *model.SellerLoginResponse) graphql.Marshaler {

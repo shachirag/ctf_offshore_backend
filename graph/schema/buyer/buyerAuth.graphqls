@@ -1,0 +1,77 @@
+extend type Query {
+  buyer: BuyerLoginResponse!
+}
+
+extend type Mutation {
+  BuyerLoginResponseogin(input: BuyerLoginRequestInput!): BuyerLoginResponse!
+  buyerSignup(input: SignUpRequestInput!): Response!
+  buyerVerifyOtpForSignup(
+    input: BuyerVerifyOtpForSignUpRequestInput!
+  ): BuyerLoginResponse
+  buyerForgotPassword(input: ForgotPasswordRequestInput!): Response!
+  buyerVerifyOtpForResetPassword(
+    input: VerifyOtpForResetPasswordRequestInput!
+  ): Response!
+  buyerResetPassword(input: ResetPasswordRequestInput!): Response!
+  BuyerChangePassword(input: ChangePasswordRequestInput!): Response!
+  buyerEditProfile(input: BuyerEditProfileRequestInput!): Response!
+}
+
+input BuyerLoginRequestInput {
+  email: String!
+  password: String!
+}
+
+input BuyerEditProfileRequestInput {
+  personalInfoReq: EditBuyerPersonalInfoInput!
+  companyInfoReq: EditBuyerCompanyInfoInput!
+}
+
+type BuyerLoginResponse {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  image: String!
+  createdAt: String!
+  updatedAt: String!
+  token: String!
+}
+
+input BuyerVerifyOtpForSignUpRequestInput {
+  personalInfoReq: BuyerPersonalInfoInput!
+  companyInfoReq: BuyerCompanyInfoInput!
+  otp: String!
+}
+
+input BuyerPersonalInfoInput {
+  name: String!
+  email: String!
+  phoneNumber: PhoneNumberInput!
+  password: String!
+  ein: String!
+  role: String!
+}
+
+input BuyerCompanyInfoInput {
+  name: String
+  website: String
+  species: [String!]!
+  logo: Upload
+  certificate: Upload
+}
+
+input EditBuyerPersonalInfoInput {
+  name: String!
+  phoneNumber: PhoneNumberInput!
+  ein: String!
+  role: String!
+}
+
+input EditBuyerCompanyInfoInput {
+  name: String
+  website: String
+  species: [String!]!
+  logo: Upload
+  certificate: Upload
+}
