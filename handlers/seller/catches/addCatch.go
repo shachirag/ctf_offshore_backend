@@ -69,7 +69,7 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 			ID:   fishObjID,
 			Name: fishInventory.SpeciesName,
 		},
-		UserID:        sellerData.Id,
+		SellerID:      sellerData.Id,
 		TagNumber:     data.TagNumber,
 		TotalWeight:   data.TotalWeight,
 		TotalPrice:    data.TotalPrice,

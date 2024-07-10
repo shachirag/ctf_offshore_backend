@@ -5,8 +5,6 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
-	"encoding/json"
-	"fmt"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -31,15 +29,10 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 		}
 	}
 
-	catchJSON, err := json.MarshalIndent(catch, "", "  ")
-	if err != nil {
-		return nil, gqlerror.Errorf("Failed to encode catch entity to JSON")
-	}
-	fmt.Println(string(catchJSON))
-
-	fmt.Println("33", catch.TotalPrice)
-	fmt.Println("34", catch.TotalWeight)
-	fmt.Println("3", catch.Status)
+	// catchJSON, err := json.MarshalIndent(catch, "", "  ")
+	// if err != nil {
+	// 	return nil, gqlerror.Errorf("Failed to encode catch entity to JSON")
+	// }
 
 	images := []string{}
 	if len(catch.Images) > 0 {

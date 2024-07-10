@@ -22,6 +22,28 @@ input EditFishInventoryRequestInput {
 extend type Query {
   getFishInventories: [FishInventories!]!
   getFishInventory(id: ID!): FishInventory!
+  getCatcheByFish(
+    page: Int!
+    limit: Int!
+    fishId: ID!
+    search: String
+  ): CatchByFishPaginationResponse!
+}
+
+type CatchByFishPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  catches: [CatchesByFish!]!
+}
+
+type CatchesByFish {
+  id: ID!
+  sellerName: String!
+  tagNumber: String!
+  dateTime: String!
+  weight: Float!
 }
 
 type FishInventory {

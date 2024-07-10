@@ -5,6 +5,7 @@ extend type Query {
     search: String
   ): AdminCatchesPaginationResponse!
   catchChangeStatus(id: ID!, status: String!): Response!
+  catchDetail(id: ID!): CatchDetail!
 }
 
 type AdminCatchesPaginationResponse {
@@ -21,4 +22,32 @@ type AdminCatches {
   image: String!
   sellerName: String!
   weight: Float!
+  dateTime: String!
+  tagNumber: String!
+}
+
+type CatchDetail {
+  id: ID!
+  paymentStatus: String!
+  catchInfo: CatchInfo!
+  sellerInfo: SellerInfo!
+}
+
+type CatchInfo {
+  fishSpecies: String!
+  weight: Float!
+  tagNumber: String!
+  dateTime: String!
+  location: String!
+  story: String
+  images: [String!]!
+  totalPrice: Float!
+}
+
+type SellerInfo {
+  Id: ID!
+  name: String!
+  email: String!
+  image: String!
+  phoneNumber: PhoneNumber!
 }

@@ -5,10 +5,13 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
+		"ctfOffShore/utils/dataAccess"
 	"math"
+	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -25,7 +28,7 @@ func GetAdminCatches(ctx context.Context, db *database.DB, page int, limit int, 
 	catchColl := db.GetCollection("catch")
 
 	filter := bson.M{
-		"status": "approved",
+		"status": "pending",
 	}
 
 	skip := (page - 1) * limit
@@ -40,41 +43,47 @@ func GetAdminCatches(ctx context.Context, db *database.DB, page int, limit int, 
 	}
 	defer cursor.Close(ctx)
 
-	// sellerFilter:=bson.M{
-	// 	"_id":catch.
-	// }
-	// var seller entity.SellerEntity
-	// err = db.GetCollection("seller").FindOne(ctx, filter).Decode(&seller)
-	// if err != nil {
-	// 	if err == mongo.ErrNoDocuments {
-	// 		return nil, gqlerror.Errorf("seller not found")
-	// 	}
-	// 	return nil, gqlerror.Errorf("Internal server error while fetching the admin.")
-	// }
-
-
 	var sellers []*model.AdminCatches
+	var sellerIDs []primitive.ObjectID
+	var catches []entity.CatchEntity
+
 	for cursor.Next(ctx) {
 		var catch entity.CatchEntity
 		err := cursor.Decode(&catch)
 		if err != nil {
 			return nil, gqlerror.Errorf("Failed to decode catches")
 		}
+		catches = append(catches, catch)
+		sellerIDs = append(sellerIDs, catch.SellerID)
+	}
 
+	sellerDetails, err := dataAccess.FetchSellerDetails(ctx, db, sellerIDs)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to fetch seller details")
+	}
+
+	for _, catch := range catches {
 		image := ""
 		if len(catch.Images) > 0 {
 			image = catch.Images[0]
 		}
 
-		WouldYouRatherRes := model.AdminCatches{
+		sellerName := ""
+		if seller, ok := sellerDetails[catch.SellerID]; ok {
+			sellerName = seller.SignUpInfo.Name
+		}
+
+		AdminCatchesRes := model.AdminCatches{
 			ID:         catch.Id.Hex(),
 			Weight:     float64(catch.TotalWeight),
 			Name:       catch.Species.Name,
 			Image:      image,
-			SellerName: "",
+			SellerName: sellerName,
+			TagNumber:  catch.TagNumber,
+			DateTime:   catch.DateTime.Format(time.DateOnly),
 		}
 
-		sellers = append(sellers, &WouldYouRatherRes)
+		sellers = append(sellers, &AdminCatchesRes)
 	}
 
 	totalCount, err := catchColl.CountDocuments(ctx, filter)

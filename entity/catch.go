@@ -17,7 +17,7 @@ type CatchEntity struct {
 	TotalWeight   float64            `json:"totalWeight" bson:"totalWeight"`
 	TotalPrice    float64            `json:"totalPrice" bson:"totalPrice"`
 	PaymentStatus string             `json:"paymentStatus" bson:"paymentStatus"`
-	UserID        primitive.ObjectID `json:"userId" bson:"userId"`
+	SellerID      primitive.ObjectID `json:"sellerId" bson:"sellerId"`
 	Status        string             `json:"status" bson:"status"`
 	CreatedAt     time.Time          `json:"createdAt" bson:"createdAt"`
 	DateTime      time.Time          `json:"dateTime" bson:"dateTime"`

@@ -54,3 +54,12 @@ func (r *queryResolver) GetFishInventory(ctx context.Context, id string) (*model
 	}
 	return payload, nil
 }
+
+// GetCatcheByFish is the resolver for the getCatcheByFish field.
+func (r *queryResolver) GetCatcheByFish(ctx context.Context, page int, limit int, fishID string, search *string) (*model.CatchByFishPaginationResponse, error) {
+	payload, err := fishinventory.GetCatchesByFish(ctx, r.DB, page, limit, fishID, *search)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}

@@ -12,6 +12,8 @@ type AdminCatches struct {
 	Image      string  `json:"image"`
 	SellerName string  `json:"sellerName"`
 	Weight     float64 `json:"weight"`
+	DateTime   string  `json:"dateTime"`
+	TagNumber  string  `json:"tagNumber"`
 }
 
 type AdminCatchesPaginationResponse struct {
@@ -67,6 +69,32 @@ type Catch struct {
 	Status     string   `json:"status"`
 }
 
+type CatchByFishPaginationResponse struct {
+	Total       int              `json:"total"`
+	PerPage     int              `json:"perPage"`
+	CurrentPage int              `json:"currentPage"`
+	TotalPages  int              `json:"totalPages"`
+	Catches     []*CatchesByFish `json:"catches"`
+}
+
+type CatchDetail struct {
+	ID            string      `json:"id"`
+	PaymentStatus string      `json:"paymentStatus"`
+	CatchInfo     *CatchInfo  `json:"catchInfo"`
+	SellerInfo    *SellerInfo `json:"sellerInfo"`
+}
+
+type CatchInfo struct {
+	FishSpecies string   `json:"fishSpecies"`
+	Weight      float64  `json:"weight"`
+	TagNumber   string   `json:"tagNumber"`
+	DateTime    string   `json:"dateTime"`
+	Location    string   `json:"location"`
+	Story       *string  `json:"story,omitempty"`
+	Images      []string `json:"images"`
+	TotalPrice  float64  `json:"totalPrice"`
+}
+
 type CatchRequestInput struct {
 	SpeciesID   string            `json:"speciesId"`
 	TotalWeight float64           `json:"totalWeight"`
@@ -77,6 +105,14 @@ type CatchRequestInput struct {
 	DateTime    string            `json:"dateTime"`
 	Story       *string           `json:"story,omitempty"`
 	FishImages  []*graphql.Upload `json:"fishImages"`
+}
+
+type CatchesByFish struct {
+	ID         string  `json:"id"`
+	SellerName string  `json:"sellerName"`
+	TagNumber  string  `json:"tagNumber"`
+	DateTime   string  `json:"dateTime"`
+	Weight     float64 `json:"weight"`
 }
 
 type ChangePasswordRequestInput struct {
@@ -316,6 +352,14 @@ type SellerEditProfileRequestInput struct {
 	EditSignUpReqInfo   *EditSignupInfo   `json:"editSignUpReqInfo"`
 	EditPersonalReqInfo *EditPersonalInfo `json:"editPersonalReqInfo"`
 	EditCompanyReqInfo  *EditCompanyInfo  `json:"editCompanyReqInfo"`
+}
+
+type SellerInfo struct {
+	ID          string       `json:"Id"`
+	Name        string       `json:"name"`
+	Email       string       `json:"email"`
+	Image       string       `json:"image"`
+	PhoneNumber *PhoneNumber `json:"phoneNumber"`
 }
 
 type SellerLoginRequestInput struct {
