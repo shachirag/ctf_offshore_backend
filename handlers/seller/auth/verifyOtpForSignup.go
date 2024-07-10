@@ -141,7 +141,7 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.V
 	claims := jtoken.MapClaims{
 		"Id":    seller.Id,
 		"email": smallEmail,
-		"role":  "customer",
+		"role":  "seller",
 		"exp":   time.Now().Add(month * 6).Unix(),
 	}
 

@@ -63,3 +63,12 @@ func (r *queryResolver) GetCatcheByFish(ctx context.Context, page int, limit int
 	}
 	return payload, nil
 }
+
+// ChangePaymentStatus is the resolver for the changePaymentStatus field.
+func (r *queryResolver) ChangePaymentStatus(ctx context.Context, id string, status string) (*model.Response, error) {
+	payload, err := fishinventory.ChangePaymentStatus(ctx, r.DB, id, status)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}

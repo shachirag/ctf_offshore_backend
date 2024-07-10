@@ -36,8 +36,3 @@ func (r *queryResolver) CatchDetail(ctx context.Context, id string) (*model.Catc
 	}
 	return payload, nil
 }
-
-// Query returns QueryResolver implementation.
-func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
-
-type queryResolver struct{ *Resolver }

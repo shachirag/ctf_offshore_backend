@@ -15,7 +15,7 @@ import (
 func GetSellerData(ctx context.Context, db *database.DB) (*model.SellerLoginResponse, error) {
 	var seller entity.SellerEntity
 
-	sellerData, err := utils.ExtractAdminFromContext(ctx, db)
+	sellerData, err := utils.ExtractSellerFromContext(ctx, db)
 	if err != nil {
 		return nil, err
 	}

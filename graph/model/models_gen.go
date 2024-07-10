@@ -6,6 +6,29 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 )
 
+type AdminBuyer struct {
+	ID           string                 `json:"id"`
+	PersonalInfo *BuyerPersonalInfoData `json:"personalInfo"`
+	CompanyInfo  *BuyerCompanyInfoData  `json:"companyInfo"`
+}
+
+type AdminBuyers struct {
+	ID          string       `json:"id"`
+	Name        string       `json:"name"`
+	Email       string       `json:"email"`
+	Image       string       `json:"image"`
+	PhoneNumber *PhoneNumber `json:"phoneNumber"`
+	Role        string       `json:"role"`
+}
+
+type AdminBuyersPaginationResponse struct {
+	Total       int            `json:"total"`
+	PerPage     int            `json:"perPage"`
+	CurrentPage int            `json:"currentPage"`
+	TotalPages  int            `json:"totalPages"`
+	Buyers      []*AdminBuyers `json:"buyers"`
+}
+
 type AdminCatches struct {
 	ID         string  `json:"id"`
 	Name       string  `json:"name"`
@@ -55,8 +78,48 @@ type ApprovelStatusResponse struct {
 	ApprovelStatus string `json:"approvelStatus"`
 }
 
+type BuyerCatchByFish struct {
+	ID              string           `json:"id"`
+	BuyerCatchInfo  *BuyerCatchInfo  `json:"buyerCatchInfo"`
+	BuyerSellerInfo *BuyerSellerInfo `json:"buyerSellerInfo"`
+	CatchSummary    *CatchSummary    `json:"catchSummary"`
+}
+
+type BuyerCatchInfo struct {
+	FishSpecies string   `json:"fishSpecies"`
+	Weight      float64  `json:"weight"`
+	TagNumber   string   `json:"tagNumber"`
+	DateTime    string   `json:"dateTime"`
+	Location    string   `json:"location"`
+	Story       *string  `json:"story,omitempty"`
+	Images      []string `json:"images"`
+}
+
+type BuyerCatchesByFish struct {
+	ID     string  `json:"id"`
+	Weight float64 `json:"weight"`
+	Image  string  `json:"image"`
+	Price  float64 `json:"price"`
+}
+
+type BuyerCompanyInfo struct {
+	Name        string   `json:"name"`
+	Website     *string  `json:"website,omitempty"`
+	Species     []string `json:"species"`
+	Logo        *string  `json:"logo,omitempty"`
+	Certificate *string  `json:"certificate,omitempty"`
+}
+
+type BuyerCompanyInfoData struct {
+	Name        string   `json:"name"`
+	Website     *string  `json:"website,omitempty"`
+	Logo        *string  `json:"logo,omitempty"`
+	Certificate *string  `json:"certificate,omitempty"`
+	Species     []string `json:"species"`
+}
+
 type BuyerCompanyInfoInput struct {
-	Name        *string         `json:"name,omitempty"`
+	Name        string          `json:"name"`
 	Website     *string         `json:"website,omitempty"`
 	Species     []string        `json:"species"`
 	Logo        *graphql.Upload `json:"logo,omitempty"`
@@ -68,20 +131,44 @@ type BuyerEditProfileRequestInput struct {
 	CompanyInfoReq  *EditBuyerCompanyInfoInput  `json:"companyInfoReq"`
 }
 
+type BuyerFishInventories struct {
+	ID              string  `json:"id"`
+	SpeciesName     string  `json:"speciesName"`
+	BuyerPrice      float64 `json:"buyerPrice"`
+	Image           string  `json:"image"`
+	QuantityInStock float64 `json:"quantityInStock"`
+}
+
 type BuyerLoginRequestInput struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 }
 
 type BuyerLoginResponse struct {
-	ID        string `json:"id"`
-	FirstName string `json:"firstName"`
-	LastName  string `json:"lastName"`
-	Email     string `json:"email"`
-	Image     string `json:"image"`
-	CreatedAt string `json:"createdAt"`
-	UpdatedAt string `json:"updatedAt"`
-	Token     string `json:"token"`
+	ID           string             `json:"id"`
+	PersonalInfo *BuyerPersonalInfo `json:"personalInfo"`
+	CompanyInfo  *BuyerCompanyInfo  `json:"companyInfo"`
+	Token        string             `json:"token"`
+}
+
+type BuyerPersonalInfo struct {
+	Name        string       `json:"name"`
+	Email       string       `json:"email"`
+	Address     string       `json:"address"`
+	PhoneNumber *PhoneNumber `json:"phoneNumber"`
+	Ein         string       `json:"ein"`
+	Role        string       `json:"role"`
+	Image       string       `json:"image"`
+}
+
+type BuyerPersonalInfoData struct {
+	Name        string       `json:"name"`
+	Email       string       `json:"email"`
+	Image       string       `json:"image"`
+	PhoneNumber *PhoneNumber `json:"phoneNumber"`
+	Address     string       `json:"address"`
+	Ein         string       `json:"ein"`
+	Role        string       `json:"role"`
 }
 
 type BuyerPersonalInfoInput struct {
@@ -91,6 +178,14 @@ type BuyerPersonalInfoInput struct {
 	Password    string            `json:"password"`
 	Ein         string            `json:"ein"`
 	Role        string            `json:"role"`
+	Address     string            `json:"address"`
+}
+
+type BuyerSellerInfo struct {
+	Name        string       `json:"name"`
+	Email       string       `json:"email"`
+	PhoneNumber *PhoneNumber `json:"phoneNumber"`
+	Image       string       `json:"image"`
 }
 
 type BuyerVerifyOtpForSignUpRequestInput struct {
@@ -151,6 +246,12 @@ type CatchRequestInput struct {
 	FishImages  []*graphql.Upload `json:"fishImages"`
 }
 
+type CatchSummary struct {
+	PricePerLbs float64 `json:"pricePerLbs"`
+	Quantity    float64 `json:"quantity"`
+	TotalPrice  float64 `json:"totalPrice"`
+}
+
 type CatchesByFish struct {
 	ID         string  `json:"id"`
 	SellerName string  `json:"sellerName"`
@@ -192,18 +293,23 @@ type Earnings struct {
 }
 
 type EditBuyerCompanyInfoInput struct {
-	Name        *string         `json:"name,omitempty"`
-	Website     *string         `json:"website,omitempty"`
-	Species     []string        `json:"species"`
-	Logo        *graphql.Upload `json:"logo,omitempty"`
-	Certificate *graphql.Upload `json:"certificate,omitempty"`
+	Name               *string         `json:"name,omitempty"`
+	Website            *string         `json:"website,omitempty"`
+	Species            []string        `json:"species"`
+	OldLogoURL         string          `json:"oldLogoUrl"`
+	NewLogoFile        *graphql.Upload `json:"newLogoFile,omitempty"`
+	OldCertificateURL  string          `json:"oldCertificateUrl"`
+	NewCertificateFile *graphql.Upload `json:"newCertificateFile,omitempty"`
 }
 
 type EditBuyerPersonalInfoInput struct {
-	Name        string            `json:"name"`
-	PhoneNumber *PhoneNumberInput `json:"phoneNumber"`
-	Ein         string            `json:"ein"`
-	Role        string            `json:"role"`
+	Name         string            `json:"name"`
+	PhoneNumber  *PhoneNumberInput `json:"phoneNumber"`
+	Ein          string            `json:"ein"`
+	Role         string            `json:"role"`
+	Address      string            `json:"address"`
+	OldImageURL  string            `json:"oldImageUrl"`
+	NewImageFile *graphql.Upload   `json:"newImageFile,omitempty"`
 }
 
 type EditCompanyInfo struct {
@@ -281,8 +387,9 @@ type FishInventoryRequestInput struct {
 }
 
 type Fishes struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	PricePerLbs float64 `json:"pricePerLbs"`
 }
 
 type ForgotPasswordRequestInput struct {

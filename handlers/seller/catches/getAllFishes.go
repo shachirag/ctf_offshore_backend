@@ -16,9 +16,7 @@ func GetFishes(ctx context.Context, db *database.DB) ([]*model.Fishes, error) {
 		fishInventoryColl = db.GetCollection("fishInventory")
 	)
 
-	filter := bson.M{
-		"isDeleted": false,
-	}
+	filter := bson.M{}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 
@@ -36,10 +34,10 @@ func GetFishes(ctx context.Context, db *database.DB) ([]*model.Fishes, error) {
 		}
 
 		fishInventoryData = append(fishInventoryData, &model.Fishes{
-			ID:   fishInventory.Id.Hex(),
-			Name: fishInventory.SpeciesName,
+			ID:          fishInventory.Id.Hex(),
+			Name:        fishInventory.SpeciesName,
+			PricePerLbs: fishInventory.SellerPrice,
 		})
-
 	}
 
 	if len(fishInventoryData) == 0 {

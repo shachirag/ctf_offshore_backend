@@ -1,0 +1,50 @@
+extend type Query {
+  getBuyerFishInventories: [BuyerFishInventories!]!
+  getBuyerCatchesBuFish(fishId: ID!): [BuyerCatchesByFish!]!
+  getBuyerCatchByFish(catchId: ID!): BuyerCatchByFish!
+}
+
+type BuyerFishInventories {
+  id: ID!
+  speciesName: String!
+  buyerPrice: Float!
+  image: String!
+  quantityInStock: Float!
+}
+
+type BuyerCatchesByFish {
+  id: ID!
+  weight: Float!
+  image: String!
+  price: Float!
+}
+
+type BuyerCatchByFish {
+  id: ID!
+  buyerCatchInfo: BuyerCatchInfo!
+  buyerSellerInfo: BuyerSellerInfo!
+  catchSummary: CatchSummary!
+}
+
+type BuyerCatchInfo {
+  fishSpecies: String!
+  weight: Float!
+  tagNumber: String!
+  dateTime: String!
+  location: String!
+  story: String
+  images: [String!]!
+}
+
+type BuyerSellerInfo {
+  name: String!
+  email: String!
+  phoneNumber: PhoneNumber!
+  image: String!
+}
+
+type CatchSummary {
+ pricePerLbs: Float!
+  quantity: Float!
+  totalPrice: Float!
+}

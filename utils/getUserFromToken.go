@@ -4,11 +4,10 @@ import (
 	"context"
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
-	"fmt"
 	"ctfOffShore/middleware"
 
-	"github.com/gofiber/fiber/v2"
 	"github.com/golang-jwt/jwt/v4"
+	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
@@ -16,7 +15,7 @@ import (
 func ExtractClaimsFromContext(ctx context.Context) (jwt.MapClaims, error) {
 	claims, ok := ctx.Value(middleware.UserClaimsKey).(jwt.MapClaims)
 	if !ok {
-		return nil, fmt.Errorf("no claims found in context")
+		return nil, gqlerror.Errorf("no claims found in context")
 	}
 	return claims, nil
 }
@@ -29,22 +28,48 @@ func ExtractSellerFromContext(ctx context.Context, db *database.DB) (*entity.Sel
 
 	sellerIDHex, ok := claims["Id"].(string)
 	if !ok {
-		return nil, fmt.Errorf("seller ID not found in token claims")
+		return nil, gqlerror.Errorf("seller ID not found in token claims")
 	}
 
 	sellerID, err := primitive.ObjectIDFromHex(sellerIDHex)
 	if err != nil {
-		return nil, fmt.Errorf("invalid seller ID format in token claims")
+		return nil, gqlerror.Errorf("invalid seller ID format in token claims")
 	}
 
 	var seller entity.SellerEntity
 	sellerColl := db.GetCollection("seller")
 	err = sellerColl.FindOne(ctx, bson.M{"_id": sellerID}).Decode(&seller)
 	if err != nil {
-		return nil, fiber.NewError(fiber.StatusInternalServerError, "failed to fetch seller details: "+err.Error())
+		return nil, gqlerror.Errorf("failed to fetch seller details: " + err.Error())
 	}
 
 	return &seller, nil
+}
+
+func ExtractBuyerFromContext(ctx context.Context, db *database.DB) (*entity.BuyerEntity, error) {
+	claims, err := ExtractClaimsFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	buyerIDHex, ok := claims["Id"].(string)
+	if !ok {
+		return nil, gqlerror.Errorf("buyer ID not found in token claims")
+	}
+
+	buyerID, err := primitive.ObjectIDFromHex(buyerIDHex)
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid buyer ID format in token claims")
+	}
+
+	var buyer entity.BuyerEntity
+	buyerColl := db.GetCollection("buyer")
+	err = buyerColl.FindOne(ctx, bson.M{"_id": buyerID}).Decode(&buyer)
+	if err != nil {
+		return nil, gqlerror.Errorf("failed to fetch buyer details: " + err.Error())
+	}
+
+	return &buyer, nil
 }
 
 func ExtractAdminFromContext(ctx context.Context, db *database.DB) (*entity.AdminEntity, error) {
@@ -55,19 +80,19 @@ func ExtractAdminFromContext(ctx context.Context, db *database.DB) (*entity.Admi
 
 	userIDHex, ok := claims["Id"].(string)
 	if !ok {
-		return nil, fmt.Errorf("admin ID not found in token claims")
+		return nil, gqlerror.Errorf("admin ID not found in token claims")
 	}
 
 	adminID, err := primitive.ObjectIDFromHex(userIDHex)
 	if err != nil {
-		return nil, fmt.Errorf("invalid admin ID format in token claims")
+		return nil, gqlerror.Errorf("invalid admin ID format in token claims")
 	}
 
 	var admin entity.AdminEntity
 	adminColl := db.GetCollection("admin")
 	err = adminColl.FindOne(ctx, bson.M{"_id": adminID}).Decode(&admin)
 	if err != nil {
-		return nil, fiber.NewError(fiber.StatusInternalServerError, "failed to fetch admin details: "+err.Error())
+		return nil, gqlerror.Errorf("failed to fetch")
 	}
 
 	return &admin, nil

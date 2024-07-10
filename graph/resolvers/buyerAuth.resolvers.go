@@ -7,50 +7,86 @@ package graph
 import (
 	"context"
 	"ctfOffShore/graph/model"
-	"fmt"
+	"ctfOffShore/handlers/buyer/auth"
 )
 
 // BuyerLoginResponseogin is the resolver for the BuyerLoginResponseogin field.
 func (r *mutationResolver) BuyerLoginResponseogin(ctx context.Context, input model.BuyerLoginRequestInput) (*model.BuyerLoginResponse, error) {
-	panic(fmt.Errorf("not implemented: BuyerLoginResponseogin - BuyerLoginResponseogin"))
+	payload, err := auth.LoginBuyer(ctx, r.DB, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }
 
 // BuyerSignup is the resolver for the buyerSignup field.
 func (r *mutationResolver) BuyerSignup(ctx context.Context, input model.SignUpRequestInput) (*model.Response, error) {
-	panic(fmt.Errorf("not implemented: BuyerSignup - buyerSignup"))
+	payload, err := auth.BuyerSignup(ctx, r.DB, r.SESClient, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }
 
 // BuyerVerifyOtpForSignup is the resolver for the buyerVerifyOtpForSignup field.
 func (r *mutationResolver) BuyerVerifyOtpForSignup(ctx context.Context, input model.BuyerVerifyOtpForSignUpRequestInput) (*model.BuyerLoginResponse, error) {
-	panic(fmt.Errorf("not implemented: BuyerVerifyOtpForSignup - buyerVerifyOtpForSignup"))
+	payload, err := auth.BuyerVerifyOtpForSignup(ctx, r.DB, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }
 
 // BuyerForgotPassword is the resolver for the buyerForgotPassword field.
 func (r *mutationResolver) BuyerForgotPassword(ctx context.Context, input model.ForgotPasswordRequestInput) (*model.Response, error) {
-	panic(fmt.Errorf("not implemented: BuyerForgotPassword - buyerForgotPassword"))
+	payload, err := auth.BuyerForgotPassword(ctx, r.DB, r.SESClient, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }
 
 // BuyerVerifyOtpForResetPassword is the resolver for the buyerVerifyOtpForResetPassword field.
 func (r *mutationResolver) BuyerVerifyOtpForResetPassword(ctx context.Context, input model.VerifyOtpForResetPasswordRequestInput) (*model.Response, error) {
-	panic(fmt.Errorf("not implemented: BuyerVerifyOtpForResetPassword - buyerVerifyOtpForResetPassword"))
+	payload, err := auth.BuyerVerifyOtpForResetPassword(ctx, r.DB, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }
 
 // BuyerResetPassword is the resolver for the buyerResetPassword field.
 func (r *mutationResolver) BuyerResetPassword(ctx context.Context, input model.ResetPasswordRequestInput) (*model.Response, error) {
-	panic(fmt.Errorf("not implemented: BuyerResetPassword - buyerResetPassword"))
+	payload, err := auth.BuyerResetPassword(ctx, r.DB, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }
 
 // BuyerChangePassword is the resolver for the BuyerChangePassword field.
 func (r *mutationResolver) BuyerChangePassword(ctx context.Context, input model.ChangePasswordRequestInput) (*model.Response, error) {
-	panic(fmt.Errorf("not implemented: BuyerChangePassword - BuyerChangePassword"))
+	payload, err := auth.BuyerChangePassword(ctx, r.DB, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }
 
 // BuyerEditProfile is the resolver for the buyerEditProfile field.
 func (r *mutationResolver) BuyerEditProfile(ctx context.Context, input model.BuyerEditProfileRequestInput) (*model.Response, error) {
-	panic(fmt.Errorf("not implemented: BuyerEditProfile - buyerEditProfile"))
+	payload, err := auth.EditBuyer(ctx, r.DB, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }
 
 // Buyer is the resolver for the buyer field.
 func (r *queryResolver) Buyer(ctx context.Context) (*model.BuyerLoginResponse, error) {
-	panic(fmt.Errorf("not implemented: Buyer - buyer"))
+	payload, err := auth.GetBuyerData(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }

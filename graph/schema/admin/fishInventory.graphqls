@@ -28,6 +28,7 @@ extend type Query {
     fishId: ID!
     search: String
   ): CatchByFishPaginationResponse!
+  changePaymentStatus(id: ID!, status: String!): Response!
 }
 
 type CatchByFishPaginationResponse {

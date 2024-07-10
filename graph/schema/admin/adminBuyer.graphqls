@@ -1,0 +1,49 @@
+extend type Query {
+  getAdminBuyers(
+    page: Int!
+    limit: Int!
+    search: String
+  ): AdminBuyersPaginationResponse!
+  getAdminBuyerDetail(id: ID!): AdminBuyer!
+}
+
+type AdminBuyersPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  buyers: [AdminBuyers!]!
+}
+
+type AdminBuyers {
+  id: ID!
+  name: String!
+  email: String!
+  image: String!
+  phoneNumber: PhoneNumber!
+  role: String!
+}
+
+type AdminBuyer {
+  id: ID!
+  personalInfo: BuyerPersonalInfoData!
+  companyInfo: BuyerCompanyInfoData!
+}
+
+type BuyerPersonalInfoData {
+  name: String!
+  email: String!
+  image: String!
+  phoneNumber: PhoneNumber!
+  address: String!
+  ein: String!
+  role: String!
+}
+
+type BuyerCompanyInfoData {
+  name: String!
+  website: String
+  logo: String
+  certificate: String
+  species: [String!]!
+}

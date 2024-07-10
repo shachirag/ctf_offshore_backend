@@ -20,12 +20,12 @@ type BuyerCompanyInfo struct {
 	Website              *string  `json:"website,omitempty" bson:"website,omitempty"`
 	TaxExemptCertificate *string  `json:"taxExemptCertificate,omitempty" bson:"taxExemptCertificate,omitempty"`
 	Species              []string `json:"species" bson:"species"`
-	Address              string   `json:"address" bson:"address"`
 }
 
 type BuyerPersonalInfo struct {
 	Name        string      `json:"name" bson:"name"`
 	Email       string      `json:"email" bson:"email"`
+	Address     string      `json:"address" bson:"address"`
 	Ein         string      `json:"ein" bson:"ein"`
 	PhoneNumber PhoneNumber `json:"phoneNumber" bson:"phoneNumber"`
 	Role        string      `json:"role" bson:"role"`
