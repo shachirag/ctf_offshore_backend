@@ -6,9 +6,77 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 )
 
+type AdminCatches struct {
+	ID         string  `json:"id"`
+	Name       string  `json:"name"`
+	Image      string  `json:"image"`
+	SellerName string  `json:"sellerName"`
+	Weight     float64 `json:"weight"`
+}
+
+type AdminCatchesPaginationResponse struct {
+	Total       int             `json:"total"`
+	PerPage     int             `json:"perPage"`
+	CurrentPage int             `json:"currentPage"`
+	TotalPages  int             `json:"totalPages"`
+	Catches     []*AdminCatches `json:"catches"`
+}
+
+type AllCatches struct {
+	ID        string  `json:"id"`
+	Name      string  `json:"name"`
+	Image     string  `json:"image"`
+	Weight    float64 `json:"weight"`
+	TagNumber string  `json:"tagNumber"`
+	DateTime  string  `json:"dateTime"`
+}
+
+type ApprovedSellers struct {
+	ID          string       `json:"id"`
+	Name        string       `json:"name"`
+	Image       string       `json:"image"`
+	Email       string       `json:"email"`
+	Ein         string       `json:"ein"`
+	PhoneNumber *PhoneNumber `json:"phoneNumber"`
+}
+
+type ApprovedSellersPaginationResponse struct {
+	Total           int                `json:"total"`
+	PerPage         int                `json:"perPage"`
+	CurrentPage     int                `json:"currentPage"`
+	TotalPages      int                `json:"totalPages"`
+	ApprovedSellers []*ApprovedSellers `json:"approvedSellers"`
+}
+
 type ApprovelStatusResponse struct {
 	ID             string `json:"id"`
 	ApprovelStatus string `json:"approvelStatus"`
+}
+
+type Catch struct {
+	ID         string   `json:"id"`
+	Name       string   `json:"name"`
+	Images     []string `json:"images"`
+	Weight     float64  `json:"weight"`
+	TagNumber  string   `json:"tagNumber"`
+	DateTime   string   `json:"dateTime"`
+	Location   string   `json:"location"`
+	Story      *string  `json:"story,omitempty"`
+	TotalPrice float64  `json:"totalPrice"`
+	Quantity   float64  `json:"quantity"`
+	Status     string   `json:"status"`
+}
+
+type CatchRequestInput struct {
+	SpeciesID   string            `json:"speciesId"`
+	TotalWeight float64           `json:"totalWeight"`
+	TotalPrice  float64           `json:"totalPrice"`
+	PricePerLbs float64           `json:"PricePerLbs"`
+	Location    string            `json:"location"`
+	TagNumber   string            `json:"tagNumber"`
+	DateTime    string            `json:"dateTime"`
+	Story       *string           `json:"story,omitempty"`
+	FishImages  []*graphql.Upload `json:"fishImages"`
 }
 
 type ChangePasswordRequestInput struct {
@@ -36,6 +104,11 @@ type CompanyInfoInput struct {
 	FederalLicenseNumber string          `json:"federalLicenseNumber"`
 	Species              []string        `json:"species"`
 	Logo                 *graphql.Upload `json:"logo,omitempty"`
+}
+
+type Earnings struct {
+	TotalEarnings float64 `json:"totalEarnings"`
+	TotalCatches  int     `json:"totalCatches"`
 }
 
 type EditCompanyInfo struct {
@@ -77,6 +150,17 @@ type EditSignupInfo struct {
 	PhoneNumber *PhoneNumberInput `json:"phoneNumber"`
 }
 
+type Fish struct {
+	ID          string   `json:"Id"`
+	TotalWeight float64  `json:"totalWeight"`
+	TotalPrice  float64  `json:"totalPrice"`
+	TagNumber   string   `json:"tagNumber"`
+	DateTime    string   `json:"dateTime"`
+	Location    string   `json:"location"`
+	Story       *string  `json:"story,omitempty"`
+	Images      []string `json:"images"`
+}
+
 type FishInventories struct {
 	ID              string  `json:"id"`
 	SpeciesName     string  `json:"speciesName"`
@@ -101,8 +185,28 @@ type FishInventoryRequestInput struct {
 	Image       *graphql.Upload `json:"image,omitempty"`
 }
 
+type Fishes struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
 type ForgotPasswordRequestInput struct {
 	Email string `json:"email"`
+}
+
+type GetCatchesPaginationResponse struct {
+	Total       int           `json:"total"`
+	PerPage     int           `json:"perPage"`
+	CurrentPage int           `json:"currentPage"`
+	TotalPages  int           `json:"totalPages"`
+	Catches     []*AllCatches `json:"catches"`
+}
+
+type GetDashboardData struct {
+	TotalSales       float64 `json:"totalSales"`
+	TotalFishSpecies int     `json:"totalFishSpecies"`
+	TotalBuyers      int     `json:"totalBuyers"`
+	TotalSellers     int     `json:"totalSellers"`
 }
 
 type LoginCompanyInfo struct {
@@ -189,6 +293,23 @@ type ResetPasswordRequestInput struct {
 
 type Response struct {
 	Message string `json:"message"`
+}
+
+type SellerCatches struct {
+	ID        string  `json:"id"`
+	Name      string  `json:"name"`
+	Image     string  `json:"image"`
+	TagNumber string  `json:"tagNumber"`
+	Weight    float64 `json:"weight"`
+	DateTime  string  `json:"dateTime"`
+}
+
+type SellerCatchesPaginationResponse struct {
+	Total         int              `json:"total"`
+	PerPage       int              `json:"perPage"`
+	CurrentPage   int              `json:"currentPage"`
+	TotalPages    int              `json:"totalPages"`
+	SellerCatches []*SellerCatches `json:"sellerCatches"`
 }
 
 type SellerEditProfileRequestInput struct {

@@ -1,0 +1,30 @@
+package entity
+
+import (
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+type CatchEntity struct {
+	Id            primitive.ObjectID `json:"id" bson:"_id"`
+	Images        []string           `json:"images" bson:"images"`
+	Location      string             `json:"location" bson:"location"`
+	PricePerLbs   float64            `json:"pricePerLbs" bson:"pricePerLbs"`
+	Species       Species            `json:"species" bson:"species"`
+	Story         *string            `json:"story,omitempty" bson:"story,omitempty"`
+	TagNumber     string             `json:"tagNumber" bson:"tagNumber"`
+	TotalWeight   float64            `json:"totalWeight" bson:"totalWeight"`
+	TotalPrice    float64            `json:"totalPrice" bson:"totalPrice"`
+	PaymentStatus string             `json:"paymentStatus" bson:"paymentStatus"`
+	UserID        primitive.ObjectID `json:"userId" bson:"userId"`
+	Status        string             `json:"status" bson:"status"`
+	CreatedAt     time.Time          `json:"createdAt" bson:"createdAt"`
+	DateTime      time.Time          `json:"dateTime" bson:"dateTime"`
+	UpdatedAt     time.Time          `json:"updatedAt" bson:"updatedAt"`
+}
+
+type Species struct {
+	ID   primitive.ObjectID `json:"id" bson:"id"`
+	Name string             `json:"name" bson:"name"`
+}

@@ -1,0 +1,14 @@
+extend type Query {
+  fishDetail(tagNumber: String!): Fish!
+}
+
+type Fish {
+  Id: ID!
+  totalWeight: Float!
+  totalPrice: Float!
+  tagNumber: String!
+  dateTime: String!
+  location: String!
+  story: String
+  images: [String!]!
+}

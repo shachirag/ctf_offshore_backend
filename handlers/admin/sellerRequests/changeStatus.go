@@ -11,21 +11,21 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-func ChangeStatus(ctx context.Context, db *database.DB, sellerId string) (*model.Response, error) {
+func ChangeStatus(ctx context.Context, db *database.DB, sellerId string, status string) (*model.Response, error) {
 	var (
 		sellerColl = db.GetCollection("seller")
 	)
 
 	sellerObjId, err := primitive.ObjectIDFromHex(sellerId)
 	if err != nil {
-		return nil, gqlerror.Errorf("invalid wouldYouRather Id")
+		return nil, gqlerror.Errorf("invalid seller Id")
 	}
 
 	filter := bson.M{"_id": sellerObjId}
 
 	update := bson.M{
 		"$set": bson.M{
-			"status":    "approved",
+			"status":    status,
 			"updatedAt": time.Now().UTC(),
 		},
 	}

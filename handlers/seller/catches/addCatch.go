@@ -1,0 +1,90 @@
+package catches
+
+import (
+	"context"
+	"ctfOffShore/database"
+	"ctfOffShore/entity"
+	"ctfOffShore/graph/model"
+	"ctfOffShore/utils"
+	"fmt"
+	"time"
+
+	"github.com/vektah/gqlparser/v2/gqlerror"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput) (*model.Response, error) {
+	var (
+		catchColl = db.GetCollection("catch")
+		catch     entity.CatchEntity
+	)
+
+	sellerData, err := utils.ExtractSellerFromContext(ctx, db)
+	if err != nil {
+		return nil, err
+	}
+
+	fishObjID, err := primitive.ObjectIDFromHex(data.SpeciesID)
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid fishInventory Id")
+	}
+
+	var fishInventory entity.FishInventoryEntity
+	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": fishObjID}).Decode(&fishInventory)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to fetch fishInventory")
+	}
+
+	imagesFiles := data.FishImages
+	if len(imagesFiles) == 0 {
+		return nil, gqlerror.Errorf("One image mandatary to upload")
+	}
+
+	for _, upload := range imagesFiles {
+		id := primitive.NewObjectID()
+		fileName := fmt.Sprintf("catch/%v-images", id.Hex())
+
+		imageURL, err := utils.UploadToS3(fileName, upload.File)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to upload images")
+		}
+		catch.Images = append(catch.Images, imageURL)
+	}
+
+	dateTime, err := utils.ParseDate(data.DateTime)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to covert date")
+	}
+
+	id := primitive.NewObjectID()
+
+	catch = entity.CatchEntity{
+		Id:          id,
+		Location:    data.Location,
+		PricePerLbs: data.PricePerLbs,
+		Story:       data.Story,
+		DateTime:    dateTime,
+		Species: entity.Species{
+			ID:   fishObjID,
+			Name: fishInventory.SpeciesName,
+		},
+		UserID:        sellerData.Id,
+		TagNumber:     data.TagNumber,
+		TotalWeight:   data.TotalWeight,
+		TotalPrice:    data.TotalPrice,
+		PaymentStatus: "initiated",
+		Status:        "pending",
+		CreatedAt:     time.Now().UTC(),
+		UpdatedAt:     time.Now().UTC(),
+	}
+
+	_, err = catchColl.InsertOne(ctx, catch)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to insert catch")
+	}
+
+	return &model.Response{
+		Message: "Catch added Successfully",
+	}, nil
+}

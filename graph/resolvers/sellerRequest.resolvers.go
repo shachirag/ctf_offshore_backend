@@ -29,8 +29,8 @@ func (r *queryResolver) GetSellerRequestDetail(ctx context.Context, id string) (
 }
 
 // ChangeStatus is the resolver for the changeStatus field.
-func (r *queryResolver) ChangeStatus(ctx context.Context, id string) (*model.Response, error) {
-	payload, err := sellerRequests.ChangeStatus(ctx, r.DB, id)
+func (r *queryResolver) ChangeStatus(ctx context.Context, id string, status string) (*model.Response, error) {
+	payload, err := sellerRequests.ChangeStatus(ctx, r.DB, id, status)
 	if err != nil {
 		return nil, err
 	}

@@ -99,3 +99,12 @@ func (r *queryResolver) ApprovelStatus(ctx context.Context) (*model.ApprovelStat
 	}
 	return payload, nil
 }
+
+// GetEarnings is the resolver for the getEarnings field.
+func (r *queryResolver) GetEarnings(ctx context.Context) (*model.Earnings, error) {
+	payload, err := auth.GetSellerEarnings(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}

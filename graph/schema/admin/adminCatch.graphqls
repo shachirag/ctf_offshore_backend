@@ -1,0 +1,24 @@
+extend type Query {
+  getAdminCatches(
+    page: Int!
+    limit: Int!
+    search: String
+  ): AdminCatchesPaginationResponse!
+  catchChangeStatus(id: ID!, status: String!): Response!
+}
+
+type AdminCatchesPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  catches: [AdminCatches!]!
+}
+
+type AdminCatches {
+  id: ID!
+  name: String!
+  image: String!
+  sellerName: String!
+  weight: Float!
+}

@@ -1,0 +1,94 @@
+package sellerRequests
+
+import (
+	"context"
+	"ctfOffShore/database"
+	"ctfOffShore/entity"
+	"ctfOffShore/graph/model"
+	"math"
+	"time"
+
+	"github.com/vektah/gqlparser/v2/gqlerror"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+)
+
+func GetSellerCatches(ctx context.Context, db *database.DB, page int, limit int, sellerId string, String, id string, search string) (*model.SellerCatchesPaginationResponse, error) {
+
+	sellerObjID, err := primitive.ObjectIDFromHex(sellerId)
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid seller Id")
+	}
+
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 {
+		limit = 15
+	}
+
+	catchColl := db.GetCollection("catch")
+
+	filter := bson.M{
+		"status": "approved",
+		"userId": sellerObjID,
+	}
+
+	if search != "blank" {
+		filter["species.name"] = primitive.Regex{Pattern: search, Options: "i"}
+	}
+
+	skip := (page - 1) * limit
+	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
+
+	cursor, err := catchColl.Find(ctx, filter, findOptions)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, gqlerror.Errorf("catch not Found")
+		}
+		return nil, gqlerror.Errorf("Failed to fetch catches")
+	}
+	defer cursor.Close(ctx)
+
+	var sellers []*model.SellerCatches
+	for cursor.Next(ctx) {
+		var catch entity.CatchEntity
+		err := cursor.Decode(&catch)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to decode catches")
+		}
+
+		image := ""
+		if len(catch.Images) > 0 {
+			image = catch.Images[0]
+		}
+
+		WouldYouRatherRes := model.SellerCatches{
+			ID:        catch.Id.Hex(),
+			Image:     image,
+			Name:      catch.Species.Name,
+			TagNumber: catch.TagNumber,
+			Weight:    catch.TotalWeight,
+			DateTime:  catch.DateTime.Format(time.DateOnly),
+		}
+
+		sellers = append(sellers, &WouldYouRatherRes)
+	}
+
+	totalCount, err := catchColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to count catches")
+	}
+
+	response := model.SellerCatchesPaginationResponse{
+		Total:         int(totalCount),
+		PerPage:       limit,
+		CurrentPage:   page,
+		TotalPages:    int(math.Ceil(float64(totalCount) / float64(limit))),
+		SellerCatches: sellers,
+	}
+
+	return &response, nil
+}

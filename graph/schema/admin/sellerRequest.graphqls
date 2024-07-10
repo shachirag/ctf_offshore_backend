@@ -1,10 +1,7 @@
 extend type Query {
-  getSellerRequests(
-    page: Int!
-    limit: Int!
-  ): SellerRequestsPaginationResponse!
+  getSellerRequests(page: Int!, limit: Int!): SellerRequestsPaginationResponse!
   getSellerRequestDetail(id: ID!): SellerRequest!
-  changeStatus(id: ID!): Response!
+  changeStatus(id: ID!, status: String!): Response!
 }
 
 type SellerRequestsPaginationResponse {

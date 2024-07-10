@@ -16,9 +16,7 @@ func GetAllFishInventories(ctx context.Context, db *database.DB) ([]*model.FishI
 		fishInventoryColl = db.GetCollection("fishInventory")
 	)
 
-	filter := bson.M{
-		"isDeleted": false,
-	}
+	filter := bson.M{}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 
@@ -41,7 +39,7 @@ func GetAllFishInventories(ctx context.Context, db *database.DB) ([]*model.FishI
 			SellerPrice:     fishInventory.SellerPrice,
 			BuyerPrice:      fishInventory.BuyerPrice,
 			Image:           fishInventory.Image,
-			QuantityInStock: 0,
+			QuantityInStock: fishInventory.QuantityInStock,
 		})
 
 	}

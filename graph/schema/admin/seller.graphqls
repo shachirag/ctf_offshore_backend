@@ -1,0 +1,47 @@
+extend type Query {
+  getApprovedSellers(
+    page: Int!
+    limit: Int!
+    search: String
+  ): ApprovedSellersPaginationResponse!
+  getSellerCatches(
+    page: Int!
+    limit: Int!
+    search: String
+    sellerId: String!
+  ): SellerCatchesPaginationResponse!
+}
+
+type ApprovedSellersPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  approvedSellers: [ApprovedSellers!]!
+}
+
+type ApprovedSellers {
+  id: ID!
+  name: String!
+  image: String!
+  email: String!
+  ein: String!
+  phoneNumber: PhoneNumber!
+}
+
+type SellerCatchesPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  sellerCatches: [SellerCatches!]!
+}
+
+type SellerCatches {
+  id: ID!
+  name: String!
+  image: String!
+  tagNumber: String!
+  weight: Float!
+  dateTime: String!
+}

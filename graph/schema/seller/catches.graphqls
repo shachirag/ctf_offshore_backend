@@ -1,0 +1,61 @@
+extend type Mutation {
+  addCatches(input: CatchRequestInput!): Response!
+}
+
+input CatchRequestInput {
+  speciesId: ID!
+  totalWeight: Float!
+  totalPrice: Float!
+  PricePerLbs: Float!
+  location: String!
+  tagNumber: String!
+  dateTime: String!
+  story: String
+  fishImages: [Upload!]!
+}
+
+extend type Query {
+  getCatches(
+    page: Int!
+    limit: Int!
+    status: String!
+  ): GetCatchesPaginationResponse!
+  getCatch(id: String!): Catch!
+  getAllFishSpecies: [Fishes!]!
+}
+
+type GetCatchesPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  catches: [AllCatches!]!
+}
+
+type AllCatches {
+  id: ID!
+  name: String!
+  image: String!
+  weight: Float!
+  tagNumber: String!
+  dateTime: String!
+}
+
+type Catch {
+  id: ID!
+  name: String!
+  images: [String!]!
+  weight: Float!
+  tagNumber: String!
+  dateTime: String!
+  location: String!
+  story: String
+  totalPrice: Float!
+  quantity: Float!
+  status: String!
+}
+
+type Fishes {
+  id: ID!
+  name: String!
+}
