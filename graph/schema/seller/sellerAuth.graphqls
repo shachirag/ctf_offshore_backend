@@ -75,7 +75,7 @@ input CompanyInfoInput {
   ein: String!
   stateLicenseNumber: String!
   federalLicenseNumber: String!
-  species: [String!]!
+  species: String!
   logo: Upload
 }
 

@@ -96,6 +96,7 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.V
 	}
 
 	requestId := fmt.Sprintf("%06d", currentCount+1)
+	species := strings.Split(data.CompanyInfoReq.Species, ",")
 
 	seller = entity.SellerEntity{
 		Id: id,
@@ -117,7 +118,7 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.V
 			EIN:                  data.CompanyInfoReq.Ein,
 			StateLicenseNumber:   data.CompanyInfoReq.StateLicenseNumber,
 			FederalLicenseNumber: data.CompanyInfoReq.FederalLicenseNumber,
-			Species:              data.CompanyInfoReq.Species,
+			Species:              species,
 			Logo:                 &logoURL,
 		},
 		Status: "pending",
@@ -169,7 +170,7 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.V
 			Ein:                  data.CompanyInfoReq.Ein,
 			StateLicenseNumber:   data.CompanyInfoReq.StateLicenseNumber,
 			FederalLicenseNumber: data.CompanyInfoReq.FederalLicenseNumber,
-			Species:              data.CompanyInfoReq.Species,
+			Species:              species,
 			Logo:                 &logoURL,
 		},
 		PersonalInfo: &model.LoginPersonalInfo{

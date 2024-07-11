@@ -17,7 +17,7 @@ import (
 
 func BuyerSignup(ctx context.Context, db *database.DB, sesClient *ses.Client, data model.SignUpRequestInput) (*model.Response, error) {
 	var (
-		otpColl      = db.GetCollection("otp")
+		otpColl   = db.GetCollection("otp")
 		buyerColl = db.GetCollection("buyer")
 	)
 
@@ -42,7 +42,7 @@ func BuyerSignup(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 	otpData := entity.OtpEntity{
 		Id:        id,
 		Otp:       otp,
-		Email:     data.Email,
+		Email:     smallEmail,
 		CreatedAt: time.Now().UTC(),
 	}
 

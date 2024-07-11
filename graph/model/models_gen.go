@@ -283,7 +283,7 @@ type CompanyInfoInput struct {
 	Ein                  string          `json:"ein"`
 	StateLicenseNumber   string          `json:"stateLicenseNumber"`
 	FederalLicenseNumber string          `json:"federalLicenseNumber"`
-	Species              []string        `json:"species"`
+	Species              string          `json:"species"`
 	Logo                 *graphql.Upload `json:"logo,omitempty"`
 }
 

@@ -12,6 +12,7 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/99designs/gqlgen/graphql/playground"
+	"github.com/gorilla/handlers"
 )
 
 const defaultPort = "8080"
@@ -56,7 +57,21 @@ func main() {
 		}
 
 		authRequiredOperations := map[string]bool{
+			// seller
+			"SellerSignup":                    false,
+			"SellerForgotPassword":            false,
+			"SellerVerifyOtpForResetPassword": false,
+			"SellerResetPassword":             false,
+			"SellerVerifyOtpForSignup":        false,
+			"LoginSeller":                     false,
+			"SellerChangePassword":            true,
+			"EditSeller":                      true,
+			"GetSellerData":                   true,
 
+
+			// admin
+
+			
 		}
 		if authRequiredOperations[opName] {
 			middleware.ValidateJWT(srv).ServeHTTP(w, r)
@@ -69,6 +84,12 @@ func main() {
 
 	http.Handle("/", playground.Handler("GraphQL Playground", "/query"))
 
+	corsMiddleware := handlers.CORS(
+		handlers.AllowedOrigins([]string{"*"}),
+		handlers.AllowedMethods([]string{"GET", "POST", "OPTIONS", "PUT", "DELETE"}),
+		handlers.AllowedHeaders([]string{"Authorization", "Content-Type"}),
+	)
+
 	log.Printf("connect to http://localhost:%s/ for GraphQL Playground", port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	log.Fatal(http.ListenAndServe(":"+port, corsMiddleware(http.DefaultServeMux)))
 }

@@ -3631,7 +3631,7 @@ input CompanyInfoInput {
   ein: String!
   stateLicenseNumber: String!
   federalLicenseNumber: String!
-  species: [String!]!
+  species: String!
   logo: Upload
 }
 
@@ -21102,7 +21102,7 @@ func (ec *executionContext) unmarshalInputCompanyInfoInput(ctx context.Context, 
 			it.FederalLicenseNumber = data
 		case "species":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("species"))
-			data, err := ec.unmarshalNString2ᚕstringᚄ(ctx, v)
+			data, err := ec.unmarshalNString2string(ctx, v)
 			if err != nil {
 				return it, err
 			}

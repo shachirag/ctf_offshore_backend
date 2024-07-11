@@ -34,7 +34,7 @@ func SellerResetPassword(ctx context.Context, db *database.DB, input model.Reset
 		return nil, gqlerror.Errorf("Failed to hash the password: " + err.Error())
 	}
 
-	_, err = sellerColl.UpdateOne(ctx, bson.M{"_id": seller.Id}, bson.M{"$set": bson.M{"signupInfo.password": hashedPassword}})
+	_, err = sellerColl.UpdateOne(ctx, bson.M{"_id": seller.Id}, bson.M{"$set": bson.M{"signUpInfo.password": hashedPassword}})
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to update the password in the database: " + err.Error())
 	}
