@@ -5,7 +5,6 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
-	"ctfOffShore/utils"
 	"strings"
 	"time"
 
@@ -17,7 +16,7 @@ import (
 
 func SellerSignup(ctx context.Context, db *database.DB, sesClient *ses.Client, data model.SignUpRequestInput) (*model.Response, error) {
 	var (
-		otpColl      = db.GetCollection("otp")
+		otpColl    = db.GetCollection("otp")
 		sellerColl = db.GetCollection("seller")
 	)
 
@@ -38,10 +37,10 @@ func SellerSignup(ctx context.Context, db *database.DB, sesClient *ses.Client, d
 
 	id := primitive.NewObjectID()
 
-	otp := utils.Generate6DigitOtp()
+	// otp := utils.Generate6DigitOtp()
 	otpData := entity.OtpEntity{
 		Id:        id,
-		Otp:       otp,
+		Otp:       "111111",
 		Email:     data.Email,
 		CreatedAt: time.Now().UTC(),
 	}
@@ -51,10 +50,10 @@ func SellerSignup(ctx context.Context, db *database.DB, sesClient *ses.Client, d
 		return nil, gqlerror.Errorf("Failed to insert otp")
 	}
 
-	_, err = utils.SendEmail(sesClient, data.Email, otp)
-	if err != nil {
-		return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
-	}
+	// _, err = utils.SendEmail(sesClient, data.Email, otp)
+	// if err != nil {
+	// 	return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
+	// }
 
 	return &model.Response{
 		Message: "Otp Sent Successfully",

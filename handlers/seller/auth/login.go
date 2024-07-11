@@ -82,5 +82,6 @@ func LoginSeller(ctx context.Context, db *database.DB, input model.SellerLoginRe
 			Image:   seller.PersonalInfo.Image,
 		},
 		Token: signedToken,
+		Status: seller.Status,
 	}, nil
 }

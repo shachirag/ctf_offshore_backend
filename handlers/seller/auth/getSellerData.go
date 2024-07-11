@@ -56,6 +56,7 @@ func GetSellerData(ctx context.Context, db *database.DB) (*model.SellerLoginResp
 			Bio:     seller.PersonalInfo.Bio,
 			Image:   seller.PersonalInfo.Image,
 		},
-		Token: "",
+		Token:  "",
+		Status: seller.Status,
 	}, nil
 }

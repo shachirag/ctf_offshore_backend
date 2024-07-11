@@ -45,6 +45,7 @@ type SellerLoginResponse {
   personalInfo: LoginPersonalInfo!
   companyInfo: LoginCompanyInfo!
   token: String!
+  status: String!
 }
 
 input VerifyOtpForSignUpRequestInput {

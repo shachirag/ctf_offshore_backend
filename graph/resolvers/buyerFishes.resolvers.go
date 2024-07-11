@@ -30,7 +30,7 @@ func (r *queryResolver) GetBuyerCatchesBuFish(ctx context.Context, fishID string
 
 // GetBuyerCatchByFish is the resolver for the getBuyerCatchByFish field.
 func (r *queryResolver) GetBuyerCatchByFish(ctx context.Context, catchID string) (*model.BuyerCatchByFish, error) {
-	payload, err := fish.GetBuyerFishCatchDetail(ctx, r.DB,catchID)
+	payload, err := fish.GetBuyerFishCatchDetail(ctx, r.DB, catchID)
 	if err != nil {
 		return nil, err
 	}

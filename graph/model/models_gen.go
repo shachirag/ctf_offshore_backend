@@ -539,6 +539,7 @@ type SellerLoginResponse struct {
 	PersonalInfo *LoginPersonalInfo `json:"personalInfo"`
 	CompanyInfo  *LoginCompanyInfo  `json:"companyInfo"`
 	Token        string             `json:"token"`
+	Status       string             `json:"status"`
 }
 
 type SellerRequest struct {
