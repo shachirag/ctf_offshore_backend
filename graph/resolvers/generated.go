@@ -274,6 +274,7 @@ type ComplexityRoot struct {
 		ID          func(childComplexity int) int
 		Images      func(childComplexity int) int
 		Location    func(childComplexity int) int
+		Status      func(childComplexity int) int
 		Story       func(childComplexity int) int
 		TagNumber   func(childComplexity int) int
 		TotalPrice  func(childComplexity int) int
@@ -1587,6 +1588,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Fish.Location(childComplexity), true
+
+	case "Fish.status":
+		if e.complexity.Fish.Status == nil {
+			break
+		}
+
+		return e.complexity.Fish.Status(childComplexity), true
 
 	case "Fish.story":
 		if e.complexity.Fish.Story == nil {
@@ -3489,6 +3497,7 @@ type Fish {
   location: String!
   story: String
   images: [String!]!
+  status: Boolean!
 }
 `, BuiltIn: false},
 	{Name: "../schema/seller/catches.graphqls", Input: `extend type Mutation {
@@ -11382,6 +11391,50 @@ func (ec *executionContext) fieldContext_Fish_images(_ context.Context, field gr
 	return fc, nil
 }
 
+func (ec *executionContext) _Fish_status(ctx context.Context, field graphql.CollectedField, obj *model.Fish) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Fish_status(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Status, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Fish_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Fish",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _FishInventories_id(ctx context.Context, field graphql.CollectedField, obj *model.FishInventories) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_FishInventories_id(ctx, field)
 	if err != nil {
@@ -16721,6 +16774,8 @@ func (ec *executionContext) fieldContext_Query_fishDetail(ctx context.Context, f
 				return ec.fieldContext_Fish_story(ctx, field)
 			case "images":
 				return ec.fieldContext_Fish_images(ctx, field)
+			case "status":
+				return ec.fieldContext_Fish_status(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Fish", field.Name)
 		},
@@ -23662,6 +23717,11 @@ func (ec *executionContext) _Fish(ctx context.Context, sel ast.SelectionSet, obj
 			out.Values[i] = ec._Fish_story(ctx, field, obj)
 		case "images":
 			out.Values[i] = ec._Fish_images(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "status":
+			out.Values[i] = ec._Fish_status(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

@@ -11,4 +11,5 @@ type Fish {
   location: String!
   story: String
   images: [String!]!
+  status: Boolean!
 }

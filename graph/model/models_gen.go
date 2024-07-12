@@ -360,6 +360,7 @@ type Fish struct {
 	Location    string   `json:"location"`
 	Story       *string  `json:"story,omitempty"`
 	Images      []string `json:"images"`
+	Status      bool     `json:"status"`
 }
 
 type FishInventories struct {

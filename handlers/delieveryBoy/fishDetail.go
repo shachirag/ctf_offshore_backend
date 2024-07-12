@@ -7,9 +7,7 @@ import (
 	"ctfOffShore/graph/model"
 	"time"
 
-	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
 )
 
 func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber string) (*model.Fish, error) {
@@ -24,9 +22,9 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 
 	err := catchColl.FindOne(ctx, filter).Decode(&catch)
 	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return nil, gqlerror.Errorf("No Fish Found")
-		}
+		return &model.Fish{
+			Status: false,
+		}, nil
 	}
 
 	// catchJSON, err := json.MarshalIndent(catch, "", "  ")
@@ -48,5 +46,6 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 		Location:    catch.Location,
 		Story:       catch.Story,
 		Images:      images,
+		Status:      true,
 	}, nil
 }
