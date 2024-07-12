@@ -1,13 +1,15 @@
+// main.go
 package main
 
 import (
+	"log"
+	"net/http"
+	"os"
+
 	"ctfOffShore/app"
 	"ctfOffShore/database"
 	graph "ctfOffShore/graph/resolvers"
 	"ctfOffShore/middleware"
-	"log"
-	"net/http"
-	"os"
 
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
@@ -18,7 +20,6 @@ import (
 const defaultPort = "8080"
 
 func main() {
-
 	err := app.SetupAndRunApp()
 	if err != nil {
 		panic(err)
@@ -49,7 +50,9 @@ func main() {
 		w.Write([]byte(`{"message": "success"}`))
 	})
 
-	http.Handle("/query", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	router := http.NewServeMux()
+
+	router.Handle("/query", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		opName := r.Header.Get("X-GraphQL-Operation-Name")
 		if opName == "" {
 			http.Error(w, "Operation name header is required", http.StatusBadRequest)
@@ -59,19 +62,47 @@ func main() {
 		authRequiredOperations := map[string]bool{
 			// seller
 			"SellerSignup":                    false,
+			"SellerVerifyOtpForSignup":        false,
 			"SellerForgotPassword":            false,
 			"SellerVerifyOtpForResetPassword": false,
 			"SellerResetPassword":             false,
-			"SellerVerifyOtpForSignup":        false,
 			"LoginSeller":                     false,
 			"SellerChangePassword":            true,
 			"EditSeller":                      true,
 			"GetSellerData":                   true,
-
+			"GetSellerEarnings":               true,
+			"FetchApprovalStatus":             true,
+			"AddCatch":                        true,
+			"GetCatch":                        true,
+			"GetFishes":                       true,
+			"GetAllCatches":                   true,
 
 			// admin
-
-			
+			"ForgotPassword":            false,
+			"ResendOtp":                 false,
+			"ResetPassword":             false,
+			"VerifyOtpForResetPassword": false,
+			"LoginAdmin":                false,
+			"ChangePassword":            true,
+			"EditAdmin":                 true,
+			"GetAdminData":              true,
+			"GetApprovedSellers":        true,
+			"GetSellerCatches":          true,
+			"ChangeStatus":              true,
+			"GetPendingRequests":        true,
+			"GetSellerRequestDetail":    true,
+			"GetDashboardCounts":        true,
+			"CatchChangeStatus":         true,
+			"GetAdminCatches":           true,
+			"GetCatchDetail":            true,
+			"GetAdminBuyerDetail":       true,
+			"GetAdminBuyers":            true,
+			"AddFishInventory":          true,
+			"EditFishInventory":         true,
+			"GetAllFishInventories":     true,
+			"GetCategoryData":           true,
+			"GetCatchesByFish":          true,
+			"ChangePaymentStatus":       true,
 		}
 		if authRequiredOperations[opName] {
 			middleware.ValidateJWT(srv).ServeHTTP(w, r)
@@ -80,16 +111,16 @@ func main() {
 		}
 	}))
 
-	http.Handle("/schema", srv)
+	router.Handle("/schema", srv)
 
-	http.Handle("/", playground.Handler("GraphQL Playground", "/query"))
+	router.Handle("/", playground.Handler("GraphQL Playground", "/query"))
 
 	corsMiddleware := handlers.CORS(
 		handlers.AllowedOrigins([]string{"*"}),
 		handlers.AllowedMethods([]string{"GET", "POST", "OPTIONS", "PUT", "DELETE"}),
-		handlers.AllowedHeaders([]string{"Authorization", "Content-Type"}),
+		handlers.AllowedHeaders([]string{"Authorization", "Content-Type", "X-GraphQL-Operation-Name"}),
 	)
 
 	log.Printf("connect to http://localhost:%s/ for GraphQL Playground", port)
-	log.Fatal(http.ListenAndServe(":"+port, corsMiddleware(http.DefaultServeMux)))
+	log.Fatal(http.ListenAndServe(":"+port, corsMiddleware(router)))
 }

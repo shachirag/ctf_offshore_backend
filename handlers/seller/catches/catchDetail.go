@@ -46,7 +46,7 @@ func GetCatch(ctx context.Context, db *database.DB, catchId string) (*model.Catc
 		Story:      catch.Story,
 		Location:   catch.Location,
 		TotalPrice: catch.TotalPrice,
-		Quantity:   0,
+		Quantity:   catch.TotalWeight,
 		Status:     catch.Status,
 	}, nil
 }

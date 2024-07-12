@@ -37,9 +37,9 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 	}
 
 	imagesFiles := data.FishImages
-	if len(imagesFiles) == 0 {
-		return nil, gqlerror.Errorf("One image mandatary to upload")
-	}
+	// if len(imagesFiles) == 0 {
+	// 	return nil, gqlerror.Errorf("One image mandatary to upload")
+	// }
 
 	for _, upload := range imagesFiles {
 		id := primitive.NewObjectID()

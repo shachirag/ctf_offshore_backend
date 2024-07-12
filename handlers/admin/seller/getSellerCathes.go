@@ -1,4 +1,4 @@
-package sellerRequests
+package seller
 
 import (
 	"context"
@@ -15,7 +15,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func GetSellerCatches(ctx context.Context, db *database.DB, page int, limit int, sellerId string, String, id string, search string) (*model.SellerCatchesPaginationResponse, error) {
+func GetSellerCatches(ctx context.Context, db *database.DB, page int, limit int, sellerId string, search string) (*model.SellerCatchesPaginationResponse, error) {
 
 	sellerObjID, err := primitive.ObjectIDFromHex(sellerId)
 	if err != nil {
@@ -32,8 +32,8 @@ func GetSellerCatches(ctx context.Context, db *database.DB, page int, limit int,
 	catchColl := db.GetCollection("catch")
 
 	filter := bson.M{
-		"status": "approved",
-		"userId": sellerObjID,
+		"status":   "approved",
+		"sellerId": sellerObjID,
 	}
 
 	if search != "blank" {

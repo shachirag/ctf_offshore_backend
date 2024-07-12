@@ -238,7 +238,7 @@ type CatchRequestInput struct {
 	SpeciesID   string            `json:"speciesId"`
 	TotalWeight float64           `json:"totalWeight"`
 	TotalPrice  float64           `json:"totalPrice"`
-	PricePerLbs float64           `json:"PricePerLbs"`
+	PricePerLbs float64           `json:"pricePerLbs"`
 	Location    string            `json:"location"`
 	TagNumber   string            `json:"tagNumber"`
 	DateTime    string            `json:"dateTime"`

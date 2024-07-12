@@ -3499,7 +3499,7 @@ input CatchRequestInput {
   speciesId: ID!
   totalWeight: Float!
   totalPrice: Float!
-  PricePerLbs: Float!
+  pricePerLbs: Float!
   location: String!
   tagNumber: String!
   dateTime: String!
@@ -20927,7 +20927,7 @@ func (ec *executionContext) unmarshalInputCatchRequestInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"speciesId", "totalWeight", "totalPrice", "PricePerLbs", "location", "tagNumber", "dateTime", "story", "fishImages"}
+	fieldsInOrder := [...]string{"speciesId", "totalWeight", "totalPrice", "pricePerLbs", "location", "tagNumber", "dateTime", "story", "fishImages"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -20955,8 +20955,8 @@ func (ec *executionContext) unmarshalInputCatchRequestInput(ctx context.Context,
 				return it, err
 			}
 			it.TotalPrice = data
-		case "PricePerLbs":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("PricePerLbs"))
+		case "pricePerLbs":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("pricePerLbs"))
 			data, err := ec.unmarshalNFloat2float64(ctx, v)
 			if err != nil {
 				return it, err

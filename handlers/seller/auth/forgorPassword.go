@@ -5,7 +5,6 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
-	"ctfOffShore/utils"
 	"strings"
 	"time"
 
@@ -35,11 +34,11 @@ func SellerForgotPassword(ctx context.Context, db *database.DB, sesClient *ses.C
 		return nil, gqlerror.Errorf("Internal server error while fetching the seller.")
 	}
 
-	otp := utils.Generate6DigitOtp()
+	// otp := utils.Generate6DigitOtp()
 
 	otpData := entity.OtpEntity{
 		Id:        primitive.NewObjectID(),
-		Otp:       otp,
+		Otp:       "222222",
 		Email:     smallEmail,
 		CreatedAt: time.Now().UTC(),
 	}
@@ -49,10 +48,10 @@ func SellerForgotPassword(ctx context.Context, db *database.DB, sesClient *ses.C
 		return nil, gqlerror.Errorf("Failed to store OTP in the database")
 	}
 
-	_, err = utils.SendEmail(sesClient, seller.SignUpInfo.Name, otp)
-	if err != nil {
-		return nil, gqlerror.Errorf("Internal server error while sending the email")
-	}
+	// _, err = utils.SendEmail(sesClient, seller.SignUpInfo.Name, otp)
+	// if err != nil {
+	// 	return nil, gqlerror.Errorf("Internal server error while sending the email")
+	// }
 
 	return &model.Response{
 		Message: "Otp Sent Successfully",

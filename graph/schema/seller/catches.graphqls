@@ -6,7 +6,7 @@ input CatchRequestInput {
   speciesId: ID!
   totalWeight: Float!
   totalPrice: Float!
-  PricePerLbs: Float!
+  pricePerLbs: Float!
   location: String!
   tagNumber: String!
   dateTime: String!

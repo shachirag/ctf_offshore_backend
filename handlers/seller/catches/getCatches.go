@@ -32,8 +32,8 @@ func GetAllCatches(ctx context.Context, db *database.DB, page int, limit int, st
 	sellerColl := db.GetCollection("catch")
 
 	filter := bson.M{
-		"status": status,
-		"userId": sellerData.Id,
+		"status":   status,
+		"sellerId": sellerData.Id,
 	}
 
 	skip := (page - 1) * limit

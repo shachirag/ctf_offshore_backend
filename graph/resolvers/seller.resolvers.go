@@ -8,7 +8,6 @@ import (
 	"context"
 	"ctfOffShore/graph/model"
 	"ctfOffShore/handlers/admin/seller"
-	"fmt"
 )
 
 // GetApprovedSellers is the resolver for the getApprovedSellers field.
@@ -22,5 +21,9 @@ func (r *queryResolver) GetApprovedSellers(ctx context.Context, page int, limit 
 
 // GetSellerCatches is the resolver for the getSellerCatches field.
 func (r *queryResolver) GetSellerCatches(ctx context.Context, page int, limit int, search *string, sellerID string) (*model.SellerCatchesPaginationResponse, error) {
-	panic(fmt.Errorf("not implemented: GetSellerCatches - getSellerCatches"))
+	payload, err := seller.GetSellerCatches(ctx, r.DB, page, limit, sellerID, *search)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }
