@@ -22,8 +22,8 @@ func GetSellerEarnings(ctx context.Context, db *database.DB) (*model.Earnings, e
 	}
 
 	catchFilter := bson.M{
-		"status": "approved",
-		"userId": sellerData.Id,
+		"status":   "approved",
+		"sellerId": sellerData.Id,
 	}
 
 	catchCount, err1 := catchColl.CountDocuments(ctx, catchFilter)
