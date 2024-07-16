@@ -7,6 +7,7 @@ import (
 	"ctfOffShore/graph/model"
 	"ctfOffShore/utils"
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -41,17 +42,6 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 	// 	return nil, gqlerror.Errorf("One image mandatary to upload")
 	// }
 
-	for _, upload := range imagesFiles {
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("catch/%v-images", id.Hex())
-
-		imageURL, err := utils.UploadToS3(fileName, upload.File)
-		if err != nil {
-			return nil, gqlerror.Errorf("Failed to upload images")
-		}
-		catch.Images = append(catch.Images, imageURL)
-	}
-
 	dateTime, err := utils.ParseDate(data.DateTime)
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to covert date")
@@ -59,9 +49,23 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 
 	id := primitive.NewObjectID()
 
+	longitude, err := strconv.ParseFloat(data.Longitude, 64)
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid longitude format")
+	}
+
+	latitude, err := strconv.ParseFloat(data.Latitude, 64)
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid latitude format")
+	}
+
 	catch = entity.CatchEntity{
-		Id:          id,
-		Location:    data.Location,
+		Id: id,
+		Location: entity.Location{
+			Coordinates: []float64{longitude, latitude},
+			Type:        "Point",
+			Address:     data.Location,
+		},
 		PricePerLbs: data.PricePerLbs,
 		Story:       data.Story,
 		DateTime:    dateTime,
@@ -77,6 +81,17 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 		Status:        "pending",
 		CreatedAt:     time.Now().UTC(),
 		UpdatedAt:     time.Now().UTC(),
+	}
+
+	for _, upload := range imagesFiles {
+		id := primitive.NewObjectID()
+		fileName := fmt.Sprintf("catch/%v-images", id.Hex())
+
+		imageURL, err := utils.UploadToS3(fileName, upload.File)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to upload images")
+		}
+		catch.Images = append(catch.Images, imageURL)
 	}
 
 	_, err = catchColl.InsertOne(ctx, catch)

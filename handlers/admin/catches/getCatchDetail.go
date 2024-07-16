@@ -55,7 +55,7 @@ func GetCatchDetail(ctx context.Context, db *database.DB, catchId string) (*mode
 			TagNumber:   catch.TagNumber,
 			DateTime:    catch.DateTime.Format(time.DateOnly),
 			Story:       catch.Story,
-			Location:    catch.Location,
+			Location:    catch.Location.Address,
 			TotalPrice:  catch.TotalPrice,
 		},
 		SellerInfo: &model.SellerInfo{

@@ -6,6 +6,12 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 )
 
+type AddToCartRequestInput struct {
+	FishID     string  `json:"fishId"`
+	CatchID    string  `json:"catchId"`
+	FishWeight float64 `json:"fishWeight"`
+}
+
 type AdminBuyer struct {
 	ID           string                 `json:"id"`
 	PersonalInfo *BuyerPersonalInfoData `json:"personalInfo"`
@@ -169,6 +175,7 @@ type BuyerPersonalInfoData struct {
 	Address     string       `json:"address"`
 	Ein         string       `json:"ein"`
 	Role        string       `json:"role"`
+	AddedOn     string       `json:"addedOn"`
 }
 
 type BuyerPersonalInfoInput struct {
@@ -192,6 +199,15 @@ type BuyerVerifyOtpForSignUpRequestInput struct {
 	PersonalInfoReq *BuyerPersonalInfoInput `json:"personalInfoReq"`
 	CompanyInfoReq  *BuyerCompanyInfoInput  `json:"companyInfoReq"`
 	Otp             string                  `json:"otp"`
+}
+
+type CartListing struct {
+	ID          string  `json:"id"`
+	Image       string  `json:"image"`
+	Name        string  `json:"name"`
+	PricePerLbs float64 `json:"pricePerLbs"`
+	Weight      float64 `json:"weight"`
+	TotalPrice  float64 `json:"totalPrice"`
 }
 
 type Catch struct {
@@ -240,6 +256,8 @@ type CatchRequestInput struct {
 	TotalPrice  float64           `json:"totalPrice"`
 	PricePerLbs float64           `json:"pricePerLbs"`
 	Location    string            `json:"location"`
+	Latitude    string            `json:"latitude"`
+	Longitude   string            `json:"longitude"`
 	TagNumber   string            `json:"tagNumber"`
 	DateTime    string            `json:"dateTime"`
 	Story       *string           `json:"story,omitempty"`
@@ -479,6 +497,20 @@ type PhoneNumberInput struct {
 	DialCode    string `json:"dialCode"`
 	Number      string `json:"number"`
 	CountryCode string `json:"countryCode"`
+}
+
+type PlaceDetails struct {
+	Country     string  `json:"country"`
+	CountryCode string  `json:"countryCode"`
+	State       string  `json:"state"`
+	City        string  `json:"city"`
+	Latitude    float64 `json:"latitude"`
+	Longitude   float64 `json:"longitude"`
+}
+
+type Prediction struct {
+	Description string `json:"description"`
+	PlaceID     string `json:"placeId"`
 }
 
 type Query struct {

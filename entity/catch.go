@@ -9,7 +9,7 @@ import (
 type CatchEntity struct {
 	Id            primitive.ObjectID `json:"id" bson:"_id"`
 	Images        []string           `json:"images" bson:"images"`
-	Location      string             `json:"location" bson:"location"`
+	Location      Location           `json:"location" bson:"location"`
 	PricePerLbs   float64            `json:"pricePerLbs" bson:"pricePerLbs"`
 	Species       Species            `json:"species" bson:"species"`
 	Story         *string            `json:"story,omitempty" bson:"story,omitempty"`
@@ -22,6 +22,12 @@ type CatchEntity struct {
 	CreatedAt     time.Time          `json:"createdAt" bson:"createdAt"`
 	DateTime      time.Time          `json:"dateTime" bson:"dateTime"`
 	UpdatedAt     time.Time          `json:"updatedAt" bson:"updatedAt"`
+}
+
+type Location struct {
+	Coordinates []float64 `json:"coordinates" bson:"coordinates"`
+	Type        string    `json:"type" bson:"type"`
+	Address     string    `json:"address" bson:"address"`
 }
 
 type Species struct {

@@ -43,7 +43,7 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 		TotalPrice:  catch.TotalPrice,
 		TagNumber:   catch.TagNumber,
 		DateTime:    catch.DateTime.Format(time.DateOnly),
-		Location:    catch.Location,
+		Location:    catch.Location.Address,
 		Story:       catch.Story,
 		Images:      images,
 		Status:      true,

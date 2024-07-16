@@ -8,6 +8,8 @@ input CatchRequestInput {
   totalPrice: Float!
   pricePerLbs: Float!
   location: String!
+  latitude: String!
+  longitude: String!
   tagNumber: String!
   dateTime: String!
   story: String

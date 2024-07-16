@@ -27,8 +27,3 @@ func (r *queryResolver) GetAdminBuyerDetail(ctx context.Context, id string) (*mo
 	}
 	return payload, nil
 }
-
-// Query returns QueryResolver implementation.
-func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
-
-type queryResolver struct{ *Resolver }

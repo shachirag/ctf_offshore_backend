@@ -103,6 +103,9 @@ func main() {
 			"GetCategoryData":           true,
 			"GetCatchesByFish":          true,
 			"ChangePaymentStatus":       true,
+			"AddToCart":                 true,
+			"DeletedCart":               true,
+			"GetCart":                   true,
 		}
 		if authRequiredOperations[opName] {
 			middleware.ValidateJWT(srv).ServeHTTP(w, r)

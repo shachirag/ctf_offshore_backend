@@ -38,6 +38,7 @@ type BuyerPersonalInfoData {
   address: String!
   ein: String!
   role: String!
+  addedOn: String!
 }
 
 type BuyerCompanyInfoData {

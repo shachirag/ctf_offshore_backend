@@ -65,7 +65,7 @@ func GetBuyerFishCatchDetail(ctx context.Context, db *database.DB, catchId strin
 			Weight:      catch.TotalWeight,
 			TagNumber:   catch.TagNumber,
 			DateTime:    catch.DateTime.Format(time.DateOnly),
-			Location:    catch.Location,
+			Location:    catch.Location.Address,
 			Story:       catch.Story,
 			Images:      images,
 		},

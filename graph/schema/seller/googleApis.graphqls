@@ -1,0 +1,18 @@
+type Prediction {
+  description: String!
+  placeId: String!
+}
+
+type Query {
+  getPlaceId(input: String!): [Prediction!]!
+  getPlaceDetails(placeId: String!): PlaceDetails!
+}
+
+type PlaceDetails {
+  country: String!
+  countryCode: String!
+  state: String!
+  city: String!
+  latitude: Float!
+  longitude: Float!
+}

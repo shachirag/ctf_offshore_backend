@@ -1,0 +1,23 @@
+extend type Mutation {
+  addToCart(input: AddToCartRequestInput!): Response!
+  deletedCart(id: ID!): Response!
+}
+
+input AddToCartRequestInput {
+  fishId: ID!
+  catchId: ID!
+  fishWeight: Float!
+}
+
+extend type Query {
+  getCarts: [CartListing!]!
+}
+
+type CartListing {
+  id: ID!
+  image: String!
+  name: String!
+  pricePerLbs: Float!
+  weight: Float!
+  totalPrice: Float!
+}
