@@ -46,8 +46,7 @@ func GetCatchDetail(ctx context.Context, db *database.DB, catchId string) (*mode
 	}
 
 	return &model.CatchDetail{
-		ID:            catch.Id.Hex(),
-		PaymentStatus: catch.PaymentStatus,
+		ID: catch.Id.Hex(),
 		CatchInfo: &model.CatchInfo{
 			FishSpecies: catch.Species.Name,
 			Images:      images,

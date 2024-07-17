@@ -7,9 +7,8 @@ import (
 )
 
 type AddToCartRequestInput struct {
-	FishID     string  `json:"fishId"`
-	CatchID    string  `json:"catchId"`
-	FishWeight float64 `json:"fishWeight"`
+	FishID  string `json:"fishId"`
+	CatchID string `json:"catchId"`
 }
 
 type AdminBuyer struct {

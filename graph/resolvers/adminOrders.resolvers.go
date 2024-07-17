@@ -30,7 +30,7 @@ func (r *queryResolver) AdminBuyerOrderDetail(ctx context.Context, id string) (*
 
 // CompleteOrder is the resolver for the completeOrder field.
 func (r *queryResolver) CompleteOrder(ctx context.Context, id string, status string) (*model.Response, error) {
-	payload, err := order.CompleteOrder(ctx, r.DB, id,status)
+	payload, err := order.CompleteOrder(ctx, r.DB, id, status)
 	if err != nil {
 		return nil, err
 	}

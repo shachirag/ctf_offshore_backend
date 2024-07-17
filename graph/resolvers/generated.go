@@ -4440,7 +4440,6 @@ type CatchSummary {
 input AddToCartRequestInput {
   fishId: ID!
   catchId: ID!
-  fishWeight: Float!
 }
 
 extend type Query {
@@ -26534,7 +26533,7 @@ func (ec *executionContext) unmarshalInputAddToCartRequestInput(ctx context.Cont
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"fishId", "catchId", "fishWeight"}
+	fieldsInOrder := [...]string{"fishId", "catchId"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -26555,13 +26554,6 @@ func (ec *executionContext) unmarshalInputAddToCartRequestInput(ctx context.Cont
 				return it, err
 			}
 			it.CatchID = data
-		case "fishWeight":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("fishWeight"))
-			data, err := ec.unmarshalNFloat2float64(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.FishWeight = data
 		}
 	}
 

@@ -77,7 +77,6 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 		TagNumber:     data.TagNumber,
 		TotalWeight:   data.TotalWeight,
 		TotalPrice:    data.TotalPrice,
-		PaymentStatus: "initiated",
 		Status:        "pending",
 		CreatedAt:     time.Now().UTC(),
 		UpdatedAt:     time.Now().UTC(),

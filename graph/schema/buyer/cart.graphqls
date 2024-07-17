@@ -6,7 +6,6 @@ extend type Mutation {
 input AddToCartRequestInput {
   fishId: ID!
   catchId: ID!
-  fishWeight: Float!
 }
 
 extend type Query {
