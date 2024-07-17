@@ -57,7 +57,7 @@ func GetAllCatches(ctx context.Context, db *database.DB, page int, limit int, st
 		}
 
 		image := ""
-		if len(catch.Images) > 0 {
+		if catch.Images != nil && len(catch.Images) > 0 {
 			image = catch.Images[0]
 		}
 

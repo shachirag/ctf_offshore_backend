@@ -1,4 +1,3 @@
-// main.go
 package main
 
 import (
@@ -103,9 +102,21 @@ func main() {
 			"GetCategoryData":           true,
 			"GetCatchesByFish":          true,
 			"ChangePaymentStatus":       true,
-			"AddToCart":                 true,
-			"DeletedCart":               true,
-			"GetCart":                   true,
+			"GetAllOrders":              true,
+			"GetAdminBuyerOrders":       true,
+			"GetAdminBuyerOrderDetail":  true,
+			"CompleteOrder":             true,
+
+			//buyer
+			"GetBuyerFishCatches":     true,
+			"GetBuyerFishInventories": true,
+			"GetBuyerFishCatchDetail": true,
+			"AddToCart":               true,
+			"DeletedCart":             true,
+			"GetCart":                 true,
+			"AddOrder":                true,
+			"GetBuyerOrders":          true,
+			"GetBuyerOrderDetail":     true,
 		}
 		if authRequiredOperations[opName] {
 			middleware.ValidateJWT(srv).ServeHTTP(w, r)

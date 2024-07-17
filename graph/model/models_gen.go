@@ -18,6 +18,44 @@ type AdminBuyer struct {
 	CompanyInfo  *BuyerCompanyInfoData  `json:"companyInfo"`
 }
 
+type AdminBuyerItemDetail struct {
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	Image       string  `json:"image"`
+	Price       float64 `json:"price"`
+	PricePerLbs float64 `json:"pricePerLbs"`
+	Weight      float64 `json:"weight"`
+}
+
+type AdminBuyerOrderDetail struct {
+	ID                  string                  `json:"id"`
+	OrderID             string                  `json:"orderId"`
+	Status              string                  `json:"status"`
+	Address             string                  `json:"address"`
+	DelieveryEstimation string                  `json:"delieveryEstimation"`
+	TotalAmount         float64                 `json:"totalAmount"`
+	BuyerName           *string                 `json:"buyerName,omitempty"`
+	Items               []*AdminBuyerItemDetail `json:"items"`
+}
+
+type AdminBuyerOrders struct {
+	ID                string  `json:"id"`
+	OrderID           string  `json:"orderId"`
+	FistItemName      string  `json:"fistItemName"`
+	TotalItemsInOrder int     `json:"totalItemsInOrder"`
+	Amount            float64 `json:"Amount"`
+	OrderPlaced       *string `json:"orderPlaced,omitempty"`
+	OrderCompleted    *string `json:"orderCompleted,omitempty"`
+}
+
+type AdminBuyerOrdersPaginationResponse struct {
+	Total       int                 `json:"total"`
+	PerPage     int                 `json:"perPage"`
+	CurrentPage int                 `json:"currentPage"`
+	TotalPages  int                 `json:"totalPages"`
+	Orders      []*AdminBuyerOrders `json:"orders"`
+}
+
 type AdminBuyers struct {
 	ID          string       `json:"id"`
 	Name        string       `json:"name"`
@@ -51,6 +89,25 @@ type AdminCatchesPaginationResponse struct {
 	CurrentPage int             `json:"currentPage"`
 	TotalPages  int             `json:"totalPages"`
 	Catches     []*AdminCatches `json:"catches"`
+}
+
+type AdminOrders struct {
+	ID                string  `json:"id"`
+	OrderID           string  `json:"orderId"`
+	FistItemName      string  `json:"fistItemName"`
+	TotalItemsInOrder int     `json:"totalItemsInOrder"`
+	Amount            float64 `json:"Amount"`
+	OrderPlaced       *string `json:"orderPlaced,omitempty"`
+	BuyerName         *string `json:"buyerName,omitempty"`
+	OrderCompleted    *string `json:"orderCompleted,omitempty"`
+}
+
+type AdminOrdersPaginationResponse struct {
+	Total       int            `json:"total"`
+	PerPage     int            `json:"perPage"`
+	CurrentPage int            `json:"currentPage"`
+	TotalPages  int            `json:"totalPages"`
+	Orders      []*AdminOrders `json:"orders"`
 }
 
 type AllCatches struct {
@@ -157,6 +214,24 @@ type BuyerLoginResponse struct {
 	Token        string             `json:"token"`
 }
 
+type BuyerOrderDetail struct {
+	ID                  string        `json:"id"`
+	OrderID             string        `json:"orderId"`
+	Status              string        `json:"status"`
+	Address             string        `json:"address"`
+	DelieveryEstimation string        `json:"delieveryEstimation"`
+	TotalAmount         float64       `json:"totalAmount"`
+	Items               []*ItemDetail `json:"items"`
+}
+
+type BuyerOrdersPaginationResponse struct {
+	Total       int              `json:"total"`
+	PerPage     int              `json:"perPage"`
+	CurrentPage int              `json:"currentPage"`
+	TotalPages  int              `json:"totalPages"`
+	Orders      []*OrdersListing `json:"orders"`
+}
+
 type BuyerPersonalInfo struct {
 	Name        string       `json:"name"`
 	Email       string       `json:"email"`
@@ -202,12 +277,10 @@ type BuyerVerifyOtpForSignUpRequestInput struct {
 }
 
 type CartListing struct {
-	ID          string  `json:"id"`
-	Image       string  `json:"image"`
-	Name        string  `json:"name"`
-	PricePerLbs float64 `json:"pricePerLbs"`
-	Weight      float64 `json:"weight"`
-	TotalPrice  float64 `json:"totalPrice"`
+	ID         string     `json:"id"`
+	Fish       *FishData  `json:"fish"`
+	Catch      *CatchData `json:"catch"`
+	TotalPrice float64    `json:"totalPrice"`
 }
 
 type Catch struct {
@@ -230,6 +303,11 @@ type CatchByFishPaginationResponse struct {
 	CurrentPage int              `json:"currentPage"`
 	TotalPages  int              `json:"totalPages"`
 	Catches     []*CatchesByFish `json:"catches"`
+}
+
+type CatchData struct {
+	ID     string  `json:"id"`
+	Weight float64 `json:"weight"`
 }
 
 type CatchDetail struct {
@@ -381,6 +459,13 @@ type Fish struct {
 	Status      bool     `json:"status"`
 }
 
+type FishData struct {
+	ID          string  `json:"id"`
+	Image       string  `json:"image"`
+	Name        string  `json:"name"`
+	PricePerLbs float64 `json:"pricePerLbs"`
+}
+
 type FishInventories struct {
 	ID              string  `json:"id"`
 	SpeciesName     string  `json:"speciesName"`
@@ -430,6 +515,15 @@ type GetDashboardData struct {
 	TotalSellers     int     `json:"totalSellers"`
 }
 
+type ItemDetail struct {
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	Image       string  `json:"image"`
+	Price       float64 `json:"price"`
+	PricePerLbs float64 `json:"pricePerLbs"`
+	Weight      float64 `json:"weight"`
+}
+
 type LoginCompanyInfo struct {
 	Name                 *string  `json:"name,omitempty"`
 	Website              *string  `json:"website,omitempty"`
@@ -470,6 +564,22 @@ type LoginSignupInfo struct {
 }
 
 type Mutation struct {
+}
+
+type OrderRequestInput struct {
+	DelieveryEstimation string `json:"delieveryEstimation"`
+	ItemIds             string `json:"itemIds"`
+	CatchIds            string `json:"catchIds"`
+}
+
+type OrdersListing struct {
+	ID                string  `json:"id"`
+	OrderID           string  `json:"orderId"`
+	FistItemName      string  `json:"fistItemName"`
+	TotalItemsInOrder int     `json:"totalItemsInOrder"`
+	Amount            float64 `json:"Amount"`
+	OrderPlaced       *string `json:"orderPlaced,omitempty"`
+	OrderCompleted    *string `json:"orderCompleted,omitempty"`
 }
 
 type PersonalInfoData struct {

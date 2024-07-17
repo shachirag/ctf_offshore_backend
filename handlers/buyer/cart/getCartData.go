@@ -37,44 +37,69 @@ func GetCart(ctx context.Context, db *database.DB) ([]*model.CartListing, error)
 
 	var cartData []*model.CartListing
 	var fishSpeciesIDMap = make(map[string]primitive.ObjectID)
+	var catchIDMap = make(map[string]primitive.ObjectID)
 	for cursor.Next(ctx) {
 		var cart entity.CartEntity
 		if err := cursor.Decode(&cart); err != nil {
 			return nil, gqlerror.Errorf("Failed to decode cart")
 		}
 
+		// log.Printf("Cart Item: %+v\n", cart)
+
 		cartData = append(cartData, &model.CartListing{
-			ID:     cart.Id.Hex(),
-			Weight: cart.FishWeight,
+			ID: cart.Id.Hex(),
 		})
 
 		fishSpeciesIDMap[cart.Id.Hex()] = cart.FishSpeciesId
+		catchIDMap[cart.Id.Hex()] = cart.CatchId
 	}
 
 	if len(cartData) == 0 {
 		return []*model.CartListing{}, nil
 	}
 
-	// Extract all unique fish species IDs for the query
 	var fishSpeciesIDs []primitive.ObjectID
 	for _, id := range fishSpeciesIDMap {
 		fishSpeciesIDs = append(fishSpeciesIDs, id)
 	}
+
+	var catchIDs []primitive.ObjectID
+	for _, id := range catchIDMap {
+		catchIDs = append(catchIDs, id)
+	}
+
+	// log.Printf("Fish Species IDs: %+v\n", fishSpeciesIDs)
+	// log.Printf("Catch IDs: %+v\n", catchIDs)
 
 	fishDetails, err := FetchFishDetails(ctx, db, fishSpeciesIDs)
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to fetch fish details")
 	}
 
-	for _, cartItem := range cartData {
+	catchDetails, err := FetchCatchDetails(ctx, db, catchIDs)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to fetch catch details")
+	}
 
+	for _, cartItem := range cartData {
 		fishID := fishSpeciesIDMap[cartItem.ID]
-		fish, exists := fishDetails[fishID]
-		if exists {
-			cartItem.Image = fish.Image
-			cartItem.Name = fish.SpeciesName
-			cartItem.PricePerLbs = fish.BuyerPrice
-			cartItem.TotalPrice = cartItem.Weight * fish.BuyerPrice
+		catchID := catchIDMap[cartItem.ID]
+		if fish, exists := fishDetails[fishID]; exists {
+			cartItem.Fish = &model.FishData{
+				ID:          fish.Id.Hex(),
+				Image:       fish.Image,
+				Name:        fish.SpeciesName,
+				PricePerLbs: fish.BuyerPrice,
+			}
+		}
+		if catch, exists := catchDetails[catchID]; exists {
+			cartItem.Catch = &model.CatchData{
+				ID:     catch.Id.Hex(),
+				Weight: catch.TotalWeight,
+			}
+			if cartItem.Fish != nil {
+				cartItem.TotalPrice = cartItem.Catch.Weight * cartItem.Fish.PricePerLbs
+			}
 		}
 	}
 
@@ -101,4 +126,28 @@ func FetchFishDetails(ctx context.Context, db *database.DB, fishIDs []primitive.
 		}
 	}
 	return fishDetails, nil
+}
+
+func FetchCatchDetails(ctx context.Context, db *database.DB, catchIDs []primitive.ObjectID) (map[primitive.ObjectID]entity.CatchEntity, error) {
+	catchDetails := make(map[primitive.ObjectID]entity.CatchEntity)
+	if len(catchIDs) > 0 {
+		catchFilter := bson.M{"_id": bson.M{"$in": catchIDs}}
+		catchCur, err := db.GetCollection("catch").Find(ctx, catchFilter)
+		if err != nil {
+			// log.Printf("Error fetching catch details: %v\n", err)
+			return nil, err
+		}
+		defer catchCur.Close(ctx)
+
+		for catchCur.Next(ctx) {
+			var catch entity.CatchEntity
+			err := catchCur.Decode(&catch)
+			if err != nil {
+				// log.Printf("Error decoding catch: %v\n", err)
+				return nil, err
+			}
+			catchDetails[catch.Id] = catch
+		}
+	}
+	return catchDetails, nil
 }

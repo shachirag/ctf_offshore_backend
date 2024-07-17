@@ -11,6 +11,7 @@ import (
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 func EditBuyer(ctx context.Context, db *database.DB, input model.BuyerEditProfileRequestInput) (*model.Response, error) {
@@ -86,13 +87,45 @@ func EditBuyer(ctx context.Context, db *database.DB, input model.BuyerEditProfil
 		},
 	}
 
-	updateRes, err := buyerColl.UpdateOne(ctx, filter, update)
+	session, err := db.GetMongoClient().StartSession()
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to update buyer")
+		return nil, gqlerror.Errorf("Failed to start session")
+	}
+	defer session.EndSession(ctx)
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+		updateRes, err := buyerColl.UpdateOne(ctx, filter, update)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to update buyer")
+		}
+
+		if updateRes.MatchedCount == 0 {
+			return nil, gqlerror.Errorf("No buyer found")
+		}
+
+		orderUpdate := bson.M{
+			"$set": bson.M{
+				"user.name":    input.PersonalInfoReq.Name,
+				"user.image":   profileImageURL,
+				"user.address": input.PersonalInfoReq.Address,
+			},
+		}
+
+		orderFilter := bson.M{
+			"user.id": buyerData.Id,
+		}
+
+		_, err = db.GetCollection("order").UpdateOne(sessCtx, orderFilter, orderUpdate)
+		if err != nil && err != mongo.ErrNoDocuments{
+			return nil, gqlerror.Errorf("Internal server error while fetching the fish.")
+		}
+
+		return nil, nil
 	}
 
-	if updateRes.MatchedCount == 0 {
-		return nil, gqlerror.Errorf("No buyer found")
+	_, err = session.WithTransaction(ctx, callback)
+	if err != nil {
+		return nil, gqlerror.Errorf("Transaction failed: %v", err)
 	}
 
 	return &model.Response{

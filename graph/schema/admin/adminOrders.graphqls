@@ -1,0 +1,48 @@
+extend type Query {
+  getAllOrders(
+    page: Int!
+    limit: Int!
+    status: String!
+  ): AdminOrdersPaginationResponse!
+  adminBuyerOrderDetail(id: ID!): AdminBuyerOrderDetail!
+  completeOrder(id: ID!, status: String!): Response!
+}
+
+type AdminBuyerOrderDetail {
+  id: ID!
+  orderId: String!
+  status: String!
+  address: String!
+  delieveryEstimation: String!
+  totalAmount: Float!
+  buyerName: String
+  items: [AdminBuyerItemDetail!]!
+}
+
+type AdminBuyerItemDetail {
+  id: ID!
+  name: String!
+  image: String!
+  price: Float!
+  pricePerLbs: Float!
+  weight: Float!
+}
+
+type AdminOrdersPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  orders: [AdminOrders!]!
+}
+
+type AdminOrders {
+  id: ID!
+  orderId: String!
+  fistItemName: String!
+  totalItemsInOrder: Int!
+  Amount: Float!
+  orderPlaced: String
+  buyerName: String
+  orderCompleted: String
+}

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -28,6 +29,12 @@ func AddToCart(ctx context.Context, db *database.DB, data model.AddToCartRequest
 		return nil, gqlerror.Errorf("invalid catch Id")
 	}
 
+	var catch entity.CatchEntity
+	err = db.GetCollection("catch").FindOne(ctx, bson.M{"_id": catchObjID}).Decode(&catch)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to fetch catch")
+	}
+
 	fishObjID, err := primitive.ObjectIDFromHex(data.FishID)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid buyer Id")
@@ -40,7 +47,7 @@ func AddToCart(ctx context.Context, db *database.DB, data model.AddToCartRequest
 		CatchId:       catchObjID,
 		FishSpeciesId: fishObjID,
 		BuyerId:       buyerData.Id,
-		FishWeight:    data.FishWeight,
+		FishWeight:    catch.TotalWeight,
 		CreatedAt:     time.Now().UTC(),
 		UpdatedAt:     time.Now().UTC(),
 	}

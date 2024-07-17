@@ -1,0 +1,55 @@
+extend type Mutation {
+  addOrder(input: OrderRequestInput!): Response!
+}
+
+input OrderRequestInput {
+  delieveryEstimation: String!
+  itemIds: String!
+  catchIds: String!
+}
+
+extend type Query {
+  getBuyerOrders(
+    page: Int!
+    limit: Int!
+    status: String!
+  ): BuyerOrdersPaginationResponse!
+  buyerOrderDetail(id: ID!): BuyerOrderDetail!
+}
+
+type BuyerOrdersPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  orders: [OrdersListing!]!
+}
+
+type BuyerOrderDetail {
+  id: ID!
+  orderId: String!
+  status: String!
+  address: String!
+  delieveryEstimation: String!
+  totalAmount: Float!
+  items: [ItemDetail!]!
+}
+
+type ItemDetail {
+  id: ID!
+  name: String!
+  image: String!
+  price: Float!
+  pricePerLbs: Float!
+  weight: Float!
+}
+
+type OrdersListing {
+  id: ID!
+  orderId: String!
+  fistItemName: String!
+  totalItemsInOrder: Int!
+  Amount: Float!
+  orderPlaced: String
+  orderCompleted: String
+}

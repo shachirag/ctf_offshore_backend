@@ -19,6 +19,15 @@ func (r *queryResolver) GetAdminBuyers(ctx context.Context, page int, limit int,
 	return payload, nil
 }
 
+// GetAdminBuyerOrders is the resolver for the getAdminBuyerOrders field.
+func (r *queryResolver) GetAdminBuyerOrders(ctx context.Context, page int, limit int, status string, buyerID string) (*model.AdminBuyerOrdersPaginationResponse, error) {
+	payload, err := buyer.GetAdminBuyerOrders(ctx, r.DB, page, limit, status, buyerID)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
 // GetAdminBuyerDetail is the resolver for the getAdminBuyerDetail field.
 func (r *queryResolver) GetAdminBuyerDetail(ctx context.Context, id string) (*model.AdminBuyer, error) {
 	payload, err := buyer.GetAdminBuyerDetail(ctx, r.DB, id)

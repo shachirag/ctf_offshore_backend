@@ -4,6 +4,12 @@ extend type Query {
     limit: Int!
     search: String
   ): AdminBuyersPaginationResponse!
+  getAdminBuyerOrders(
+    page: Int!
+    limit: Int!
+    status: String!
+    buyerId: ID!
+  ): AdminBuyerOrdersPaginationResponse!
   getAdminBuyerDetail(id: ID!): AdminBuyer!
 }
 
@@ -13,6 +19,24 @@ type AdminBuyersPaginationResponse {
   currentPage: Int!
   totalPages: Int!
   buyers: [AdminBuyers!]!
+}
+
+type AdminBuyerOrdersPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  orders: [AdminBuyerOrders!]!
+}
+
+type AdminBuyerOrders {
+  id: ID!
+  orderId: String!
+  fistItemName: String!
+  totalItemsInOrder: Int!
+  Amount: Float!
+  orderPlaced: String
+  orderCompleted: String
 }
 
 type AdminBuyers {

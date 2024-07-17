@@ -15,9 +15,19 @@ extend type Query {
 
 type CartListing {
   id: ID!
+  fish: FishData!
+  catch: CatchData!
+  totalPrice: Float!
+}
+
+type CatchData {
+  id: ID!
+  weight: Float!
+}
+
+type FishData {
+  id: ID!
   image: String!
   name: String!
   pricePerLbs: Float!
-  weight: Float!
-  totalPrice: Float!
 }
