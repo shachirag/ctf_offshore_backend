@@ -111,6 +111,7 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.V
 			},
 			Password: string(hashedPassword),
 		},
+		IsDeleted: false,
 		RequestId: requestId,
 		CompanyInfo: entity.CompanyInfo{
 			Name:                 data.CompanyInfoReq.Name,
