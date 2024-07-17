@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"ctfOffShore/database"
+	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
 	"ctfOffShore/utils"
 
@@ -26,14 +27,27 @@ func GetSellerEarnings(ctx context.Context, db *database.DB) (*model.Earnings, e
 		"sellerId": sellerData.Id,
 	}
 
-	catchCount, err1 := catchColl.CountDocuments(ctx, catchFilter)
+	cursor, err := catchColl.Find(ctx, catchFilter)
+	if err != nil {
+		return nil, gqlerror.Errorf("Error while fetching documents: %v", err)
+	}
+	defer cursor.Close(ctx)
 
-	if err1 != nil {
-		return nil, gqlerror.Errorf("err while fetching documents")
+	var totalEarnings float64
+	var catchCount int
+
+	for cursor.Next(ctx) {
+		var catch entity.CatchEntity
+		if err := cursor.Decode(&catch); err != nil {
+			return nil, gqlerror.Errorf("Failed to decode catch document: %v", err)
+		}
+
+		totalEarnings += catch.TotalPrice
+		catchCount++
 	}
 
 	return &model.Earnings{
-		TotalEarnings: 0,
+		TotalEarnings: totalEarnings,
 		TotalCatches:  int(catchCount),
 	}, nil
 }
