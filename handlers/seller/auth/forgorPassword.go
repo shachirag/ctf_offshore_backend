@@ -25,7 +25,10 @@ func SellerForgotPassword(ctx context.Context, db *database.DB, sesClient *ses.C
 
 	smallEmail := strings.ToLower(input.Email)
 
-	filter := bson.M{"signUpInfo.email": smallEmail}
+	filter := bson.M{
+		"signUpInfo.email": smallEmail,
+		"isDeleted":        false,
+	}
 
 	err := sellerColl.FindOne(ctx, filter).Decode(&seller)
 	if err != nil {

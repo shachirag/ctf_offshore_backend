@@ -25,7 +25,8 @@ func GetPendingRequests(ctx context.Context, db *database.DB, page int, limit in
 	sellerColl := db.GetCollection("seller")
 
 	filter := bson.M{
-		"status": "pending",
+		"status":    "pending",
+		"isDeleted": false,
 	}
 
 	skip := (page - 1) * limit

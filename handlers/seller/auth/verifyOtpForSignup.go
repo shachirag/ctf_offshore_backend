@@ -56,6 +56,7 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.V
 
 	filter := bson.M{
 		"signUpInfo.email": strings.ToLower(data.SignUpInfoReq.Email),
+		"isDeleted":        false,
 	}
 
 	exists, err := sellerColl.CountDocuments(ctx, filter)

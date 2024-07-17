@@ -26,7 +26,8 @@ func GetApprovedSellers(ctx context.Context, db *database.DB, page int, limit in
 	sellerColl := db.GetCollection("seller")
 
 	filter := bson.M{
-		"status": "approved",
+		"status":    "approved",
+		"isDeleted": false,
 	}
 
 	if search != "blank" {

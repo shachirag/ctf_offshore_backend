@@ -2,6 +2,7 @@ extend type Query {
   seller: SellerLoginResponse!
   approvelStatus: ApprovelStatusResponse!
   getEarnings: Earnings!
+  deleteSellerAccount: Response!
 }
 
 type Earnings {

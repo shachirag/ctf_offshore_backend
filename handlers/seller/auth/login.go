@@ -21,7 +21,10 @@ func LoginSeller(ctx context.Context, db *database.DB, input model.SellerLoginRe
 
 	smallEmail := strings.ToLower(input.Email)
 
-	filter := bson.M{"signUpInfo.email": smallEmail}
+	filter := bson.M{
+		"signUpInfo.email": smallEmail,
+		"isDeleted":        false,
+	}
 
 	var seller entity.SellerEntity
 	err := sellerColl.FindOne(ctx, filter).Decode(&seller)
@@ -81,7 +84,7 @@ func LoginSeller(ctx context.Context, db *database.DB, input model.SellerLoginRe
 			Bio:     seller.PersonalInfo.Bio,
 			Image:   seller.PersonalInfo.Image,
 		},
-		Token: signedToken,
+		Token:  signedToken,
 		Status: seller.Status,
 	}, nil
 }

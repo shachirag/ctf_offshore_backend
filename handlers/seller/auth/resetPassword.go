@@ -16,12 +16,12 @@ import (
 func SellerResetPassword(ctx context.Context, db *database.DB, input model.ResetPasswordRequestInput) (*model.Response, error) {
 	var (
 		sellerColl = db.GetCollection("seller")
-		seller         entity.SellerEntity
+		seller     entity.SellerEntity
 	)
 
 	smallEmail := strings.ToLower(input.Email)
 
-	err := sellerColl.FindOne(ctx, bson.M{"signUpInfo.email": smallEmail}).Decode(&seller)
+	err := sellerColl.FindOne(ctx, bson.M{"signUpInfo.email": smallEmail, "isDeleted": false}).Decode(&seller)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, gqlerror.Errorf("No seller found with the provided email.")

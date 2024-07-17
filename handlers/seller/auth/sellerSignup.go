@@ -25,6 +25,7 @@ func SellerSignup(ctx context.Context, db *database.DB, sesClient *ses.Client, d
 
 	filter := bson.M{
 		"signUpInfo.email": smallEmail,
+		"isDeleted":        false,
 	}
 
 	exists, err := sellerColl.CountDocuments(ctx, filter)

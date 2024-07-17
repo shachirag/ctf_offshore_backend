@@ -108,3 +108,12 @@ func (r *queryResolver) GetEarnings(ctx context.Context) (*model.Earnings, error
 	}
 	return payload, nil
 }
+
+// DeleteSellerAccount is the resolver for the deleteSellerAccount field.
+func (r *queryResolver) DeleteSellerAccount(ctx context.Context) (*model.Response, error) {
+	payload, err := auth.DeleteSellerAccount(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}

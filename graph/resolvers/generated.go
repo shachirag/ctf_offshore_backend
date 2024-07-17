@@ -540,6 +540,7 @@ type ComplexityRoot struct {
 		ChangePaymentStatus     func(childComplexity int, id string, status string) int
 		ChangeStatus            func(childComplexity int, id string, status string) int
 		CompleteOrder           func(childComplexity int, id string, status string) int
+		DeleteSellerAccount     func(childComplexity int) int
 		FishDetail              func(childComplexity int, tagNumber string) int
 		GetAdminBuyerDetail     func(childComplexity int, id string) int
 		GetAdminBuyerOrders     func(childComplexity int, page int, limit int, status string, buyerID string) int
@@ -698,6 +699,7 @@ type QueryResolver interface {
 	Seller(ctx context.Context) (*model.SellerLoginResponse, error)
 	ApprovelStatus(ctx context.Context) (*model.ApprovelStatusResponse, error)
 	GetEarnings(ctx context.Context) (*model.Earnings, error)
+	DeleteSellerAccount(ctx context.Context) (*model.Response, error)
 }
 
 type executableSchema struct {
@@ -3200,6 +3202,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Query.CompleteOrder(childComplexity, args["id"].(string), args["status"].(string)), true
 
+	case "Query.deleteSellerAccount":
+		if e.complexity.Query.DeleteSellerAccount == nil {
+			break
+		}
+
+		return e.complexity.Query.DeleteSellerAccount(childComplexity), true
+
 	case "Query.fishDetail":
 		if e.complexity.Query.FishDetail == nil {
 			break
@@ -4625,6 +4634,7 @@ type PlaceDetails {
   seller: SellerLoginResponse!
   approvelStatus: ApprovelStatusResponse!
   getEarnings: Earnings!
+  deleteSellerAccount: Response!
 }
 
 type Earnings {
@@ -22934,6 +22944,54 @@ func (ec *executionContext) fieldContext_Query_getEarnings(_ context.Context, fi
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_deleteSellerAccount(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_deleteSellerAccount(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().DeleteSellerAccount(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_deleteSellerAccount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query___type(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Query___type(ctx, field)
 	if err != nil {
@@ -32205,6 +32263,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_getEarnings(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "deleteSellerAccount":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_deleteSellerAccount(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
