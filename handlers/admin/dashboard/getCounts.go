@@ -5,6 +5,7 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
+	"fmt"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -36,7 +37,7 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 		return nil, gqlerror.Errorf("err while fetching documents")
 	}
 
-	orderFilter := bson.M{"status": "completed"}
+	orderFilter := bson.M{"status": "pending"}
 	cursor, err := db.GetCollection("order").Find(ctx, orderFilter)
 	if err != nil {
 		return nil, gqlerror.Errorf("Error while fetching completed orders")
@@ -48,6 +49,7 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 	for cursor.Next(ctx) {
 		var order entity.OrderEntity
 		if err := cursor.Decode(&order); err != nil {
+			fmt.Println(err)
 			return nil, gqlerror.Errorf("Error while decoding order")
 		}
 
