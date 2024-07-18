@@ -70,11 +70,13 @@ func main() {
 			"EditSeller":                      true,
 			"GetSellerData":                   true,
 			"GetSellerEarnings":               true,
+			"GetTotalEarningsMobile":          true,
 			"FetchApprovalStatus":             true,
 			"AddCatch":                        true,
 			"GetCatch":                        true,
 			"GetFishes":                       true,
 			"GetAllCatches":                   true,
+			"DeleteSellerAccount":             true,
 
 			// admin
 			"ForgotPassword":            false,

@@ -109,6 +109,15 @@ func (r *queryResolver) GetEarnings(ctx context.Context) (*model.Earnings, error
 	return payload, nil
 }
 
+// GetTotalEarningsMobile is the resolver for the getTotalEarningsMobile field.
+func (r *queryResolver) GetTotalEarningsMobile(ctx context.Context) (*model.MobileEarnings, error) {
+	payload, err := auth.GetTotalEarningsMobile(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
 // DeleteSellerAccount is the resolver for the deleteSellerAccount field.
 func (r *queryResolver) DeleteSellerAccount(ctx context.Context) (*model.Response, error) {
 	payload, err := auth.DeleteSellerAccount(ctx, r.DB)

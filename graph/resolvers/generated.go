@@ -457,6 +457,13 @@ type ComplexityRoot struct {
 		PhoneNumber func(childComplexity int) int
 	}
 
+	MobileEarnings struct {
+		TotalApprovedCatches func(childComplexity int) int
+		TotalCatches         func(childComplexity int) int
+		TotalEarnings        func(childComplexity int) int
+		TotalRejectedCatches func(childComplexity int) int
+	}
+
 	Mutation struct {
 		AddCatches                      func(childComplexity int, input model.CatchRequestInput) int
 		AddOrder                        func(childComplexity int, input model.OrderRequestInput) int
@@ -566,6 +573,7 @@ type ComplexityRoot struct {
 		GetSellerCatches        func(childComplexity int, page int, limit int, search *string, sellerID string) int
 		GetSellerRequestDetail  func(childComplexity int, id string) int
 		GetSellerRequests       func(childComplexity int, page int, limit int) int
+		GetTotalEarningsMobile  func(childComplexity int) int
 		Seller                  func(childComplexity int) int
 	}
 
@@ -699,6 +707,7 @@ type QueryResolver interface {
 	Seller(ctx context.Context) (*model.SellerLoginResponse, error)
 	ApprovelStatus(ctx context.Context) (*model.ApprovelStatusResponse, error)
 	GetEarnings(ctx context.Context) (*model.Earnings, error)
+	GetTotalEarningsMobile(ctx context.Context) (*model.MobileEarnings, error)
 	DeleteSellerAccount(ctx context.Context) (*model.Response, error)
 }
 
@@ -2569,6 +2578,34 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.LoginSignupInfo.PhoneNumber(childComplexity), true
 
+	case "MobileEarnings.totalApprovedCatches":
+		if e.complexity.MobileEarnings.TotalApprovedCatches == nil {
+			break
+		}
+
+		return e.complexity.MobileEarnings.TotalApprovedCatches(childComplexity), true
+
+	case "MobileEarnings.totalCatches":
+		if e.complexity.MobileEarnings.TotalCatches == nil {
+			break
+		}
+
+		return e.complexity.MobileEarnings.TotalCatches(childComplexity), true
+
+	case "MobileEarnings.totalEarnings":
+		if e.complexity.MobileEarnings.TotalEarnings == nil {
+			break
+		}
+
+		return e.complexity.MobileEarnings.TotalEarnings(childComplexity), true
+
+	case "MobileEarnings.totalRejectedCatches":
+		if e.complexity.MobileEarnings.TotalRejectedCatches == nil {
+			break
+		}
+
+		return e.complexity.MobileEarnings.TotalRejectedCatches(childComplexity), true
+
 	case "Mutation.addCatches":
 		if e.complexity.Mutation.AddCatches == nil {
 			break
@@ -3478,6 +3515,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.GetSellerRequests(childComplexity, args["page"].(int), args["limit"].(int)), true
+
+	case "Query.getTotalEarningsMobile":
+		if e.complexity.Query.GetTotalEarningsMobile == nil {
+			break
+		}
+
+		return e.complexity.Query.GetTotalEarningsMobile(childComplexity), true
 
 	case "Query.seller":
 		if e.complexity.Query.Seller == nil {
@@ -4634,12 +4678,20 @@ type PlaceDetails {
   seller: SellerLoginResponse!
   approvelStatus: ApprovelStatusResponse!
   getEarnings: Earnings!
+  getTotalEarningsMobile: MobileEarnings!
   deleteSellerAccount: Response!
 }
 
 type Earnings {
   totalEarnings: Float!
   totalCatches: Int!
+}
+
+type MobileEarnings {
+  totalEarnings: Float!
+  totalCatches: Int!
+  totalApprovedCatches: Int!
+  totalRejectedCatches: Int!
 }
 
 extend type Mutation {
@@ -17803,6 +17855,182 @@ func (ec *executionContext) fieldContext_LoginSignupInfo_phoneNumber(_ context.C
 	return fc, nil
 }
 
+func (ec *executionContext) _MobileEarnings_totalEarnings(ctx context.Context, field graphql.CollectedField, obj *model.MobileEarnings) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_MobileEarnings_totalEarnings(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TotalEarnings, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_MobileEarnings_totalEarnings(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MobileEarnings",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MobileEarnings_totalCatches(ctx context.Context, field graphql.CollectedField, obj *model.MobileEarnings) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_MobileEarnings_totalCatches(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TotalCatches, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_MobileEarnings_totalCatches(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MobileEarnings",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MobileEarnings_totalApprovedCatches(ctx context.Context, field graphql.CollectedField, obj *model.MobileEarnings) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_MobileEarnings_totalApprovedCatches(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TotalApprovedCatches, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_MobileEarnings_totalApprovedCatches(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MobileEarnings",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _MobileEarnings_totalRejectedCatches(ctx context.Context, field graphql.CollectedField, obj *model.MobileEarnings) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_MobileEarnings_totalRejectedCatches(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TotalRejectedCatches, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_MobileEarnings_totalRejectedCatches(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "MobileEarnings",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_AdminLoginResponseogin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Mutation_AdminLoginResponseogin(ctx, field)
 	if err != nil {
@@ -22939,6 +23167,60 @@ func (ec *executionContext) fieldContext_Query_getEarnings(_ context.Context, fi
 				return ec.fieldContext_Earnings_totalCatches(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Earnings", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_getTotalEarningsMobile(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_getTotalEarningsMobile(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().GetTotalEarningsMobile(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.MobileEarnings)
+	fc.Result = res
+	return ec.marshalNMobileEarnings2ᚖctfOffShoreᚋgraphᚋmodelᚐMobileEarnings(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_getTotalEarningsMobile(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "totalEarnings":
+				return ec.fieldContext_MobileEarnings_totalEarnings(ctx, field)
+			case "totalCatches":
+				return ec.fieldContext_MobileEarnings_totalCatches(ctx, field)
+			case "totalApprovedCatches":
+				return ec.fieldContext_MobileEarnings_totalApprovedCatches(ctx, field)
+			case "totalRejectedCatches":
+				return ec.fieldContext_MobileEarnings_totalRejectedCatches(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type MobileEarnings", field.Name)
 		},
 	}
 	return fc, nil
@@ -30931,6 +31213,60 @@ func (ec *executionContext) _LoginSignupInfo(ctx context.Context, sel ast.Select
 	return out
 }
 
+var mobileEarningsImplementors = []string{"MobileEarnings"}
+
+func (ec *executionContext) _MobileEarnings(ctx context.Context, sel ast.SelectionSet, obj *model.MobileEarnings) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, mobileEarningsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("MobileEarnings")
+		case "totalEarnings":
+			out.Values[i] = ec._MobileEarnings_totalEarnings(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalCatches":
+			out.Values[i] = ec._MobileEarnings_totalCatches(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalApprovedCatches":
+			out.Values[i] = ec._MobileEarnings_totalApprovedCatches(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalRejectedCatches":
+			out.Values[i] = ec._MobileEarnings_totalRejectedCatches(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var mutationImplementors = []string{"Mutation"}
 
 func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet) graphql.Marshaler {
@@ -32263,6 +32599,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_getEarnings(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "getTotalEarningsMobile":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_getTotalEarningsMobile(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -34449,6 +34807,20 @@ func (ec *executionContext) marshalNLoginSignupInfo2ᚖctfOffShoreᚋgraphᚋmod
 		return graphql.Null
 	}
 	return ec._LoginSignupInfo(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNMobileEarnings2ctfOffShoreᚋgraphᚋmodelᚐMobileEarnings(ctx context.Context, sel ast.SelectionSet, v model.MobileEarnings) graphql.Marshaler {
+	return ec._MobileEarnings(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNMobileEarnings2ᚖctfOffShoreᚋgraphᚋmodelᚐMobileEarnings(ctx context.Context, sel ast.SelectionSet, v *model.MobileEarnings) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._MobileEarnings(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNOrderRequestInput2ctfOffShoreᚋgraphᚋmodelᚐOrderRequestInput(ctx context.Context, v interface{}) (model.OrderRequestInput, error) {

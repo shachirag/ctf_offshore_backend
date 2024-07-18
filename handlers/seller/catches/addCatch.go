@@ -38,9 +38,9 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 	}
 
 	imagesFiles := data.FishImages
-	// if len(imagesFiles) == 0 {
-	// 	return nil, gqlerror.Errorf("One image mandatary to upload")
-	// }
+	if len(imagesFiles) == 0 {
+		return nil, gqlerror.Errorf("One image mandatary to upload")
+	}
 
 	dateTime, err := utils.ParseDate(data.DateTime)
 	if err != nil {
@@ -49,12 +49,12 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 
 	id := primitive.NewObjectID()
 
-	longitude, err := strconv.ParseFloat(data.Longitude, 64)
+	longitude, _ := strconv.ParseFloat(data.Longitude, 64)
 	// if err != nil {
 	// 	return nil, gqlerror.Errorf("invalid longitude format")
 	// }
 
-	latitude, err := strconv.ParseFloat(data.Latitude, 64)
+	latitude, _ := strconv.ParseFloat(data.Latitude, 64)
 	// if err != nil {
 	// 	return nil, gqlerror.Errorf("invalid latitude format")
 	// }
@@ -78,6 +78,7 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 		TotalWeight:   data.TotalWeight,
 		TotalPrice:    data.TotalPrice,
 		Status:        "pending",
+		PaymentStatus: "initiated",
 		CreatedAt:     time.Now().UTC(),
 		UpdatedAt:     time.Now().UTC(),
 	}

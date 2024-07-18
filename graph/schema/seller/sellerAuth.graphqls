@@ -2,12 +2,20 @@ extend type Query {
   seller: SellerLoginResponse!
   approvelStatus: ApprovelStatusResponse!
   getEarnings: Earnings!
+  getTotalEarningsMobile: MobileEarnings!
   deleteSellerAccount: Response!
 }
 
 type Earnings {
   totalEarnings: Float!
   totalCatches: Int!
+}
+
+type MobileEarnings {
+  totalEarnings: Float!
+  totalCatches: Int!
+  totalApprovedCatches: Int!
+  totalRejectedCatches: Int!
 }
 
 extend type Mutation {

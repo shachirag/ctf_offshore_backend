@@ -562,6 +562,13 @@ type LoginSignupInfo struct {
 	PhoneNumber *PhoneNumber `json:"phoneNumber"`
 }
 
+type MobileEarnings struct {
+	TotalEarnings        float64 `json:"totalEarnings"`
+	TotalCatches         int     `json:"totalCatches"`
+	TotalApprovedCatches int     `json:"totalApprovedCatches"`
+	TotalRejectedCatches int     `json:"totalRejectedCatches"`
+}
+
 type Mutation struct {
 }
 

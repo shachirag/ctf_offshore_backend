@@ -10,6 +10,8 @@ import (
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 func CompleteOrder(ctx context.Context, db *database.DB, orderId string, status string) (*model.Response, error) {
@@ -25,8 +27,11 @@ func CompleteOrder(ctx context.Context, db *database.DB, orderId string, status 
 
 	filter := bson.M{"_id": orderObjId}
 
-	err = db.GetCollection("order").FindOne(ctx, filter).Decode(&order)
+	err = orderColl.FindOne(ctx, filter).Decode(&order)
 	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, gqlerror.Errorf("No order found")
+		}
 		return nil, gqlerror.Errorf("Internal server error while fetching the order.")
 	}
 
@@ -38,13 +43,46 @@ func CompleteOrder(ctx context.Context, db *database.DB, orderId string, status 
 		},
 	}
 
-	updateRes, err := orderColl.UpdateOne(ctx, filter, update)
+	session, err := db.GetMongoClient().StartSession()
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to update order status")
+		return nil, gqlerror.Errorf("Failed to start session")
+	}
+	defer session.EndSession(ctx)
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+
+		updateRes, err := orderColl.UpdateOne(sessCtx, filter, update)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to update order status")
+		}
+
+		if updateRes.MatchedCount == 0 {
+			return nil, gqlerror.Errorf("No order found")
+		}
+
+		var fishUpdates []mongo.WriteModel
+		for _, item := range order.Items {
+			fishFilter := bson.M{"_id": item.Id}
+			fishUpdate := bson.M{
+				"$inc": bson.M{"quantityInStock": -item.Weight},
+			}
+			updateModel := mongo.NewUpdateOneModel().SetFilter(fishFilter).SetUpdate(fishUpdate)
+			fishUpdates = append(fishUpdates, updateModel)
+		}
+
+		if len(fishUpdates) > 0 {
+			_, err = db.GetCollection("fishInventory").BulkWrite(sessCtx, fishUpdates, options.BulkWrite().SetOrdered(false))
+			if err != nil {
+				return nil, gqlerror.Errorf("Failed to update fish inventory")
+			}
+		}
+
+		return nil, nil
 	}
 
-	if updateRes.MatchedCount == 0 {
-		return nil, gqlerror.Errorf("No order found")
+	_, err = session.WithTransaction(ctx, callback)
+	if err != nil {
+		return nil, gqlerror.Errorf("Transaction failed: %v", err)
 	}
 
 	return &model.Response{
