@@ -32,7 +32,9 @@ func GetTotalEarningsMobile(ctx context.Context, db *database.DB) (*model.Mobile
 		"sellerId": sellerData.Id,
 	}
 
-	totalCatchesFilter := bson.M{}
+	totalCatchesFilter := bson.M{
+		"sellerId": sellerData.Id,
+	}
 
 	rejectedCatchCount, err1 := catchColl.CountDocuments(ctx, rejectedFilter)
 	totalCatchesCount, err2 := catchColl.CountDocuments(ctx, totalCatchesFilter)
