@@ -24,7 +24,7 @@ func AddFishInventory(ctx context.Context, db *database.DB, data model.FishInven
 	if data.Image != nil {
 		imageFile := data.Image.File
 
-		logoFileName := fmt.Sprintf("comapny/%v-logo.jpg", primitive.NewObjectID().Hex())
+		logoFileName := fmt.Sprintf("fish/%v.jpg", primitive.NewObjectID().Hex())
 
 		imageUrl, err = utils.UploadToS3(logoFileName, imageFile)
 		if err != nil {

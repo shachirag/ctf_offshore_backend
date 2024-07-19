@@ -58,68 +58,12 @@ func main() {
 			return
 		}
 
-		authRequiredOperations := map[string]bool{
-			// seller
-			"SellerSignup":                    false,
-			"SellerVerifyOtpForSignup":        false,
-			"SellerForgotPassword":            false,
-			"SellerVerifyOtpForResetPassword": false,
-			"SellerResetPassword":             false,
-			"LoginSeller":                     false,
-			"SellerChangePassword":            true,
-			"EditSeller":                      true,
-			"GetSellerData":                   true,
-			"GetSellerEarnings":               true,
-			"GetTotalEarningsMobile":          true,
-			"FetchApprovalStatus":             true,
-			"AddCatch":                        true,
-			"GetCatch":                        true,
-			"GetFishes":                       true,
-			"GetAllCatches":                   true,
-			"DeleteSellerAccount":             true,
+		authRequiredOperations := mergeOperations(
+			getSellerOperations(),
+			getAdminOperations(),
+			getBuyerOperations(),
+		)
 
-			// admin
-			"ForgotPassword":            false,
-			"ResendOtp":                 false,
-			"ResetPassword":             false,
-			"VerifyOtpForResetPassword": false,
-			"LoginAdmin":                false,
-			"ChangePassword":            true,
-			"EditAdmin":                 true,
-			"GetAdminData":              true,
-			"GetApprovedSellers":        true,
-			"GetSellerCatches":          true,
-			"ChangeStatus":              true,
-			"GetPendingRequests":        true,
-			"GetSellerRequestDetail":    true,
-			"GetDashboardCounts":        true,
-			"CatchChangeStatus":         true,
-			"GetAdminCatches":           true,
-			"GetCatchDetail":            true,
-			"GetAdminBuyerDetail":       true,
-			"GetAdminBuyers":            true,
-			"AddFishInventory":          true,
-			"EditFishInventory":         true,
-			"GetAllFishInventories":     true,
-			"GetCategoryData":           true,
-			"GetCatchesByFish":          true,
-			"ChangePaymentStatus":       true,
-			"GetAllOrders":              true,
-			"GetAdminBuyerOrders":       true,
-			"GetAdminBuyerOrderDetail":  true,
-			"CompleteOrder":             true,
-
-			//buyer
-			"GetBuyerFishCatches":     true,
-			"GetBuyerFishInventories": true,
-			"GetBuyerFishCatchDetail": true,
-			"AddToCart":               true,
-			"DeletedCart":             true,
-			"GetCart":                 true,
-			"AddOrder":                true,
-			"GetBuyerOrders":          true,
-			"GetBuyerOrderDetail":     true,
-		}
 		if authRequiredOperations[opName] {
 			middleware.ValidateJWT(srv).ServeHTTP(w, r)
 		} else {
@@ -139,4 +83,93 @@ func main() {
 
 	log.Printf("connect to http://localhost:%s/ for GraphQL Playground", port)
 	log.Fatal(http.ListenAndServe(":"+port, corsMiddleware(router)))
+}
+
+func mergeOperations(maps ...map[string]bool) map[string]bool {
+	result := make(map[string]bool)
+	for _, m := range maps {
+		for k, v := range m {
+			result[k] = v
+		}
+	}
+	return result
+}
+
+func getSellerOperations() map[string]bool {
+	return map[string]bool{
+		"SellerSignup":                    false,
+		"SellerVerifyOtpForSignup":        false,
+		"SellerForgotPassword":            false,
+		"SellerVerifyOtpForResetPassword": false,
+		"SellerResetPassword":             false,
+		"LoginSeller":                     false,
+		"SellerChangePassword":            true,
+		"EditSeller":                      true,
+		"GetSellerData":                   true,
+		"GetSellerEarnings":               true,
+		"GetTotalEarningsMobile":          true,
+		"FetchApprovalStatus":             true,
+		"AddCatch":                        true,
+		"GetCatch":                        true,
+		"GetFishes":                       true,
+		"GetAllCatches":                   true,
+		"DeleteSellerAccount":             true,
+	}
+}
+
+func getAdminOperations() map[string]bool {
+	return map[string]bool{
+		"ForgotPassword":            false,
+		"ResendOtp":                 false,
+		"ResetPassword":             false,
+		"VerifyOtpForResetPassword": false,
+		"LoginAdmin":                false,
+		"ChangePassword":            true,
+		"EditAdmin":                 true,
+		"GetAdminData":              true,
+		"GetApprovedSellers":        true,
+		"GetSellerCatches":          true,
+		"ChangeStatus":              true,
+		"GetPendingRequests":        true,
+		"GetSellerRequestDetail":    true,
+		"GetDashboardCounts":        true,
+		"CatchChangeStatus":         true,
+		"GetAdminCatches":           true,
+		"GetCatchDetail":            true,
+		"GetAdminBuyerDetail":       true,
+		"GetAdminBuyers":            true,
+		"AddFishInventory":          true,
+		"EditFishInventory":         true,
+		"GetAllFishInventories":     true,
+		"GetCategoryData":           true,
+		"GetCatchesByFish":          true,
+		"ChangePaymentStatus":       true,
+		"GetAllOrders":              true,
+		"GetAdminBuyerOrders":       true,
+		"GetAdminBuyerOrderDetail":  true,
+		"CompleteOrder":             true,
+	}
+}
+
+func getBuyerOperations() map[string]bool {
+	return map[string]bool{
+		"BuyerForgotPassword":            false,
+		"LoginBuyer":                     false,
+		"BuyerResetPassword":             false,
+		"BuyerSignup":                    false,
+		"BuyerVerifyOtpForResetPassword": false,
+		"BuyerVerifyOtpForSignup":        false,
+		"BuyerChangePassword":            true,
+		"EditBuyer":                      true,
+		"GetBuyerData":                   true,
+		"GetBuyerFishCatches":            true,
+		"GetBuyerFishInventories":        true,
+		"GetBuyerFishCatchDetail":        true,
+		"AddToCart":                      true,
+		"DeletedCart":                    true,
+		"GetCart":                        true,
+		"AddOrder":                       true,
+		"GetBuyerOrders":                 true,
+		"GetBuyerOrderDetail":            true,
+	}
 }
