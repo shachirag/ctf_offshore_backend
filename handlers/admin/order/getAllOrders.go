@@ -50,7 +50,10 @@ func GetAllOrders(ctx context.Context, db *database.DB, page int, limit int, sta
 		}
 
 		orderPlaced := order.CreatedAt.Format(time.DateTime)
-		orderCompleted := order.OrderCompleted.Format(time.DateTime)
+		orderCompleted := ""
+		if order.OrderCompleted != nil {
+			orderCompleted = order.OrderCompleted.Format(time.DateTime)
+		}
 
 		var totalOrderCount int
 		var firstOrderItemName string

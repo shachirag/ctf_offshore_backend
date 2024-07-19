@@ -22,6 +22,7 @@ type AdminBuyerOrderDetail {
 type AdminBuyerItemDetail {
   id: ID!
   name: String!
+  catchId: ID!
   image: String!
   price: Float!
   pricePerLbs: Float!

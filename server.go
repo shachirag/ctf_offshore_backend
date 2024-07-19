@@ -170,6 +170,6 @@ func getBuyerOperations() map[string]bool {
 		"GetCart":                        true,
 		"AddOrder":                       true,
 		"GetBuyerOrders":                 true,
-		"GetBuyerOrderDetail":            true,
+		"BuyerOrderDetail":               true,
 	}
 }

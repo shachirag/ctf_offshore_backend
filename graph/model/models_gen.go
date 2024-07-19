@@ -20,6 +20,7 @@ type AdminBuyer struct {
 type AdminBuyerItemDetail struct {
 	ID          string  `json:"id"`
 	Name        string  `json:"name"`
+	CatchID     string  `json:"catchId"`
 	Image       string  `json:"image"`
 	Price       float64 `json:"price"`
 	PricePerLbs float64 `json:"pricePerLbs"`
@@ -517,6 +518,7 @@ type GetDashboardData struct {
 type ItemDetail struct {
 	ID          string  `json:"id"`
 	Name        string  `json:"name"`
+	CatchID     string  `json:"catchId"`
 	Image       string  `json:"image"`
 	Price       float64 `json:"price"`
 	PricePerLbs float64 `json:"pricePerLbs"`

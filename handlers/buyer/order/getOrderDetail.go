@@ -53,6 +53,7 @@ func convertEntityItemToModelItemDetail(item *entity.Item) *model.ItemDetail {
 		Name:        item.Name,
 		Image:       item.Image,
 		Price:       item.Price,
+		CatchID:     item.CatchId.Hex(),
 		PricePerLbs: item.PricePerLbs,
 		Weight:      item.Weight,
 	}

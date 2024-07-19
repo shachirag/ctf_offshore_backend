@@ -53,6 +53,7 @@ type ComplexityRoot struct {
 	}
 
 	AdminBuyerItemDetail struct {
+		CatchID     func(childComplexity int) int
 		ID          func(childComplexity int) int
 		Image       func(childComplexity int) int
 		Name        func(childComplexity int) int
@@ -415,6 +416,7 @@ type ComplexityRoot struct {
 	}
 
 	ItemDetail struct {
+		CatchID     func(childComplexity int) int
 		ID          func(childComplexity int) int
 		Image       func(childComplexity int) int
 		Name        func(childComplexity int) int
@@ -750,6 +752,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.AdminBuyer.PersonalInfo(childComplexity), true
+
+	case "AdminBuyerItemDetail.catchId":
+		if e.complexity.AdminBuyerItemDetail.CatchID == nil {
+			break
+		}
+
+		return e.complexity.AdminBuyerItemDetail.CatchID(childComplexity), true
 
 	case "AdminBuyerItemDetail.id":
 		if e.complexity.AdminBuyerItemDetail.ID == nil {
@@ -2381,6 +2390,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.GetDashboardData.TotalSellers(childComplexity), true
+
+	case "ItemDetail.catchId":
+		if e.complexity.ItemDetail.CatchID == nil {
+			break
+		}
+
+		return e.complexity.ItemDetail.CatchID(childComplexity), true
 
 	case "ItemDetail.id":
 		if e.complexity.ItemDetail.ID == nil {
@@ -4081,6 +4097,7 @@ type AdminBuyerOrderDetail {
 type AdminBuyerItemDetail {
   id: ID!
   name: String!
+  catchId: ID!
   image: String!
   price: Float!
   pricePerLbs: Float!
@@ -4558,6 +4575,7 @@ type BuyerOrderDetail {
 type ItemDetail {
   id: ID!
   name: String!
+  catchId: ID!
   image: String!
   price: Float!
   pricePerLbs: Float!
@@ -6221,6 +6239,50 @@ func (ec *executionContext) fieldContext_AdminBuyerItemDetail_name(_ context.Con
 	return fc, nil
 }
 
+func (ec *executionContext) _AdminBuyerItemDetail_catchId(ctx context.Context, field graphql.CollectedField, obj *model.AdminBuyerItemDetail) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_AdminBuyerItemDetail_catchId(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CatchID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_AdminBuyerItemDetail_catchId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AdminBuyerItemDetail",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _AdminBuyerItemDetail_image(ctx context.Context, field graphql.CollectedField, obj *model.AdminBuyerItemDetail) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_AdminBuyerItemDetail_image(ctx, field)
 	if err != nil {
@@ -6745,6 +6807,8 @@ func (ec *executionContext) fieldContext_AdminBuyerOrderDetail_items(_ context.C
 				return ec.fieldContext_AdminBuyerItemDetail_id(ctx, field)
 			case "name":
 				return ec.fieldContext_AdminBuyerItemDetail_name(ctx, field)
+			case "catchId":
+				return ec.fieldContext_AdminBuyerItemDetail_catchId(ctx, field)
 			case "image":
 				return ec.fieldContext_AdminBuyerItemDetail_image(ctx, field)
 			case "price":
@@ -11631,6 +11695,8 @@ func (ec *executionContext) fieldContext_BuyerOrderDetail_items(_ context.Contex
 				return ec.fieldContext_ItemDetail_id(ctx, field)
 			case "name":
 				return ec.fieldContext_ItemDetail_name(ctx, field)
+			case "catchId":
+				return ec.fieldContext_ItemDetail_catchId(ctx, field)
 			case "image":
 				return ec.fieldContext_ItemDetail_image(ctx, field)
 			case "price":
@@ -16707,6 +16773,50 @@ func (ec *executionContext) fieldContext_ItemDetail_name(_ context.Context, fiel
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _ItemDetail_catchId(ctx context.Context, field graphql.CollectedField, obj *model.ItemDetail) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ItemDetail_catchId(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CatchID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ItemDetail_catchId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ItemDetail",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
 		},
 	}
 	return fc, nil
@@ -28363,6 +28473,11 @@ func (ec *executionContext) _AdminBuyerItemDetail(ctx context.Context, sel ast.S
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "catchId":
+			out.Values[i] = ec._AdminBuyerItemDetail_catchId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "image":
 			out.Values[i] = ec._AdminBuyerItemDetail_image(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -30930,6 +31045,11 @@ func (ec *executionContext) _ItemDetail(ctx context.Context, sel ast.SelectionSe
 			}
 		case "name":
 			out.Values[i] = ec._ItemDetail_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "catchId":
+			out.Values[i] = ec._ItemDetail_catchId(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
