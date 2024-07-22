@@ -6,6 +6,7 @@ import (
 	"ctfOffShore/graph/model"
 	"ctfOffShore/utils"
 	"fmt"
+	"path/filepath"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -28,8 +29,11 @@ func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId str
 	var fishImageURL string
 	if input.NewImageFile != nil {
 		file := input.NewImageFile.File
+		fileHeader := input.NewImageFile.Filename
+
+		fileExtension := filepath.Ext(fileHeader)
 		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("fishInventory/%v-pic.jpg", id.Hex())
+		fileName := fmt.Sprintf("fishInventory/%v-pic%v", id.Hex(), fileExtension)
 
 		fishImageURL, err = utils.UploadToS3(fileName, file)
 		if err != nil {

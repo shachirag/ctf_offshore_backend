@@ -6,6 +6,7 @@ import (
 	"ctfOffShore/graph/model"
 	"ctfOffShore/utils"
 	"fmt"
+	"path/filepath"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -28,8 +29,11 @@ func EditSeller(ctx context.Context, db *database.DB, input model.SellerEditProf
 	var profileImageURL string
 	if input.EditPersonalReqInfo.NewProfileImageFile != nil {
 		file := input.EditPersonalReqInfo.NewProfileImageFile.File
+		fileHeader := input.EditPersonalReqInfo.NewProfileImageFile.Filename
+
+		fileExtension := filepath.Ext(fileHeader)
 		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("seller/%v-profilepic.jpg", id.Hex())
+		fileName := fmt.Sprintf("seller/%v-profilepic%v", id.Hex(), fileExtension)
 
 		profileImageURL, err = utils.UploadToS3(fileName, file)
 		if err != nil {
@@ -42,8 +46,11 @@ func EditSeller(ctx context.Context, db *database.DB, input model.SellerEditProf
 	var companyLogo string
 	if input.EditCompanyReqInfo.NewLogoFile != nil {
 		file := input.EditCompanyReqInfo.NewLogoFile.File
+		fileHeader := input.EditCompanyReqInfo.NewLogoFile.Filename
+
+		fileExtension := filepath.Ext(fileHeader)
 		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("comapny/%v-logo.jpg", id.Hex())
+		fileName := fmt.Sprintf("comapny/%v-logo%v", id.Hex(), fileExtension)
 
 		companyLogo, err = utils.UploadToS3(fileName, file)
 		if err != nil {

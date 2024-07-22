@@ -6,6 +6,7 @@ import (
 	"ctfOffShore/graph/model"
 	"ctfOffShore/utils"
 	"fmt"
+	"path/filepath"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -29,8 +30,11 @@ func EditBuyer(ctx context.Context, db *database.DB, input model.BuyerEditProfil
 	var profileImageURL string
 	if input.PersonalInfoReq.NewImageFile != nil {
 		file := input.PersonalInfoReq.NewImageFile.File
+		fileHeader := input.PersonalInfoReq.NewImageFile.Filename
+
+		fileExtension := filepath.Ext(fileHeader)
 		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("buyer/%v-profilepic.jpg", id.Hex())
+		fileName := fmt.Sprintf("buyer/%v-profilepic%v", id.Hex(), fileExtension)
 
 		profileImageURL, err = utils.UploadToS3(fileName, file)
 		if err != nil {
@@ -43,8 +47,11 @@ func EditBuyer(ctx context.Context, db *database.DB, input model.BuyerEditProfil
 	var companyLogo string
 	if input.CompanyInfoReq.NewLogoFile != nil {
 		file := input.CompanyInfoReq.NewLogoFile.File
+		fileHeader := input.CompanyInfoReq.NewLogoFile.Filename
+
+		fileExtension := filepath.Ext(fileHeader)
 		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("comapny/%v-logo.jpg", id.Hex())
+		fileName := fmt.Sprintf("comapny/%v-logo%v", id.Hex(), fileExtension)
 
 		companyLogo, err = utils.UploadToS3(fileName, file)
 		if err != nil {
@@ -57,8 +64,11 @@ func EditBuyer(ctx context.Context, db *database.DB, input model.BuyerEditProfil
 	var certificate string
 	if input.CompanyInfoReq.NewCertificateFile != nil {
 		file := input.CompanyInfoReq.NewCertificateFile.File
+		fileHeader := input.CompanyInfoReq.NewCertificateFile.Filename
+
+		fileExtension := filepath.Ext(fileHeader)
 		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("certificate/%v-logo.jpg", id.Hex())
+		fileName := fmt.Sprintf("certificate/%v-logo%v", id.Hex(), fileExtension)
 
 		certificate, err = utils.UploadToS3(fileName, file)
 		if err != nil {
@@ -116,7 +126,7 @@ func EditBuyer(ctx context.Context, db *database.DB, input model.BuyerEditProfil
 		}
 
 		_, err = db.GetCollection("order").UpdateOne(sessCtx, orderFilter, orderUpdate)
-		if err != nil && err != mongo.ErrNoDocuments{
+		if err != nil && err != mongo.ErrNoDocuments {
 			return nil, gqlerror.Errorf("Internal server error while fetching the fish.")
 		}
 

@@ -6,6 +6,7 @@ import (
 	"ctfOffShore/graph/model"
 	"ctfOffShore/utils"
 	"fmt"
+	"path/filepath"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -28,8 +29,11 @@ func EditAdmin(ctx context.Context, db *database.DB, input model.EditProfileRequ
 	var imageURL string
 	if input.NewProfileImageFile != nil {
 		file := input.NewProfileImageFile.File
+		fileHeader := input.NewProfileImageFile.Filename
+
+		fileExtension := filepath.Ext(fileHeader)
 		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("admin/%v-profilepic.jpg", id.Hex())
+		fileName := fmt.Sprintf("admin/%v-profilepic%v", id.Hex(), fileExtension)
 
 		imageURL, err = utils.UploadToS3(fileName, file)
 		if err != nil {

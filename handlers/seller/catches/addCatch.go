@@ -7,6 +7,7 @@ import (
 	"ctfOffShore/graph/model"
 	"ctfOffShore/utils"
 	"fmt"
+	"path/filepath"
 	"strconv"
 	"time"
 
@@ -84,8 +85,12 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 	}
 
 	for _, upload := range imagesFiles {
+
+		fileHeader := upload.Filename
+
+		fileExtension := filepath.Ext(fileHeader)
 		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("catch/%v-images", id.Hex())
+		fileName := fmt.Sprintf("catch/%v-images%v", id.Hex(), fileExtension)
 
 		imageURL, err := utils.UploadToS3(fileName, upload.File)
 		if err != nil {

@@ -8,6 +8,7 @@ import (
 	"ctfOffShore/utils"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -72,8 +73,10 @@ func BuyerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.Bu
 	var logoURL string
 	if data.CompanyInfoReq.Logo != nil {
 		logoFile := data.CompanyInfoReq.Logo.File
+		fileHeader := data.CompanyInfoReq.Logo.Filename
 
-		logoFileName := fmt.Sprintf("comapny/%v-logo.jpg", id.Hex())
+		fileExtension := filepath.Ext(fileHeader)
+		logoFileName := fmt.Sprintf("comapny/%v-logo%v", id.Hex(), fileExtension)
 
 		logoURL, err = utils.UploadToS3(logoFileName, logoFile)
 		if err != nil {
@@ -82,10 +85,13 @@ func BuyerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.Bu
 	}
 
 	var certificateURL string
-	if data.CompanyInfoReq.Logo != nil {
-		certificateFile := data.CompanyInfoReq.Logo.File
+	if data.CompanyInfoReq.Certificate != nil {
+		certificateFile := data.CompanyInfoReq.Certificate.File
+		fileHeader := data.CompanyInfoReq.Certificate.Filename
 
-		certificateFileName := fmt.Sprintf("certificate/%v.jpg", id.Hex())
+		fileExtension := filepath.Ext(fileHeader)
+
+		certificateFileName := fmt.Sprintf("certificate/%v%v", id.Hex(), fileExtension)
 
 		certificateURL, err = utils.UploadToS3(certificateFileName, certificateFile)
 		if err != nil {
