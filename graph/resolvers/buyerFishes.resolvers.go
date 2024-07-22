@@ -36,3 +36,12 @@ func (r *queryResolver) GetBuyerCatchByFish(ctx context.Context, catchID string)
 	}
 	return payload, nil
 }
+
+// UsaStates is the resolver for the usaStates field.
+func (r *queryResolver) UsaStates(ctx context.Context) ([]string, error) {
+	payload, err := fish.UsaStates(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}

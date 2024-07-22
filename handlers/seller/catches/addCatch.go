@@ -50,14 +50,14 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 	id := primitive.NewObjectID()
 
 	longitude, _ := strconv.ParseFloat(data.Longitude, 64)
-	// if err != nil {
-	// 	return nil, gqlerror.Errorf("invalid longitude format")
-	// }
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid longitude format")
+	}
 
 	latitude, _ := strconv.ParseFloat(data.Latitude, 64)
-	// if err != nil {
-	// 	return nil, gqlerror.Errorf("invalid latitude format")
-	// }
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid latitude format")
+	}
 
 	catch = entity.CatchEntity{
 		Id: id,
@@ -78,7 +78,7 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 		TotalWeight:   data.TotalWeight,
 		TotalPrice:    data.TotalPrice,
 		Status:        "pending",
-		PaymentStatus: "initiated",
+		PaymentStatus: "Pending",
 		CreatedAt:     time.Now().UTC(),
 		UpdatedAt:     time.Now().UTC(),
 	}

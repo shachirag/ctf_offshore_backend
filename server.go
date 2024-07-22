@@ -171,5 +171,6 @@ func getBuyerOperations() map[string]bool {
 		"AddOrder":                       true,
 		"GetBuyerOrders":                 true,
 		"BuyerOrderDetail":               true,
+		"UsaStates":               false,
 	}
 }

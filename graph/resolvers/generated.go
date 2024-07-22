@@ -577,6 +577,7 @@ type ComplexityRoot struct {
 		GetSellerRequests       func(childComplexity int, page int, limit int) int
 		GetTotalEarningsMobile  func(childComplexity int) int
 		Seller                  func(childComplexity int) int
+		UsaStates               func(childComplexity int) int
 	}
 
 	Response struct {
@@ -699,6 +700,7 @@ type QueryResolver interface {
 	GetBuyerFishInventories(ctx context.Context) ([]*model.BuyerFishInventories, error)
 	GetBuyerCatchesBuFish(ctx context.Context, fishID string) ([]*model.BuyerCatchesByFish, error)
 	GetBuyerCatchByFish(ctx context.Context, catchID string) (*model.BuyerCatchByFish, error)
+	UsaStates(ctx context.Context) ([]string, error)
 	GetCarts(ctx context.Context) ([]*model.CartListing, error)
 	GetBuyerOrders(ctx context.Context, page int, limit int, status string) (*model.BuyerOrdersPaginationResponse, error)
 	BuyerOrderDetail(ctx context.Context, id string) (*model.BuyerOrderDetail, error)
@@ -3546,6 +3548,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Query.Seller(childComplexity), true
 
+	case "Query.usaStates":
+		if e.complexity.Query.UsaStates == nil {
+			break
+		}
+
+		return e.complexity.Query.UsaStates(childComplexity), true
+
 	case "Response.message":
 		if e.complexity.Response.Message == nil {
 			break
@@ -4455,6 +4464,7 @@ type BuyerCompanyInfo {
   getBuyerFishInventories: [BuyerFishInventories!]!
   getBuyerCatchesBuFish(fishId: ID!): [BuyerCatchesByFish!]!
   getBuyerCatchByFish(catchId: ID!): BuyerCatchByFish!
+  usaStates: [String!]!
 }
 
 type BuyerFishInventories {
@@ -4497,7 +4507,7 @@ type BuyerSellerInfo {
 }
 
 type CatchSummary {
- pricePerLbs: Float!
+  pricePerLbs: Float!
   quantity: Float!
   totalPrice: Float!
 }
@@ -22659,6 +22669,50 @@ func (ec *executionContext) fieldContext_Query_getBuyerCatchByFish(ctx context.C
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_usaStates(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_usaStates(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().UsaStates(rctx)
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]string)
+	fc.Result = res
+	return ec.marshalNString2ᚕstringᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_usaStates(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_getCarts(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Query_getCarts(ctx, field)
 	if err != nil {
@@ -32499,6 +32553,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_getBuyerCatchByFish(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "usaStates":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_usaStates(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
