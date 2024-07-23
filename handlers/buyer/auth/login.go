@@ -5,7 +5,6 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
-	"fmt"
 	"os"
 	"strings"
 	"time"
