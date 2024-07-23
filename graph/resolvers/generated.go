@@ -344,6 +344,7 @@ type ComplexityRoot struct {
 	}
 
 	CompanyInfoData struct {
+		Ein                  func(childComplexity int) int
 		FederalLicenseNumber func(childComplexity int) int
 		Logo                 func(childComplexity int) int
 		Name                 func(childComplexity int) int
@@ -2077,6 +2078,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.CatchesByFish.Weight(childComplexity), true
+
+	case "CompanyInfoData.ein":
+		if e.complexity.CompanyInfoData.Ein == nil {
+			break
+		}
+
+		return e.complexity.CompanyInfoData.Ein(childComplexity), true
 
 	case "CompanyInfoData.federalLicenseNumber":
 		if e.complexity.CompanyInfoData.FederalLicenseNumber == nil {
@@ -4357,6 +4365,7 @@ type CompanyInfoData {
   website: String
   logo: String
   species: [String!]!
+  ein: String!
   state: String!
   stateLicenseNumber: String!
   federalLicenseNumber: String!
@@ -14885,6 +14894,50 @@ func (ec *executionContext) fieldContext_CompanyInfoData_species(_ context.Conte
 	return fc, nil
 }
 
+func (ec *executionContext) _CompanyInfoData_ein(ctx context.Context, field graphql.CollectedField, obj *model.CompanyInfoData) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CompanyInfoData_ein(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Ein, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CompanyInfoData_ein(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CompanyInfoData",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _CompanyInfoData_state(ctx context.Context, field graphql.CollectedField, obj *model.CompanyInfoData) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_CompanyInfoData_state(ctx, field)
 	if err != nil {
@@ -24784,6 +24837,8 @@ func (ec *executionContext) fieldContext_SellerRequest_companyInfo(_ context.Con
 				return ec.fieldContext_CompanyInfoData_logo(ctx, field)
 			case "species":
 				return ec.fieldContext_CompanyInfoData_species(ctx, field)
+			case "ein":
+				return ec.fieldContext_CompanyInfoData_ein(ctx, field)
 			case "state":
 				return ec.fieldContext_CompanyInfoData_state(ctx, field)
 			case "stateLicenseNumber":
@@ -30581,6 +30636,11 @@ func (ec *executionContext) _CompanyInfoData(ctx context.Context, sel ast.Select
 			out.Values[i] = ec._CompanyInfoData_logo(ctx, field, obj)
 		case "species":
 			out.Values[i] = ec._CompanyInfoData_species(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ein":
+			out.Values[i] = ec._CompanyInfoData_ein(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

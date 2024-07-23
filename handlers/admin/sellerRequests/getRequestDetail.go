@@ -50,6 +50,7 @@ func GetSellerRequestDetail(ctx context.Context, db *database.DB, sellerId strin
 			Species:              seller.CompanyInfo.Species,
 			Logo:                 seller.CompanyInfo.Logo,
 			State:                seller.CompanyInfo.State,
+			Ein:                  seller.CompanyInfo.EIN,
 			StateLicenseNumber:   seller.CompanyInfo.StateLicenseNumber,
 			FederalLicenseNumber: seller.CompanyInfo.FederalLicenseNumber,
 		},

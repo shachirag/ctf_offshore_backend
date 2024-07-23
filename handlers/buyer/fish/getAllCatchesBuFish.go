@@ -22,18 +22,22 @@ func GetBuyerFishCatches(ctx context.Context, db *database.DB, fishId string) ([
 		return nil, gqlerror.Errorf("invalid catch Id")
 	}
 
-	filter := bson.M{
-		"status":     "approved",
-		"species.id": fishObjId,
+	fishInventoryFilter := bson.M{
+		"isDeleted": false,
 	}
 
 	var fish entity.FishInventoryEntity
-	err = db.GetCollection("fishInventory").FindOne(ctx, filter).Decode(&fish)
+	err = db.GetCollection("fishInventory").FindOne(ctx, fishInventoryFilter).Decode(&fish)
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while fetching the fish.")
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+
+	filter := bson.M{
+		"status":     "approved",
+		"species.id": fishObjId,
+	}
 
 	cursor, err := catchColl.Find(ctx, filter, sortOptions)
 	if err != nil {

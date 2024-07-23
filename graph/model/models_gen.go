@@ -367,6 +367,7 @@ type CompanyInfoData struct {
 	Website              *string  `json:"website,omitempty"`
 	Logo                 *string  `json:"logo,omitempty"`
 	Species              []string `json:"species"`
+	Ein                  string   `json:"ein"`
 	State                string   `json:"state"`
 	StateLicenseNumber   string   `json:"stateLicenseNumber"`
 	FederalLicenseNumber string   `json:"federalLicenseNumber"`
