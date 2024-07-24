@@ -5,7 +5,7 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
-		"ctfOffShore/utils/dataAccess"
+	"ctfOffShore/utils/dataAccess"
 	"math"
 	"time"
 
@@ -31,10 +31,16 @@ func GetAdminCatches(ctx context.Context, db *database.DB, page int, limit int, 
 		"status": "pending",
 	}
 
+	if search != "blank" {
+		filter["species.name"] = primitive.Regex{Pattern: search, Options: "i"}
+	}
+
+	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
 
-	cursor, err := catchColl.Find(ctx, filter, findOptions)
+	cursor, err := catchColl.Find(ctx, filter, findOptions, sortOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, gqlerror.Errorf("catch not Found")

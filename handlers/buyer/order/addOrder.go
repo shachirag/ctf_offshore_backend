@@ -13,6 +13,7 @@ import (
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput) (*model.Response, error) {
@@ -121,14 +122,47 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 		UpdatedAt: time.Now().UTC(),
 	}
 
-	_, err = orderColl.InsertOne(ctx, order)
+	session, err := db.GetMongoClient().StartSession()
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to place order")
+		return nil, gqlerror.Errorf("Failed to start session")
+	}
+	defer session.EndSession(ctx)
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+
+		_, err = orderColl.InsertOne(sessCtx, order)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to place order")
+		}
+
+		_, err = db.GetCollection("cart").DeleteMany(sessCtx, bson.M{"buyerId": buyerData.Id})
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to clear cart")
+		}
+
+		// var fishUpdates []mongo.WriteModel
+		// for _, item := range order.Items {
+		// 	fishFilter := bson.M{"_id": item.Id}
+		// 	fishUpdate := bson.M{
+		// 		"$inc": bson.M{"quantityInStock": -item.Weight},
+		// 	}
+		// 	updateModel := mongo.NewUpdateOneModel().SetFilter(fishFilter).SetUpdate(fishUpdate)
+		// 	fishUpdates = append(fishUpdates, updateModel)
+		// }
+
+		// if len(fishUpdates) > 0 {
+		// 	_, err = db.GetCollection("fishInventory").BulkWrite(sessCtx, fishUpdates, options.BulkWrite().SetOrdered(false))
+		// 	if err != nil {
+		// 		return nil, gqlerror.Errorf("Failed to update fish inventory")
+		// 	}
+		// }
+
+		return nil, nil
 	}
 
-	_, err = db.GetCollection("cart").DeleteMany(ctx, bson.M{"buyerId": buyerData.Id})
+	_, err = session.WithTransaction(ctx, callback)
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to clear cart")
+		return nil, gqlerror.Errorf("Transaction failed: %v", err)
 	}
 
 	return &model.Response{

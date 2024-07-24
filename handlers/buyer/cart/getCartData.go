@@ -44,8 +44,6 @@ func GetCart(ctx context.Context, db *database.DB) ([]*model.CartListing, error)
 			return nil, gqlerror.Errorf("Failed to decode cart")
 		}
 
-		// log.Printf("Cart Item: %+v\n", cart)
-
 		cartData = append(cartData, &model.CartListing{
 			ID: cart.Id.Hex(),
 		})

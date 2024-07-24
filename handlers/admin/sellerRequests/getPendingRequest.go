@@ -29,10 +29,11 @@ func GetPendingRequests(ctx context.Context, db *database.DB, page int, limit in
 		"isDeleted": false,
 	}
 
+	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
 
-	cursor, err := sellerColl.Find(ctx, filter, findOptions)
+	cursor, err := sellerColl.Find(ctx, filter, findOptions, sortOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, gqlerror.Errorf("pending requets not Found")

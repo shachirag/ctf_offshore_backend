@@ -31,10 +31,11 @@ func GetAdminBuyers(ctx context.Context, db *database.DB, page int, limit int, s
 		filter["personalInfo.name"] = primitive.Regex{Pattern: search, Options: "i"}
 	}
 
+	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
 
-	cursor, err := buyerColl.Find(ctx, filter, findOptions)
+	cursor, err := buyerColl.Find(ctx, filter, findOptions, sortOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, gqlerror.Errorf("buyer not Found")
