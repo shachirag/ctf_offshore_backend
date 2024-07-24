@@ -47,6 +47,7 @@ type Catch {
   id: ID!
   name: String!
   images: [String!]!
+  paymentStatus: String!
   weight: Float!
   tagNumber: String!
   dateTime: String!

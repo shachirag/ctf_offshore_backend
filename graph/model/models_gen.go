@@ -284,17 +284,18 @@ type CartListing struct {
 }
 
 type Catch struct {
-	ID         string   `json:"id"`
-	Name       string   `json:"name"`
-	Images     []string `json:"images"`
-	Weight     float64  `json:"weight"`
-	TagNumber  string   `json:"tagNumber"`
-	DateTime   string   `json:"dateTime"`
-	Location   string   `json:"location"`
-	Story      *string  `json:"story,omitempty"`
-	TotalPrice float64  `json:"totalPrice"`
-	Quantity   float64  `json:"quantity"`
-	Status     string   `json:"status"`
+	ID            string   `json:"id"`
+	Name          string   `json:"name"`
+	Images        []string `json:"images"`
+	PaymentStatus string   `json:"paymentStatus"`
+	Weight        float64  `json:"weight"`
+	TagNumber     string   `json:"tagNumber"`
+	DateTime      string   `json:"dateTime"`
+	Location      string   `json:"location"`
+	Story         *string  `json:"story,omitempty"`
+	TotalPrice    float64  `json:"totalPrice"`
+	Quantity      float64  `json:"quantity"`
+	Status        string   `json:"status"`
 }
 
 type CatchByFishPaginationResponse struct {

@@ -285,17 +285,18 @@ type ComplexityRoot struct {
 	}
 
 	Catch struct {
-		DateTime   func(childComplexity int) int
-		ID         func(childComplexity int) int
-		Images     func(childComplexity int) int
-		Location   func(childComplexity int) int
-		Name       func(childComplexity int) int
-		Quantity   func(childComplexity int) int
-		Status     func(childComplexity int) int
-		Story      func(childComplexity int) int
-		TagNumber  func(childComplexity int) int
-		TotalPrice func(childComplexity int) int
-		Weight     func(childComplexity int) int
+		DateTime      func(childComplexity int) int
+		ID            func(childComplexity int) int
+		Images        func(childComplexity int) int
+		Location      func(childComplexity int) int
+		Name          func(childComplexity int) int
+		PaymentStatus func(childComplexity int) int
+		Quantity      func(childComplexity int) int
+		Status        func(childComplexity int) int
+		Story         func(childComplexity int) int
+		TagNumber     func(childComplexity int) int
+		TotalPrice    func(childComplexity int) int
+		Weight        func(childComplexity int) int
 	}
 
 	CatchByFishPaginationResponse struct {
@@ -1847,6 +1848,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Catch.Name(childComplexity), true
+
+	case "Catch.paymentStatus":
+		if e.complexity.Catch.PaymentStatus == nil {
+			break
+		}
+
+		return e.complexity.Catch.PaymentStatus(childComplexity), true
 
 	case "Catch.quantity":
 		if e.complexity.Catch.Quantity == nil {
@@ -4676,6 +4684,7 @@ type Catch {
   id: ID!
   name: String!
   images: [String!]!
+  paymentStatus: String!
   weight: Float!
   tagNumber: String!
   dateTime: String!
@@ -13139,6 +13148,50 @@ func (ec *executionContext) _Catch_images(ctx context.Context, field graphql.Col
 }
 
 func (ec *executionContext) fieldContext_Catch_images(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Catch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Catch_paymentStatus(ctx context.Context, field graphql.CollectedField, obj *model.Catch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Catch_paymentStatus(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PaymentStatus, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Catch_paymentStatus(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Catch",
 		Field:      field,
@@ -23145,6 +23198,8 @@ func (ec *executionContext) fieldContext_Query_getCatch(ctx context.Context, fie
 				return ec.fieldContext_Catch_name(ctx, field)
 			case "images":
 				return ec.fieldContext_Catch_images(ctx, field)
+			case "paymentStatus":
+				return ec.fieldContext_Catch_paymentStatus(ctx, field)
 			case "weight":
 				return ec.fieldContext_Catch_weight(ctx, field)
 			case "tagNumber":
@@ -30218,6 +30273,11 @@ func (ec *executionContext) _Catch(ctx context.Context, sel ast.SelectionSet, ob
 			}
 		case "images":
 			out.Values[i] = ec._Catch_images(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "paymentStatus":
+			out.Values[i] = ec._Catch_paymentStatus(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
