@@ -416,8 +416,8 @@ type EditBuyerPersonalInfoInput struct {
 }
 
 type EditCompanyInfo struct {
-	Name                 string          `json:"name"`
-	Website              string          `json:"website"`
+	Name                 *string         `json:"name,omitempty"`
+	Website              *string         `json:"website,omitempty"`
 	State                string          `json:"state"`
 	Ein                  string          `json:"ein"`
 	StateLicenseNumber   string          `json:"stateLicenseNumber"`

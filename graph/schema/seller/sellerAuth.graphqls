@@ -107,8 +107,8 @@ input EditPersonalInfo {
 }
 
 input EditCompanyInfo {
-  name: String!
-  website: String!
+  name: String
+  website: String
   state: String!
   ein: String!
   stateLicenseNumber: String!
