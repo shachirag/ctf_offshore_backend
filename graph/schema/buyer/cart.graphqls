@@ -22,6 +22,8 @@ type CartListing {
 type CatchData {
   id: ID!
   weight: Float!
+  tagNumber: String!
+  isAvailable: Boolean!
 }
 
 type FishData {

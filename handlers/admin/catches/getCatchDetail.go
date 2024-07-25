@@ -40,13 +40,23 @@ func GetCatchDetail(ctx context.Context, db *database.DB, catchId string) (*mode
 		return nil, gqlerror.Errorf("Failed to fetch catch")
 	}
 
+	var fishSpeices entity.FishInventoryEntity
+	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": catch.Species.ID}).Decode(&fishSpeices)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, gqlerror.Errorf("catch not Found")
+		}
+		return nil, gqlerror.Errorf("Failed to fetch catch")
+	}
+
 	images := []string{}
 	if len(catch.Images) > 0 {
 		images = catch.Images
 	}
 
 	return &model.CatchDetail{
-		ID: catch.Id.Hex(),
+		ID:            catch.Id.Hex(),
+		PaymentStatus: catch.PaymentStatus,
 		CatchInfo: &model.CatchInfo{
 			FishSpecies: catch.Species.Name,
 			Images:      images,
@@ -68,5 +78,6 @@ func GetCatchDetail(ctx context.Context, db *database.DB, catchId string) (*mode
 				CountryCode: seller.SignUpInfo.PhoneNumber.CountryCode,
 			},
 		},
+		FishSpeciesImage: fishSpeices.Image,
 	}, nil
 }

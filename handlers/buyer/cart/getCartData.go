@@ -79,6 +79,11 @@ func GetCart(ctx context.Context, db *database.DB) ([]*model.CartListing, error)
 		return nil, gqlerror.Errorf("Failed to fetch catch details")
 	}
 
+	catchInOrders, err := FetchCatchInOrders(ctx, db, catchIDs)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to check catch in orders")
+	}
+
 	for _, cartItem := range cartData {
 		fishID := fishSpeciesIDMap[cartItem.ID]
 		catchID := catchIDMap[cartItem.ID]
@@ -92,8 +97,10 @@ func GetCart(ctx context.Context, db *database.DB) ([]*model.CartListing, error)
 		}
 		if catch, exists := catchDetails[catchID]; exists {
 			cartItem.Catch = &model.CatchData{
-				ID:     catch.Id.Hex(),
-				Weight: catch.TotalWeight,
+				ID:          catch.Id.Hex(),
+				Weight:      catch.TotalWeight,
+				TagNumber:   catch.TagNumber,
+				IsAvailable: !catchInOrders[catchID],
 			}
 			if cartItem.Fish != nil {
 				cartItem.TotalPrice = cartItem.Catch.Weight * cartItem.Fish.PricePerLbs
@@ -132,7 +139,6 @@ func FetchCatchDetails(ctx context.Context, db *database.DB, catchIDs []primitiv
 		catchFilter := bson.M{"_id": bson.M{"$in": catchIDs}}
 		catchCur, err := db.GetCollection("catch").Find(ctx, catchFilter)
 		if err != nil {
-			// log.Printf("Error fetching catch details: %v\n", err)
 			return nil, err
 		}
 		defer catchCur.Close(ctx)
@@ -141,11 +147,58 @@ func FetchCatchDetails(ctx context.Context, db *database.DB, catchIDs []primitiv
 			var catch entity.CatchEntity
 			err := catchCur.Decode(&catch)
 			if err != nil {
-				// log.Printf("Error decoding catch: %v\n", err)
 				return nil, err
 			}
 			catchDetails[catch.Id] = catch
 		}
 	}
 	return catchDetails, nil
+}
+
+func FetchCatchInOrders(ctx context.Context, db *database.DB, catchIDs []primitive.ObjectID) (map[primitive.ObjectID]bool, error) {
+	orderColl := db.GetCollection("order")
+	catchInOrders := make(map[primitive.ObjectID]bool)
+
+	filter := bson.M{
+		"items": bson.M{
+			"$elemMatch": bson.M{
+				"catchId": bson.M{"$in": catchIDs},
+			},
+		},
+	}
+
+	cursor, err := orderColl.Find(ctx, filter)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	for cursor.Next(ctx) {
+		var order entity.OrderEntity
+		if err := cursor.Decode(&order); err != nil {
+			return nil, err
+		}
+		for _, item := range order.Items {
+			if contains(catchIDs, item.CatchId) {
+				catchInOrders[item.CatchId] = true
+			}
+		}
+	}
+
+	for _, catchID := range catchIDs {
+		if _, found := catchInOrders[catchID]; !found {
+			catchInOrders[catchID] = false
+		}
+	}
+
+	return catchInOrders, nil
+}
+
+func contains(slice []primitive.ObjectID, item primitive.ObjectID) bool {
+	for _, elem := range slice {
+		if elem == item {
+			return true
+		}
+	}
+	return false
 }

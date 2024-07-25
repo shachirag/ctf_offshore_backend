@@ -11,7 +11,6 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 func CompleteOrder(ctx context.Context, db *database.DB, orderId string, status string) (*model.Response, error) {
@@ -43,46 +42,13 @@ func CompleteOrder(ctx context.Context, db *database.DB, orderId string, status 
 		},
 	}
 
-	session, err := db.GetMongoClient().StartSession()
+	updateRes, err := orderColl.UpdateOne(ctx, filter, update)
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to start session")
-	}
-	defer session.EndSession(ctx)
-
-	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-
-		updateRes, err := orderColl.UpdateOne(sessCtx, filter, update)
-		if err != nil {
-			return nil, gqlerror.Errorf("Failed to update order status")
-		}
-
-		if updateRes.MatchedCount == 0 {
-			return nil, gqlerror.Errorf("No order found")
-		}
-
-		var fishUpdates []mongo.WriteModel
-		for _, item := range order.Items {
-			fishFilter := bson.M{"_id": item.Id}
-			fishUpdate := bson.M{
-				"$inc": bson.M{"quantityInStock": -item.Weight},
-			}
-			updateModel := mongo.NewUpdateOneModel().SetFilter(fishFilter).SetUpdate(fishUpdate)
-			fishUpdates = append(fishUpdates, updateModel)
-		}
-
-		if len(fishUpdates) > 0 {
-			_, err = db.GetCollection("fishInventory").BulkWrite(sessCtx, fishUpdates, options.BulkWrite().SetOrdered(false))
-			if err != nil {
-				return nil, gqlerror.Errorf("Failed to update fish inventory")
-			}
-		}
-
-		return nil, nil
+		return nil, gqlerror.Errorf("Failed to update order status")
 	}
 
-	_, err = session.WithTransaction(ctx, callback)
-	if err != nil {
-		return nil, gqlerror.Errorf("Transaction failed: %v", err)
+	if updateRes.MatchedCount == 0 {
+		return nil, gqlerror.Errorf("No order found")
 	}
 
 	return &model.Response{

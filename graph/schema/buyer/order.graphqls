@@ -1,5 +1,5 @@
 extend type Mutation {
-  addOrder(input: OrderRequestInput!): Response!
+  addOrder(input: OrderRequestInput!): OrderResponse!
 }
 
 input OrderRequestInput {
@@ -23,6 +23,10 @@ type BuyerOrdersPaginationResponse {
   currentPage: Int!
   totalPages: Int!
   orders: [OrdersListing!]!
+}
+
+type OrderResponse {
+  isAllAvailable: Boolean!
 }
 
 type BuyerOrderDetail {

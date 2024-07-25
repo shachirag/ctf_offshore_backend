@@ -32,9 +32,41 @@ func GetCatchesByFish(ctx context.Context, db *database.DB, page int, limit int,
 
 	catchColl := db.GetCollection("catch")
 
+	orderColl := db.GetCollection("order")
+
+	orderFilter := bson.M{
+		"items": bson.M{
+			"$elemMatch": bson.M{
+				"catchId": bson.M{"$exists": true, "$ne": nil},
+			},
+		},
+	}
+
+	orderCursor, err := orderColl.Find(ctx, orderFilter)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to fetch orders")
+	}
+	defer orderCursor.Close(ctx)
+
+	var catchIDsInOrders []primitive.ObjectID
+	for orderCursor.Next(ctx) {
+		var order entity.OrderEntity
+		err := orderCursor.Decode(&order)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to decode orders")
+		}
+		for _, item := range order.Items {
+			catchIDsInOrders = append(catchIDsInOrders, item.CatchId)
+		}
+	}
+
 	filter := bson.M{
 		"status":     "approved",
 		"species.id": fishObjId,
+	}
+
+	if len(catchIDsInOrders) > 0 {
+		filter["_id"] = bson.M{"$nin": catchIDsInOrders}
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})

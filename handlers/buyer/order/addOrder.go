@@ -14,9 +14,10 @@ import (
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput) (*model.Response, error) {
+func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput) (*model.OrderResponse, error) {
 	var (
 		orderColl = db.GetCollection("order")
 		order     entity.OrderEntity
@@ -51,8 +52,49 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 		catchObjIDs = append(catchObjIDs, catchObjID)
 	}
 
+	orderFilter := bson.M{
+		"items": bson.M{
+			"$elemMatch": bson.M{
+				"catchId": bson.M{"$in": catchObjIDs},
+			},
+		},
+	}
+
+	var existingOrders []entity.OrderEntity
+	cursor, err := orderColl.Find(ctx, orderFilter)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to fetch existing orders")
+	}
+	if err = cursor.All(ctx, &existingOrders); err != nil {
+		return nil, gqlerror.Errorf("Failed to decode existing orders cursor")
+	}
+
+	isAllAvailable := true
+	for _, catchID := range catchObjIDs {
+		for _, order := range existingOrders {
+			for _, item := range order.Items {
+				if item.CatchId == catchID {
+					isAllAvailable = false
+					break
+				}
+			}
+			if !isAllAvailable {
+				break
+			}
+		}
+		if !isAllAvailable {
+			break
+		}
+	}
+
+	if !isAllAvailable {
+		return &model.OrderResponse{
+			IsAllAvailable: false,
+		}, nil
+	}
+
 	var fishInventories []entity.FishInventoryEntity
-	cursor, err := db.GetCollection("fishInventory").Find(ctx, bson.M{"_id": bson.M{"$in": itemObjIDs}})
+	cursor, err = db.GetCollection("fishInventory").Find(ctx, bson.M{"_id": bson.M{"$in": itemObjIDs}})
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to fetch fish inventory")
 	}
@@ -140,22 +182,22 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 			return nil, gqlerror.Errorf("Failed to clear cart")
 		}
 
-		// var fishUpdates []mongo.WriteModel
-		// for _, item := range order.Items {
-		// 	fishFilter := bson.M{"_id": item.Id}
-		// 	fishUpdate := bson.M{
-		// 		"$inc": bson.M{"quantityInStock": -item.Weight},
-		// 	}
-		// 	updateModel := mongo.NewUpdateOneModel().SetFilter(fishFilter).SetUpdate(fishUpdate)
-		// 	fishUpdates = append(fishUpdates, updateModel)
-		// }
+		var fishUpdates []mongo.WriteModel
+		for _, item := range order.Items {
+			fishFilter := bson.M{"_id": item.Id}
+			fishUpdate := bson.M{
+				"$inc": bson.M{"quantityInStock": -item.Weight},
+			}
+			updateModel := mongo.NewUpdateOneModel().SetFilter(fishFilter).SetUpdate(fishUpdate)
+			fishUpdates = append(fishUpdates, updateModel)
+		}
 
-		// if len(fishUpdates) > 0 {
-		// 	_, err = db.GetCollection("fishInventory").BulkWrite(sessCtx, fishUpdates, options.BulkWrite().SetOrdered(false))
-		// 	if err != nil {
-		// 		return nil, gqlerror.Errorf("Failed to update fish inventory")
-		// 	}
-		// }
+		if len(fishUpdates) > 0 {
+			_, err = db.GetCollection("fishInventory").BulkWrite(sessCtx, fishUpdates, options.BulkWrite().SetOrdered(false))
+			if err != nil {
+				return nil, gqlerror.Errorf("Failed to update fish inventory")
+			}
+		}
 
 		return nil, nil
 	}
@@ -165,7 +207,7 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 		return nil, gqlerror.Errorf("Transaction failed: %v", err)
 	}
 
-	return &model.Response{
-		Message: "Order Created Successfully",
+	return &model.OrderResponse{
+		IsAllAvailable: true,
 	}, nil
 }

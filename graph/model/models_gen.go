@@ -292,6 +292,8 @@ type Catch struct {
 	TagNumber     string   `json:"tagNumber"`
 	DateTime      string   `json:"dateTime"`
 	Location      string   `json:"location"`
+	Longitude     float64  `json:"longitude"`
+	Latitude      float64  `json:"latitude"`
 	Story         *string  `json:"story,omitempty"`
 	TotalPrice    float64  `json:"totalPrice"`
 	Quantity      float64  `json:"quantity"`
@@ -307,15 +309,18 @@ type CatchByFishPaginationResponse struct {
 }
 
 type CatchData struct {
-	ID     string  `json:"id"`
-	Weight float64 `json:"weight"`
+	ID          string  `json:"id"`
+	Weight      float64 `json:"weight"`
+	TagNumber   string  `json:"tagNumber"`
+	IsAvailable bool    `json:"isAvailable"`
 }
 
 type CatchDetail struct {
-	ID            string      `json:"id"`
-	PaymentStatus string      `json:"paymentStatus"`
-	CatchInfo     *CatchInfo  `json:"catchInfo"`
-	SellerInfo    *SellerInfo `json:"sellerInfo"`
+	ID               string      `json:"id"`
+	PaymentStatus    string      `json:"paymentStatus"`
+	CatchInfo        *CatchInfo  `json:"catchInfo"`
+	SellerInfo       *SellerInfo `json:"sellerInfo"`
+	FishSpeciesImage string      `json:"fishSpeciesImage"`
 }
 
 type CatchInfo struct {
@@ -580,6 +585,10 @@ type OrderRequestInput struct {
 	DelieveryEstimation string `json:"delieveryEstimation"`
 	ItemIds             string `json:"itemIds"`
 	CatchIds            string `json:"catchIds"`
+}
+
+type OrderResponse struct {
+	IsAllAvailable bool `json:"isAllAvailable"`
 }
 
 type OrdersListing struct {
