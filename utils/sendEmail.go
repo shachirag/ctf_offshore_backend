@@ -21,7 +21,7 @@ func SendEmail(sesClient *ses.Client, to string, link string) (*ses.SendEmailOut
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
 			ToAddresses: []string{
-				"ctf@yopmail.com",
+				to,
 			},
 		},
 		Message: &types.Message{
