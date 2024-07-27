@@ -50,7 +50,7 @@ func ResendOtp(ctx context.Context, db *database.DB, sesClient *ses.Client, inpu
 		return nil, gqlerror.Errorf("Failed to fetch admin")
 	}
 
-	_, err = utils.SendEmail(sesClient, adminData.FirstName, newOTP)
+	_, err = utils.SendEmail(sesClient, adminData.FirstName, newOTP, "User")
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while sending the email")
 	}
