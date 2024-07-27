@@ -51,7 +51,7 @@ func BuyerSignup(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 		return nil, gqlerror.Errorf("Failed to insert otp")
 	}
 
-	_, err = utils.SendEmail(sesClient, data.Email, otp, "Buyer")
+	_, err = utils.SendSignupEmail(sesClient, data.Email, otp, "Buyer")
 	if err != nil {
 		return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
 	}
