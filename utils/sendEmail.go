@@ -3,7 +3,6 @@ package utils
 import (
 	"context"
 	"fmt"
-	"os"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ses"
@@ -11,10 +10,10 @@ import (
 )
 
 var (
-	senderEmail = os.Getenv("SENDER_EMAIL")
-	charSet     = aws.String("UTF-8")
-	sender      = aws.String(senderEmail)
-	subject     = aws.String("OTP for reset password")
+	// senderEmail = os.Getenv("SENDER_EMAIL")
+	charSet = aws.String("UTF-8")
+	sender  = aws.String("mail@ctfoffshore.com")
+	subject = aws.String("OTP for reset password")
 )
 
 func SendEmail(sesClient *ses.Client, to string, link string) (*ses.SendEmailOutput, error) {
@@ -26,10 +25,10 @@ func SendEmail(sesClient *ses.Client, to string, link string) (*ses.SendEmailOut
 		},
 		Message: &types.Message{
 			Body: &types.Body{
-				// Html: &types.Content{
-				// 	Data:    OtpEmailBodyHtml(link),
-				// 	Charset: charSet,
-				// },
+				Html: &types.Content{
+					Data:    aws.String("Hello My Name is chirag sharma"),
+					Charset: charSet,
+				},
 				// Text: &types.Content{
 				// 	Data:    OtpEmailBodyText(link),
 				// 	Charset: charSet,
