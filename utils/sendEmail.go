@@ -25,12 +25,17 @@ func SendEmail(sesClient *ses.Client, to string, link string) (*ses.SendEmailOut
 		},
 		Message: &types.Message{
 			Body: &types.Body{
-				Html: &types.Content{
-					Data:    OtpEmailBodyHtml(link),
-					Charset: charSet,
-				},
+				// Html: &types.Content{
+				// 	Data:    OtpEmailBodyHtml(link),
+				// 	Charset: charSet,
+				// },
+				// Text: &types.Content{
+				// 	Data:    OtpEmailBodyText(link),
+				// 	Charset: charSet,
+				// },
+
 				Text: &types.Content{
-					Data:    OtpEmailBodyText(link),
+					Data:    aws.String("Hello My Name is chirag sharma"),
 					Charset: charSet,
 				},
 			},
