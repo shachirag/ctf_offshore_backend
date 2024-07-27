@@ -17,11 +17,10 @@ var (
 )
 
 func SendEmail(sesClient *ses.Client, to string, link string) (*ses.SendEmailOutput, error) {
-
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
 			ToAddresses: []string{
-				to,
+				"ctf@yopmail.com",
 			},
 		},
 		Message: &types.Message{

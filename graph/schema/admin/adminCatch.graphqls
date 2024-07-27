@@ -40,6 +40,8 @@ type CatchInfo {
   tagNumber: String!
   dateTime: String!
   location: String!
+  latitude: Float!
+  longitude: Float!
   story: String
   images: [String!]!
   totalPrice: Float!

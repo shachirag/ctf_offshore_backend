@@ -329,6 +329,8 @@ type CatchInfo struct {
 	TagNumber   string   `json:"tagNumber"`
 	DateTime    string   `json:"dateTime"`
 	Location    string   `json:"location"`
+	Latitude    float64  `json:"latitude"`
+	Longitude   float64  `json:"longitude"`
 	Story       *string  `json:"story,omitempty"`
 	Images      []string `json:"images"`
 	TotalPrice  float64  `json:"totalPrice"`

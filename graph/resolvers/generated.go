@@ -328,7 +328,9 @@ type ComplexityRoot struct {
 		DateTime    func(childComplexity int) int
 		FishSpecies func(childComplexity int) int
 		Images      func(childComplexity int) int
+		Latitude    func(childComplexity int) int
 		Location    func(childComplexity int) int
+		Longitude   func(childComplexity int) int
 		Story       func(childComplexity int) int
 		TagNumber   func(childComplexity int) int
 		TotalPrice  func(childComplexity int) int
@@ -2040,12 +2042,26 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.CatchInfo.Images(childComplexity), true
 
+	case "CatchInfo.latitude":
+		if e.complexity.CatchInfo.Latitude == nil {
+			break
+		}
+
+		return e.complexity.CatchInfo.Latitude(childComplexity), true
+
 	case "CatchInfo.location":
 		if e.complexity.CatchInfo.Location == nil {
 			break
 		}
 
 		return e.complexity.CatchInfo.Location(childComplexity), true
+
+	case "CatchInfo.longitude":
+		if e.complexity.CatchInfo.Longitude == nil {
+			break
+		}
+
+		return e.complexity.CatchInfo.Longitude(childComplexity), true
 
 	case "CatchInfo.story":
 		if e.complexity.CatchInfo.Story == nil {
@@ -4126,6 +4142,8 @@ type CatchInfo {
   tagNumber: String!
   dateTime: String!
   location: String!
+  latitude: Float!
+  longitude: Float!
   story: String
   images: [String!]!
   totalPrice: Float!
@@ -14250,6 +14268,10 @@ func (ec *executionContext) fieldContext_CatchDetail_catchInfo(_ context.Context
 				return ec.fieldContext_CatchInfo_dateTime(ctx, field)
 			case "location":
 				return ec.fieldContext_CatchInfo_location(ctx, field)
+			case "latitude":
+				return ec.fieldContext_CatchInfo_latitude(ctx, field)
+			case "longitude":
+				return ec.fieldContext_CatchInfo_longitude(ctx, field)
 			case "story":
 				return ec.fieldContext_CatchInfo_story(ctx, field)
 			case "images":
@@ -14578,6 +14600,94 @@ func (ec *executionContext) fieldContext_CatchInfo_location(_ context.Context, f
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CatchInfo_latitude(ctx context.Context, field graphql.CollectedField, obj *model.CatchInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CatchInfo_latitude(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Latitude, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CatchInfo_latitude(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CatchInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CatchInfo_longitude(ctx context.Context, field graphql.CollectedField, obj *model.CatchInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CatchInfo_longitude(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Longitude, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CatchInfo_longitude(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CatchInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
 		},
 	}
 	return fc, nil
@@ -30890,6 +31000,16 @@ func (ec *executionContext) _CatchInfo(ctx context.Context, sel ast.SelectionSet
 			}
 		case "location":
 			out.Values[i] = ec._CatchInfo_location(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "latitude":
+			out.Values[i] = ec._CatchInfo_latitude(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "longitude":
+			out.Values[i] = ec._CatchInfo_longitude(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
