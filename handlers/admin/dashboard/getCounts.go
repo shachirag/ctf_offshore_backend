@@ -37,7 +37,7 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 		return nil, gqlerror.Errorf("err while fetching documents")
 	}
 
-	orderFilter := bson.M{"status": "pending"}
+	orderFilter := bson.M{}
 	cursor, err := db.GetCollection("order").Find(ctx, orderFilter)
 	if err != nil {
 		return nil, gqlerror.Errorf("Error while fetching completed orders")
@@ -49,9 +49,12 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 	for cursor.Next(ctx) {
 		var order entity.OrderEntity
 		if err := cursor.Decode(&order); err != nil {
-			fmt.Println(err)
+			fmt.Println("Error decoding order:", err)
 			return nil, gqlerror.Errorf("Error while decoding order")
 		}
+
+		// Print the order details for debugging
+		fmt.Printf("Processing Order: %+v\n", order)
 
 		for _, item := range order.Items {
 			var fishInventory entity.FishInventoryEntity
@@ -60,12 +63,21 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 				if err == mongo.ErrNoDocuments {
 					continue
 				}
+				fmt.Println("Error fetching fish inventory:", err)
 				return nil, gqlerror.Errorf("Error while fetching fish inventory")
 			}
+
+			fmt.Println(fishInventory.BuyerPrice)
+			fmt.Println(fishInventory.BuyerPrice)
 			earning := (fishInventory.BuyerPrice - fishInventory.SellerPrice) * item.Weight
 			totalEarnings += earning
+
+			// Print the calculation details for debugging
+			fmt.Printf("Item: %+v, FishInventory: %+v, Earning: %f\n", item, fishInventory, earning)
 		}
 	}
+
+	fmt.Printf("Total Earnings: %f\n", totalEarnings)
 
 	return &model.GetDashboardData{
 		TotalBuyers:      int(buyerCount),
