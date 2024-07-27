@@ -52,7 +52,7 @@ func SellerForgotPassword(ctx context.Context, db *database.DB, sesClient *ses.C
 		return nil, gqlerror.Errorf("Failed to store OTP in the database")
 	}
 
-	_, err = utils.SendEmail(sesClient, seller.SignUpInfo.Name, otp)
+	_, err = utils.SendEmail(sesClient, seller.SignUpInfo.Email, otp)
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while sending the email")
 	}

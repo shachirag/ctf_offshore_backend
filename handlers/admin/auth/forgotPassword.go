@@ -6,8 +6,6 @@ import (
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
 	"ctfOffShore/utils"
-	"fmt"
-	"os"
 	"strings"
 	"time"
 
@@ -50,8 +48,8 @@ func ForgotPassword(ctx context.Context, db *database.DB, sesClient *ses.Client,
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to store OTP in the database")
 	}
-	fmt.Println(os.Getenv("SENDER_EMAIL"))
-	_, err = utils.SendEmail(sesClient, admin.FirstName, otp)
+
+	_, err = utils.SendEmail(sesClient, admin.Email, otp)
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while sending the email")
 	}

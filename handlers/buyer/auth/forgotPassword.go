@@ -19,7 +19,7 @@ import (
 func BuyerForgotPassword(ctx context.Context, db *database.DB, sesClient *ses.Client, input model.ForgotPasswordRequestInput) (*model.Response, error) {
 	var (
 		buyerColl = db.GetCollection("buyer")
-		otpColl    = db.GetCollection("otp")
+		otpColl   = db.GetCollection("otp")
 		buyer     entity.BuyerEntity
 	)
 
@@ -49,7 +49,7 @@ func BuyerForgotPassword(ctx context.Context, db *database.DB, sesClient *ses.Cl
 		return nil, gqlerror.Errorf("Failed to store OTP in the database")
 	}
 
-	_, err = utils.SendEmail(sesClient, buyer.PersonalInfo.Name, otp)
+	_, err = utils.SendEmail(sesClient, buyer.PersonalInfo.Email, otp)
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while sending the email")
 	}
