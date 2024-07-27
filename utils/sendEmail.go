@@ -2,6 +2,7 @@ package utils
 
 import (
 	"context"
+	"fmt"
 	"os"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -47,5 +48,10 @@ func SendEmail(sesClient *ses.Client, to string, link string) (*ses.SendEmailOut
 		Source: sender,
 	}
 
-	return sesClient.SendEmail(context.Background(), input)
+	result, err := sesClient.SendEmail(context.Background(), input)
+	if err != nil {
+		fmt.Printf("Failed to send email to %s: %v\n", to, err)
+		return nil, err
+	}
+	return result, nil
 }
