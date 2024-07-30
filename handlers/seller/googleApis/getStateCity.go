@@ -19,6 +19,20 @@ type AddressComponent struct {
 	Types     []string `json:"types"`
 }
 
+// type ApiResponse struct {
+// 	Status  bool   `json:"status"`
+// 	Message string `json:"message"`
+// 	Data    struct {
+// 		Country     string  `json:"country"`
+// 		CountryCode string  `json:"countryCode"`
+// 		State       string  `json:"state"`
+// 		PinCode     string  `json:"pinCode"`
+// 		City        string  `json:"city"`
+// 		Latitude    float64 `json:"latitude"`
+// 		Longitude   float64 `json:"longitude"`
+// 	} `json:"data"`
+// }
+
 type PlaceDetailsResponse struct {
 	AddressComponents []AddressComponent `json:"address_components"`
 	Geometry          struct {
@@ -82,6 +96,8 @@ func GetPlaceDetails(ctx context.Context, placeId string) (*model.PlaceDetails, 
 			placeDetails.City = component.LongName
 		} else if contains(component.Types, "administrative_area_level_1") {
 			placeDetails.State = component.LongName
+		} else if contains(component.Types, "postal_code") {
+			placeDetails.PinCode = component.LongName
 		}
 	}
 

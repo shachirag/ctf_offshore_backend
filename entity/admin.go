@@ -13,6 +13,7 @@ type AdminEntity struct {
 	Email     string             `json:"email" bson:"email"`
 	Password  string             `json:"password" bson:"password"`
 	Image     string             `json:"image" bson:"image"`
+	Role      string             `json:"role" bson:"role"`
 	CreatedAt time.Time          `json:"cresatedAt" bson:"createdAt"`
 	UpdatedAt time.Time          `json:"updatedAt" bson:"updatedAt"`
 }

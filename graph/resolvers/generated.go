@@ -66,6 +66,7 @@ type ComplexityRoot struct {
 		Address             func(childComplexity int) int
 		BuyerName           func(childComplexity int) int
 		DelieveryEstimation func(childComplexity int) int
+		DelieveryTime       func(childComplexity int) int
 		ID                  func(childComplexity int) int
 		Items               func(childComplexity int) int
 		OrderID             func(childComplexity int) int
@@ -234,6 +235,7 @@ type ComplexityRoot struct {
 	BuyerOrderDetail struct {
 		Address             func(childComplexity int) int
 		DelieveryEstimation func(childComplexity int) int
+		DelieveryTime       func(childComplexity int) int
 		ID                  func(childComplexity int) int
 		Items               func(childComplexity int) int
 		OrderID             func(childComplexity int) int
@@ -257,6 +259,7 @@ type ComplexityRoot struct {
 		Name        func(childComplexity int) int
 		PhoneNumber func(childComplexity int) int
 		Role        func(childComplexity int) int
+		Ss          func(childComplexity int) int
 	}
 
 	BuyerPersonalInfoData struct {
@@ -268,6 +271,7 @@ type ComplexityRoot struct {
 		Name        func(childComplexity int) int
 		PhoneNumber func(childComplexity int) int
 		Role        func(childComplexity int) int
+		Ss          func(childComplexity int) int
 	}
 
 	BuyerSellerInfo struct {
@@ -368,15 +372,18 @@ type ComplexityRoot struct {
 	}
 
 	Fish struct {
-		DateTime    func(childComplexity int) int
-		ID          func(childComplexity int) int
-		Images      func(childComplexity int) int
-		Location    func(childComplexity int) int
-		Status      func(childComplexity int) int
-		Story       func(childComplexity int) int
-		TagNumber   func(childComplexity int) int
-		TotalPrice  func(childComplexity int) int
-		TotalWeight func(childComplexity int) int
+		DateTime        func(childComplexity int) int
+		FishSpeciesName func(childComplexity int) int
+		ID              func(childComplexity int) int
+		Images          func(childComplexity int) int
+		Latitude        func(childComplexity int) int
+		Location        func(childComplexity int) int
+		Longitude       func(childComplexity int) int
+		Status          func(childComplexity int) int
+		Story           func(childComplexity int) int
+		TagNumber       func(childComplexity int) int
+		TotalPrice      func(childComplexity int) int
+		TotalWeight     func(childComplexity int) int
 	}
 
 	FishData struct {
@@ -458,6 +465,7 @@ type ComplexityRoot struct {
 		ID        func(childComplexity int) int
 		Image     func(childComplexity int) int
 		LastName  func(childComplexity int) int
+		Role      func(childComplexity int) int
 		Token     func(childComplexity int) int
 		UpdatedAt func(childComplexity int) int
 	}
@@ -543,6 +551,7 @@ type ComplexityRoot struct {
 		CountryCode func(childComplexity int) int
 		Latitude    func(childComplexity int) int
 		Longitude   func(childComplexity int) int
+		PinCode     func(childComplexity int) int
 		State       func(childComplexity int) int
 	}
 
@@ -837,6 +846,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.AdminBuyerOrderDetail.DelieveryEstimation(childComplexity), true
+
+	case "AdminBuyerOrderDetail.delieveryTime":
+		if e.complexity.AdminBuyerOrderDetail.DelieveryTime == nil {
+			break
+		}
+
+		return e.complexity.AdminBuyerOrderDetail.DelieveryTime(childComplexity), true
 
 	case "AdminBuyerOrderDetail.id":
 		if e.complexity.AdminBuyerOrderDetail.ID == nil {
@@ -1594,6 +1610,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.BuyerOrderDetail.DelieveryEstimation(childComplexity), true
 
+	case "BuyerOrderDetail.delieveryTime":
+		if e.complexity.BuyerOrderDetail.DelieveryTime == nil {
+			break
+		}
+
+		return e.complexity.BuyerOrderDetail.DelieveryTime(childComplexity), true
+
 	case "BuyerOrderDetail.id":
 		if e.complexity.BuyerOrderDetail.ID == nil {
 			break
@@ -1713,6 +1736,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.BuyerPersonalInfo.Role(childComplexity), true
 
+	case "BuyerPersonalInfo.ss":
+		if e.complexity.BuyerPersonalInfo.Ss == nil {
+			break
+		}
+
+		return e.complexity.BuyerPersonalInfo.Ss(childComplexity), true
+
 	case "BuyerPersonalInfoData.addedOn":
 		if e.complexity.BuyerPersonalInfoData.AddedOn == nil {
 			break
@@ -1768,6 +1798,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.BuyerPersonalInfoData.Role(childComplexity), true
+
+	case "BuyerPersonalInfoData.ss":
+		if e.complexity.BuyerPersonalInfoData.Ss == nil {
+			break
+		}
+
+		return e.complexity.BuyerPersonalInfoData.Ss(childComplexity), true
 
 	case "BuyerSellerInfo.email":
 		if e.complexity.BuyerSellerInfo.Email == nil {
@@ -2224,6 +2261,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Fish.DateTime(childComplexity), true
 
+	case "Fish.fishSpeciesName":
+		if e.complexity.Fish.FishSpeciesName == nil {
+			break
+		}
+
+		return e.complexity.Fish.FishSpeciesName(childComplexity), true
+
 	case "Fish.Id":
 		if e.complexity.Fish.ID == nil {
 			break
@@ -2238,12 +2282,26 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Fish.Images(childComplexity), true
 
+	case "Fish.latitude":
+		if e.complexity.Fish.Latitude == nil {
+			break
+		}
+
+		return e.complexity.Fish.Latitude(childComplexity), true
+
 	case "Fish.location":
 		if e.complexity.Fish.Location == nil {
 			break
 		}
 
 		return e.complexity.Fish.Location(childComplexity), true
+
+	case "Fish.longitude":
+		if e.complexity.Fish.Longitude == nil {
+			break
+		}
+
+		return e.complexity.Fish.Longitude(childComplexity), true
 
 	case "Fish.status":
 		if e.complexity.Fish.Status == nil {
@@ -2636,6 +2694,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.LoginResponse.LastName(childComplexity), true
+
+	case "LoginResponse.role":
+		if e.complexity.LoginResponse.Role == nil {
+			break
+		}
+
+		return e.complexity.LoginResponse.Role(childComplexity), true
 
 	case "LoginResponse.token":
 		if e.complexity.LoginResponse.Token == nil {
@@ -3213,6 +3278,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.PlaceDetails.Longitude(childComplexity), true
+
+	case "PlaceDetails.PinCode":
+		if e.complexity.PlaceDetails.PinCode == nil {
+			break
+		}
+
+		return e.complexity.PlaceDetails.PinCode(childComplexity), true
 
 	case "PlaceDetails.state":
 		if e.complexity.PlaceDetails.State == nil {
@@ -4088,6 +4160,7 @@ type BuyerPersonalInfoData {
   phoneNumber: PhoneNumber!
   address: String!
   ein: String!
+  ss: String!
   role: String!
   addedOn: String!
 }
@@ -4184,6 +4257,7 @@ type AdminBuyerOrderDetail {
   status: String!
   address: String!
   delieveryEstimation: String!
+  delieveryTime: String!
   totalAmount: Float!
   buyerName: String
   items: [AdminBuyerItemDetail!]!
@@ -4257,6 +4331,7 @@ type LoginResponse {
   createdAt: String!
   updatedAt: String!
   token: String!
+  role: String!
 }
 
 type Response {
@@ -4286,7 +4361,8 @@ input ChangePasswordRequestInput {
 
 input ResendOtpRequestInput {
   email: String!
-}`, BuiltIn: false},
+}
+`, BuiltIn: false},
 	{Name: "../schema/admin/fishInventory.graphqls", Input: `extend type Mutation {
   fishInventory(input: FishInventoryRequestInput!): Response!
   editFishInventory(id: ID!, input: EditFishInventoryRequestInput!): Response!
@@ -4497,6 +4573,7 @@ input BuyerPersonalInfoInput {
   phoneNumber: PhoneNumberInput!
   password: String!
   ein: String!
+  ss: String!
   role: String!
   address: String!
 }
@@ -4513,6 +4590,7 @@ input EditBuyerPersonalInfoInput {
   name: String!
   phoneNumber: PhoneNumberInput!
   ein: String!
+  ss: String!
   role: String!
   address: String!
   oldImageUrl: String!
@@ -4535,6 +4613,7 @@ type BuyerPersonalInfo {
   address: String!
   phoneNumber: PhoneNumber!
   ein: String!
+  ss: String!
   role: String!
   image: String!
 }
@@ -4640,6 +4719,7 @@ type FishData {
 
 input OrderRequestInput {
   delieveryEstimation: String!
+  delieveryTime: String!
   itemIds: String!
   catchIds: String!
 }
@@ -4671,6 +4751,7 @@ type BuyerOrderDetail {
   status: String!
   address: String!
   delieveryEstimation: String!
+  delieveryTime: String!
   totalAmount: Float!
   items: [ItemDetail!]!
 }
@@ -4702,11 +4783,14 @@ type OrdersListing {
 type Fish {
   Id: ID!
   totalWeight: Float!
+  fishSpeciesName: String!
   totalPrice: Float!
   tagNumber: String!
   dateTime: String!
   location: String!
   story: String
+  latitude: Float!
+  longitude: Float!
   images: [String!]!
   status: Boolean!
 }
@@ -4796,6 +4880,7 @@ type PlaceDetails {
   city: String!
   latitude: Float!
   longitude: Float!
+  PinCode: String!
 }
 `, BuiltIn: false},
 	{Name: "../schema/seller/sellerAuth.graphqls", Input: `extend type Query {
@@ -6190,6 +6275,8 @@ func (ec *executionContext) fieldContext_AdminBuyer_personalInfo(_ context.Conte
 				return ec.fieldContext_BuyerPersonalInfoData_address(ctx, field)
 			case "ein":
 				return ec.fieldContext_BuyerPersonalInfoData_ein(ctx, field)
+			case "ss":
+				return ec.fieldContext_BuyerPersonalInfoData_ss(ctx, field)
 			case "role":
 				return ec.fieldContext_BuyerPersonalInfoData_role(ctx, field)
 			case "addedOn":
@@ -6773,6 +6860,50 @@ func (ec *executionContext) _AdminBuyerOrderDetail_delieveryEstimation(ctx conte
 }
 
 func (ec *executionContext) fieldContext_AdminBuyerOrderDetail_delieveryEstimation(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AdminBuyerOrderDetail",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AdminBuyerOrderDetail_delieveryTime(ctx context.Context, field graphql.CollectedField, obj *model.AdminBuyerOrderDetail) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_AdminBuyerOrderDetail_delieveryTime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DelieveryTime, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_AdminBuyerOrderDetail_delieveryTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "AdminBuyerOrderDetail",
 		Field:      field,
@@ -11383,6 +11514,8 @@ func (ec *executionContext) fieldContext_BuyerLoginResponse_personalInfo(_ conte
 				return ec.fieldContext_BuyerPersonalInfo_phoneNumber(ctx, field)
 			case "ein":
 				return ec.fieldContext_BuyerPersonalInfo_ein(ctx, field)
+			case "ss":
+				return ec.fieldContext_BuyerPersonalInfo_ss(ctx, field)
 			case "role":
 				return ec.fieldContext_BuyerPersonalInfo_role(ctx, field)
 			case "image":
@@ -11702,6 +11835,50 @@ func (ec *executionContext) _BuyerOrderDetail_delieveryEstimation(ctx context.Co
 }
 
 func (ec *executionContext) fieldContext_BuyerOrderDetail_delieveryEstimation(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerOrderDetail",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerOrderDetail_delieveryTime(ctx context.Context, field graphql.CollectedField, obj *model.BuyerOrderDetail) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerOrderDetail_delieveryTime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DelieveryTime, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerOrderDetail_delieveryTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "BuyerOrderDetail",
 		Field:      field,
@@ -12282,6 +12459,50 @@ func (ec *executionContext) fieldContext_BuyerPersonalInfo_ein(_ context.Context
 	return fc, nil
 }
 
+func (ec *executionContext) _BuyerPersonalInfo_ss(ctx context.Context, field graphql.CollectedField, obj *model.BuyerPersonalInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerPersonalInfo_ss(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Ss, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerPersonalInfo_ss(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerPersonalInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _BuyerPersonalInfo_role(ctx context.Context, field graphql.CollectedField, obj *model.BuyerPersonalInfo) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_BuyerPersonalInfo_role(ctx, field)
 	if err != nil {
@@ -12630,6 +12851,50 @@ func (ec *executionContext) _BuyerPersonalInfoData_ein(ctx context.Context, fiel
 }
 
 func (ec *executionContext) fieldContext_BuyerPersonalInfoData_ein(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerPersonalInfoData",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerPersonalInfoData_ss(ctx context.Context, field graphql.CollectedField, obj *model.BuyerPersonalInfoData) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerPersonalInfoData_ss(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Ss, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerPersonalInfoData_ss(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "BuyerPersonalInfoData",
 		Field:      field,
@@ -15693,6 +15958,50 @@ func (ec *executionContext) fieldContext_Fish_totalWeight(_ context.Context, fie
 	return fc, nil
 }
 
+func (ec *executionContext) _Fish_fishSpeciesName(ctx context.Context, field graphql.CollectedField, obj *model.Fish) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Fish_fishSpeciesName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FishSpeciesName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Fish_fishSpeciesName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Fish",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Fish_totalPrice(ctx context.Context, field graphql.CollectedField, obj *model.Fish) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Fish_totalPrice(ctx, field)
 	if err != nil {
@@ -15905,6 +16214,94 @@ func (ec *executionContext) fieldContext_Fish_story(_ context.Context, field gra
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Fish_latitude(ctx context.Context, field graphql.CollectedField, obj *model.Fish) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Fish_latitude(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Latitude, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Fish_latitude(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Fish",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Fish_longitude(ctx context.Context, field graphql.CollectedField, obj *model.Fish) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Fish_longitude(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Longitude, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Fish_longitude(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Fish",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
 		},
 	}
 	return fc, nil
@@ -18335,6 +18732,50 @@ func (ec *executionContext) fieldContext_LoginResponse_token(_ context.Context, 
 	return fc, nil
 }
 
+func (ec *executionContext) _LoginResponse_role(ctx context.Context, field graphql.CollectedField, obj *model.LoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_LoginResponse_role(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Role, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_LoginResponse_role(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _LoginSignupInfo_name(ctx context.Context, field graphql.CollectedField, obj *model.LoginSignupInfo) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_LoginSignupInfo_name(ctx, field)
 	if err != nil {
@@ -18706,6 +19147,8 @@ func (ec *executionContext) fieldContext_Mutation_AdminLoginResponseogin(ctx con
 				return ec.fieldContext_LoginResponse_updatedAt(ctx, field)
 			case "token":
 				return ec.fieldContext_LoginResponse_token(ctx, field)
+			case "role":
+				return ec.fieldContext_LoginResponse_role(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type LoginResponse", field.Name)
 		},
@@ -21478,6 +21921,50 @@ func (ec *executionContext) fieldContext_PlaceDetails_longitude(_ context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _PlaceDetails_PinCode(ctx context.Context, field graphql.CollectedField, obj *model.PlaceDetails) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_PlaceDetails_PinCode(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PinCode, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_PlaceDetails_PinCode(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "PlaceDetails",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Prediction_description(ctx context.Context, field graphql.CollectedField, obj *model.Prediction) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Prediction_description(ctx, field)
 	if err != nil {
@@ -21678,6 +22165,8 @@ func (ec *executionContext) fieldContext_Query_getPlaceDetails(ctx context.Conte
 				return ec.fieldContext_PlaceDetails_latitude(ctx, field)
 			case "longitude":
 				return ec.fieldContext_PlaceDetails_longitude(ctx, field)
+			case "PinCode":
+				return ec.fieldContext_PlaceDetails_PinCode(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type PlaceDetails", field.Name)
 		},
@@ -22256,6 +22745,8 @@ func (ec *executionContext) fieldContext_Query_adminBuyerOrderDetail(ctx context
 				return ec.fieldContext_AdminBuyerOrderDetail_address(ctx, field)
 			case "delieveryEstimation":
 				return ec.fieldContext_AdminBuyerOrderDetail_delieveryEstimation(ctx, field)
+			case "delieveryTime":
+				return ec.fieldContext_AdminBuyerOrderDetail_delieveryTime(ctx, field)
 			case "totalAmount":
 				return ec.fieldContext_AdminBuyerOrderDetail_totalAmount(ctx, field)
 			case "buyerName":
@@ -22394,6 +22885,8 @@ func (ec *executionContext) fieldContext_Query_admin(_ context.Context, field gr
 				return ec.fieldContext_LoginResponse_updatedAt(ctx, field)
 			case "token":
 				return ec.fieldContext_LoginResponse_token(ctx, field)
+			case "role":
+				return ec.fieldContext_LoginResponse_role(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type LoginResponse", field.Name)
 		},
@@ -23429,6 +23922,8 @@ func (ec *executionContext) fieldContext_Query_buyerOrderDetail(ctx context.Cont
 				return ec.fieldContext_BuyerOrderDetail_address(ctx, field)
 			case "delieveryEstimation":
 				return ec.fieldContext_BuyerOrderDetail_delieveryEstimation(ctx, field)
+			case "delieveryTime":
+				return ec.fieldContext_BuyerOrderDetail_delieveryTime(ctx, field)
 			case "totalAmount":
 				return ec.fieldContext_BuyerOrderDetail_totalAmount(ctx, field)
 			case "items":
@@ -23494,6 +23989,8 @@ func (ec *executionContext) fieldContext_Query_fishDetail(ctx context.Context, f
 				return ec.fieldContext_Fish_Id(ctx, field)
 			case "totalWeight":
 				return ec.fieldContext_Fish_totalWeight(ctx, field)
+			case "fishSpeciesName":
+				return ec.fieldContext_Fish_fishSpeciesName(ctx, field)
 			case "totalPrice":
 				return ec.fieldContext_Fish_totalPrice(ctx, field)
 			case "tagNumber":
@@ -23504,6 +24001,10 @@ func (ec *executionContext) fieldContext_Query_fishDetail(ctx context.Context, f
 				return ec.fieldContext_Fish_location(ctx, field)
 			case "story":
 				return ec.fieldContext_Fish_story(ctx, field)
+			case "latitude":
+				return ec.fieldContext_Fish_latitude(ctx, field)
+			case "longitude":
+				return ec.fieldContext_Fish_longitude(ctx, field)
 			case "images":
 				return ec.fieldContext_Fish_images(ctx, field)
 			case "status":
@@ -27748,7 +28249,7 @@ func (ec *executionContext) unmarshalInputBuyerPersonalInfoInput(ctx context.Con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"name", "email", "phoneNumber", "password", "ein", "role", "address"}
+	fieldsInOrder := [...]string{"name", "email", "phoneNumber", "password", "ein", "ss", "role", "address"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -27790,6 +28291,13 @@ func (ec *executionContext) unmarshalInputBuyerPersonalInfoInput(ctx context.Con
 				return it, err
 			}
 			it.Ein = data
+		case "ss":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ss"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Ss = data
 		case "role":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("role"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -28141,7 +28649,7 @@ func (ec *executionContext) unmarshalInputEditBuyerPersonalInfoInput(ctx context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"name", "phoneNumber", "ein", "role", "address", "oldImageUrl", "newImageFile"}
+	fieldsInOrder := [...]string{"name", "phoneNumber", "ein", "ss", "role", "address", "oldImageUrl", "newImageFile"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -28169,6 +28677,13 @@ func (ec *executionContext) unmarshalInputEditBuyerPersonalInfoInput(ctx context
 				return it, err
 			}
 			it.Ein = data
+		case "ss":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ss"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Ss = data
 		case "role":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("role"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -28587,7 +29102,7 @@ func (ec *executionContext) unmarshalInputOrderRequestInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"delieveryEstimation", "itemIds", "catchIds"}
+	fieldsInOrder := [...]string{"delieveryEstimation", "delieveryTime", "itemIds", "catchIds"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -28601,6 +29116,13 @@ func (ec *executionContext) unmarshalInputOrderRequestInput(ctx context.Context,
 				return it, err
 			}
 			it.DelieveryEstimation = data
+		case "delieveryTime":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("delieveryTime"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DelieveryTime = data
 		case "itemIds":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("itemIds"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -29162,6 +29684,11 @@ func (ec *executionContext) _AdminBuyerOrderDetail(ctx context.Context, sel ast.
 			}
 		case "delieveryEstimation":
 			out.Values[i] = ec._AdminBuyerOrderDetail_delieveryEstimation(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "delieveryTime":
+			out.Values[i] = ec._AdminBuyerOrderDetail_delieveryTime(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -30351,6 +30878,11 @@ func (ec *executionContext) _BuyerOrderDetail(ctx context.Context, sel ast.Selec
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "delieveryTime":
+			out.Values[i] = ec._BuyerOrderDetail_delieveryTime(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "totalAmount":
 			out.Values[i] = ec._BuyerOrderDetail_totalAmount(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -30479,6 +31011,11 @@ func (ec *executionContext) _BuyerPersonalInfo(ctx context.Context, sel ast.Sele
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "ss":
+			out.Values[i] = ec._BuyerPersonalInfo_ss(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "role":
 			out.Values[i] = ec._BuyerPersonalInfo_role(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -30550,6 +31087,11 @@ func (ec *executionContext) _BuyerPersonalInfoData(ctx context.Context, sel ast.
 			}
 		case "ein":
 			out.Values[i] = ec._BuyerPersonalInfoData_ein(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "ss":
+			out.Values[i] = ec._BuyerPersonalInfoData_ss(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -31286,6 +31828,11 @@ func (ec *executionContext) _Fish(ctx context.Context, sel ast.SelectionSet, obj
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "fishSpeciesName":
+			out.Values[i] = ec._Fish_fishSpeciesName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "totalPrice":
 			out.Values[i] = ec._Fish_totalPrice(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -31308,6 +31855,16 @@ func (ec *executionContext) _Fish(ctx context.Context, sel ast.SelectionSet, obj
 			}
 		case "story":
 			out.Values[i] = ec._Fish_story(ctx, field, obj)
+		case "latitude":
+			out.Values[i] = ec._Fish_latitude(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "longitude":
+			out.Values[i] = ec._Fish_longitude(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "images":
 			out.Values[i] = ec._Fish_images(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -31911,6 +32468,11 @@ func (ec *executionContext) _LoginResponse(ctx context.Context, sel ast.Selectio
 			}
 		case "token":
 			out.Values[i] = ec._LoginResponse_token(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "role":
+			out.Values[i] = ec._LoginResponse_role(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -32542,6 +33104,11 @@ func (ec *executionContext) _PlaceDetails(ctx context.Context, sel ast.Selection
 			}
 		case "longitude":
 			out.Values[i] = ec._PlaceDetails_longitude(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "PinCode":
+			out.Values[i] = ec._PlaceDetails_PinCode(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

@@ -5,7 +5,6 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
-	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -64,7 +63,7 @@ func GetBuyerFishCatchDetail(ctx context.Context, db *database.DB, catchId strin
 			FishSpecies: catch.Species.Name,
 			Weight:      catch.TotalWeight,
 			TagNumber:   catch.TagNumber,
-			DateTime:    catch.DateTime.Format(time.DateOnly),
+			DateTime:    catch.DateTime.Format("01/02/2006"),
 			Location:    catch.Location.Address,
 			Story:       catch.Story,
 			Images:      images,

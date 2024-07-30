@@ -11,12 +11,13 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/service/ses"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput) (*model.Response, error) {
+func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data model.CatchRequestInput) (*model.Response, error) {
 	var (
 		catchColl = db.GetCollection("catch")
 		catch     entity.CatchEntity
@@ -50,12 +51,12 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 
 	id := primitive.NewObjectID()
 
-	longitude, _ := strconv.ParseFloat(data.Longitude, 64)
+	longitude, err := strconv.ParseFloat(data.Longitude, 64)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid longitude format")
 	}
 
-	latitude, _ := strconv.ParseFloat(data.Latitude, 64)
+	latitude, err := strconv.ParseFloat(data.Latitude, 64)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid latitude format")
 	}
@@ -102,6 +103,17 @@ func AddCatch(ctx context.Context, db *database.DB, data model.CatchRequestInput
 	_, err = catchColl.InsertOne(ctx, catch)
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to insert catch")
+	}
+
+	var admin entity.AdminEntity
+	err = db.GetCollection("admin").FindOne(ctx, bson.M{}).Decode(&admin)
+	if err != nil {
+		return nil, gqlerror.Errorf("Internal Server Error")
+	}
+
+	_, err = utils.SendCatchOfTheDayEmail(sesClient, admin.Email, admin.FirstName+" "+admin.LastName, sellerData.SignUpInfo.Name, fishInventory.SpeciesName, data.TotalWeight, data.Location, time.Now().UTC().Format("01/02/2006 15:04:05"))
+	if err != nil {
+		return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
 	}
 
 	return &model.Response{

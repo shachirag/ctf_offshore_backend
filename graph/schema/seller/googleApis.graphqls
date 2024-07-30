@@ -15,4 +15,5 @@ type PlaceDetails {
   city: String!
   latitude: Float!
   longitude: Float!
+  PinCode: String!
 }

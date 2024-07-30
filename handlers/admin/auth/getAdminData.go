@@ -37,6 +37,7 @@ func GetAdminData(ctx context.Context, db *database.DB) (*model.LoginResponse, e
 		LastName:  admin.LastName,
 		Email:     admin.Email,
 		Image:     admin.Image,
+		Role:     admin.Role,
 		CreatedAt: admin.CreatedAt.Format(time.DateTime),
 		UpdatedAt: admin.UpdatedAt.Format(time.DateTime),
 		Token:     "",

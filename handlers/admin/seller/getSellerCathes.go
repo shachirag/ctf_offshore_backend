@@ -6,7 +6,6 @@ import (
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
 	"math"
-	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -73,7 +72,7 @@ func GetSellerCatches(ctx context.Context, db *database.DB, page int, limit int,
 			Name:      catch.Species.Name,
 			TagNumber: catch.TagNumber,
 			Weight:    catch.TotalWeight,
-			DateTime:  catch.DateTime.Format(time.DateOnly),
+			DateTime:  catch.DateTime.Format("01/02/2006"),
 		}
 
 		sellers = append(sellers, &WouldYouRatherRes)

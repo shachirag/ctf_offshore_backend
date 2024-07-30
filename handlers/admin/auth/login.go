@@ -61,6 +61,7 @@ func LoginAdmin(ctx context.Context, db *database.DB, input model.LoginRequestIn
 		LastName:  admin.LastName,
 		Email:     admin.Email,
 		Image:     admin.Image,
+		Role:     admin.Role,
 		CreatedAt: admin.CreatedAt.Format(time.DateTime),
 		UpdatedAt: admin.UpdatedAt.Format(time.DateTime),
 		Token:     signedToken,

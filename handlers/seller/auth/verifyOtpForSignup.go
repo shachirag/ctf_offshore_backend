@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/service/ses"
 	jtoken "github.com/golang-jwt/jwt/v4"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -21,7 +22,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.VerifyOtpForSignUpRequestInput) (*model.SellerLoginResponse, error) {
+func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, sesClient *ses.Client, data model.VerifyOtpForSignUpRequestInput) (*model.SellerLoginResponse, error) {
 	var (
 		otpColl    = db.GetCollection("otp")
 		sellerColl = db.GetCollection("seller")
@@ -109,7 +110,7 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.V
 		Id: id,
 		SignUpInfo: entity.SignUpInfo{
 			Name:  data.SignUpInfoReq.Name,
-			Email: data.SignUpInfoReq.Email,
+			Email: smallEmail,
 			PhoneNumber: entity.PhoneNumber{
 				DialCode:    data.SignUpInfoReq.PhoneNumber.DialCode,
 				CountryCode: data.SignUpInfoReq.PhoneNumber.CountryCode,
@@ -142,6 +143,23 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.V
 	_, err = sellerColl.InsertOne(ctx, seller)
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to insert seller")
+	}
+
+	var admin entity.AdminEntity
+	err = db.GetCollection("admin").FindOne(ctx, bson.M{}).Decode(&admin)
+	if err != nil {
+		return nil, gqlerror.Errorf("Internal Server Error")
+	}
+
+	companyName := ""
+
+	if data.CompanyInfoReq.Name != nil {
+		companyName = *data.CompanyInfoReq.Name
+	}
+
+	_, err = utils.SendSellerRequestEmail(sesClient, admin.Email, admin.FirstName+" "+admin.LastName, companyName, smallEmail, *data.CompanyInfoReq.Name, data.PersonalInfoReq.Address)
+	if err != nil {
+		return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
 	}
 
 	_secret := os.Getenv("JWT_SECRET_KEY")

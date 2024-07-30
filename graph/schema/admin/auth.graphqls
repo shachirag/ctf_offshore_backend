@@ -37,6 +37,7 @@ type LoginResponse {
   createdAt: String!
   updatedAt: String!
   token: String!
+  role: String!
 }
 
 type Response {

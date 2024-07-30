@@ -12,7 +12,7 @@ import (
 
 // AddCatches is the resolver for the addCatches field.
 func (r *mutationResolver) AddCatches(ctx context.Context, input model.CatchRequestInput) (*model.Response, error) {
-	payload, err := catches.AddCatch(ctx, r.DB, input)
+	payload, err := catches.AddCatch(ctx, r.DB, r.SESClient, input)
 	if err != nil {
 		return nil, err
 	}

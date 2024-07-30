@@ -66,9 +66,10 @@ func LoginBuyer(ctx context.Context, db *database.DB, input model.BuyerLoginRequ
 				CountryCode: buyer.PersonalInfo.PhoneNumber.CountryCode,
 				Number:      buyer.PersonalInfo.PhoneNumber.Number,
 			},
-			Ein:   buyer.PersonalInfo.Ein,
+			Ein:   buyer.CompanyInfo.Ein,
 			Image: buyer.PersonalInfo.Image,
 			Role:  buyer.PersonalInfo.Role,
+			Ss:    buyer.PersonalInfo.SS,
 		},
 		CompanyInfo: &model.BuyerCompanyInfo{
 			Name:        buyer.CompanyInfo.Name,

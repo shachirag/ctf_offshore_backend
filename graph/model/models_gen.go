@@ -33,6 +33,7 @@ type AdminBuyerOrderDetail struct {
 	Status              string                  `json:"status"`
 	Address             string                  `json:"address"`
 	DelieveryEstimation string                  `json:"delieveryEstimation"`
+	DelieveryTime       string                  `json:"delieveryTime"`
 	TotalAmount         float64                 `json:"totalAmount"`
 	BuyerName           *string                 `json:"buyerName,omitempty"`
 	Items               []*AdminBuyerItemDetail `json:"items"`
@@ -220,6 +221,7 @@ type BuyerOrderDetail struct {
 	Status              string        `json:"status"`
 	Address             string        `json:"address"`
 	DelieveryEstimation string        `json:"delieveryEstimation"`
+	DelieveryTime       string        `json:"delieveryTime"`
 	TotalAmount         float64       `json:"totalAmount"`
 	Items               []*ItemDetail `json:"items"`
 }
@@ -238,6 +240,7 @@ type BuyerPersonalInfo struct {
 	Address     string       `json:"address"`
 	PhoneNumber *PhoneNumber `json:"phoneNumber"`
 	Ein         string       `json:"ein"`
+	Ss          string       `json:"ss"`
 	Role        string       `json:"role"`
 	Image       string       `json:"image"`
 }
@@ -249,6 +252,7 @@ type BuyerPersonalInfoData struct {
 	PhoneNumber *PhoneNumber `json:"phoneNumber"`
 	Address     string       `json:"address"`
 	Ein         string       `json:"ein"`
+	Ss          string       `json:"ss"`
 	Role        string       `json:"role"`
 	AddedOn     string       `json:"addedOn"`
 }
@@ -259,6 +263,7 @@ type BuyerPersonalInfoInput struct {
 	PhoneNumber *PhoneNumberInput `json:"phoneNumber"`
 	Password    string            `json:"password"`
 	Ein         string            `json:"ein"`
+	Ss          string            `json:"ss"`
 	Role        string            `json:"role"`
 	Address     string            `json:"address"`
 }
@@ -411,6 +416,7 @@ type EditBuyerPersonalInfoInput struct {
 	Name         string            `json:"name"`
 	PhoneNumber  *PhoneNumberInput `json:"phoneNumber"`
 	Ein          string            `json:"ein"`
+	Ss           string            `json:"ss"`
 	Role         string            `json:"role"`
 	Address      string            `json:"address"`
 	OldImageURL  string            `json:"oldImageUrl"`
@@ -457,15 +463,18 @@ type EditSignupInfo struct {
 }
 
 type Fish struct {
-	ID          string   `json:"Id"`
-	TotalWeight float64  `json:"totalWeight"`
-	TotalPrice  float64  `json:"totalPrice"`
-	TagNumber   string   `json:"tagNumber"`
-	DateTime    string   `json:"dateTime"`
-	Location    string   `json:"location"`
-	Story       *string  `json:"story,omitempty"`
-	Images      []string `json:"images"`
-	Status      bool     `json:"status"`
+	ID              string   `json:"Id"`
+	TotalWeight     float64  `json:"totalWeight"`
+	FishSpeciesName string   `json:"fishSpeciesName"`
+	TotalPrice      float64  `json:"totalPrice"`
+	TagNumber       string   `json:"tagNumber"`
+	DateTime        string   `json:"dateTime"`
+	Location        string   `json:"location"`
+	Story           *string  `json:"story,omitempty"`
+	Latitude        float64  `json:"latitude"`
+	Longitude       float64  `json:"longitude"`
+	Images          []string `json:"images"`
+	Status          bool     `json:"status"`
 }
 
 type FishData struct {
@@ -565,6 +574,7 @@ type LoginResponse struct {
 	CreatedAt string `json:"createdAt"`
 	UpdatedAt string `json:"updatedAt"`
 	Token     string `json:"token"`
+	Role      string `json:"role"`
 }
 
 type LoginSignupInfo struct {
@@ -585,6 +595,7 @@ type Mutation struct {
 
 type OrderRequestInput struct {
 	DelieveryEstimation string `json:"delieveryEstimation"`
+	DelieveryTime       string `json:"delieveryTime"`
 	ItemIds             string `json:"itemIds"`
 	CatchIds            string `json:"catchIds"`
 }
@@ -637,6 +648,7 @@ type PlaceDetails struct {
 	City        string  `json:"city"`
 	Latitude    float64 `json:"latitude"`
 	Longitude   float64 `json:"longitude"`
+	PinCode     string  `json:"PinCode"`
 }
 
 type Prediction struct {

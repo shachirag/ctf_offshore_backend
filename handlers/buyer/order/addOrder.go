@@ -131,9 +131,9 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 		orderPrice += item.Price
 	}
 
-	deliveryDateTime, err := time.Parse(time.DateTime, data.DelieveryEstimation)
+	deliveryDate, err := time.Parse("01/02/2006", data.DelieveryEstimation)
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to convert delivery date and time")
+		return nil, gqlerror.Errorf("Failed to convert delivery date")
 	}
 
 	currentCount, err := db.GetCollection("order").CountDocuments(ctx, bson.M{})
@@ -156,7 +156,8 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 			Image:   buyerData.PersonalInfo.Image,
 			Address: buyerData.PersonalInfo.Address,
 		},
-		DeliveryEstimation: deliveryDateTime,
+		DeliveryDate: deliveryDate,
+		DeliveryTime: data.DelieveryTime,
 		OrderPrice: entity.OrderPrice{
 			TotalPrice: orderPrice,
 		},

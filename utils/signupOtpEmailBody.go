@@ -8,7 +8,7 @@ import (
 )
 
 func SignupOtpEmailBodyText(otp string) *string {
-	s := fmt.Sprintf(`## Link for Reset Password
+	s := fmt.Sprintf(`## Otp for Reset Password
 
 Please use the 6-digit OTP below to reset your password.
 
@@ -92,7 +92,7 @@ func SignupOtpEmailBodyHtml(otp string, name string) *string {
           style="text-align: center; padding: 15px; background-color: #f4f4f4"
         >
           <p>
-            This is a notification email from <b>The FKP Team</b>. Please do not
+            This is a notification email from <b>The CTF Offshore Team</b>. Please do not
             reply to this email.
           </p>
         </td>

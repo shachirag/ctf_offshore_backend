@@ -5,11 +5,14 @@ extend type Query {
 type Fish {
   Id: ID!
   totalWeight: Float!
+  fishSpeciesName: String!
   totalPrice: Float!
   tagNumber: String!
   dateTime: String!
   location: String!
   story: String
+  latitude: Float!
+  longitude: Float!
   images: [String!]!
   status: Boolean!
 }

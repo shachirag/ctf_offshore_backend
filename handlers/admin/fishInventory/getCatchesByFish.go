@@ -7,7 +7,6 @@ import (
 	"ctfOffShore/graph/model"
 	"ctfOffShore/utils/dataAccess"
 	"math"
-	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -113,7 +112,7 @@ func GetCatchesByFish(ctx context.Context, db *database.DB, page int, limit int,
 			ID:         catch.Id.Hex(),
 			Weight:     float64(catch.TotalWeight),
 			TagNumber:  catch.TagNumber,
-			DateTime:   catch.DateTime.Format(time.DateOnly),
+			DateTime:   catch.DateTime.Format("01/02/2006"),
 			SellerName: sellerName,
 		}
 

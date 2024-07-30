@@ -5,7 +5,6 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
-	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -44,8 +43,9 @@ func GetAdminBuyerDetail(ctx context.Context, db *database.DB, buyerId string) (
 				Number:      buyer.PersonalInfo.PhoneNumber.Number,
 			},
 			Role:    buyer.PersonalInfo.Role,
-			Ein:     buyer.PersonalInfo.Ein,
-			AddedOn: buyer.CreatedAt.Format(time.DateTime),
+			Ein:     buyer.CompanyInfo.Ein,
+			Ss:      buyer.PersonalInfo.SS,
+			AddedOn: buyer.CreatedAt.Format("01/02/2006 15:04:05"),
 		},
 		CompanyInfo: &model.BuyerCompanyInfoData{
 			Name:        buyer.CompanyInfo.Name,

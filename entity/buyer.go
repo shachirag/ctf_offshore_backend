@@ -17,6 +17,7 @@ type BuyerEntity struct {
 type BuyerCompanyInfo struct {
 	Logo                 *string  `json:"logo,omitempty" bson:"logo,omitempty"`
 	Name                 string   `json:"name" bson:"name"`
+	Ein                  string   `json:"ein" bson:"ein"`
 	Website              *string  `json:"website,omitempty" bson:"website,omitempty"`
 	TaxExemptCertificate *string  `json:"taxExemptCertificate,omitempty" bson:"taxExemptCertificate,omitempty"`
 	Species              []string `json:"species" bson:"species"`
@@ -26,9 +27,9 @@ type BuyerPersonalInfo struct {
 	Name        string      `json:"name" bson:"name"`
 	Email       string      `json:"email" bson:"email"`
 	Address     string      `json:"address" bson:"address"`
-	Ein         string      `json:"ein" bson:"ein"`
 	PhoneNumber PhoneNumber `json:"phoneNumber" bson:"phoneNumber"`
 	Role        string      `json:"role" bson:"role"`
 	Password    string      `json:"password" bson:"password"`
 	Image       string      `json:"image" bson:"image"`
+	SS          string      `json:"ss" bson:"ss"`
 }

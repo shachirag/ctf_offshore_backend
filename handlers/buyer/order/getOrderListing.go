@@ -7,7 +7,6 @@ import (
 	"ctfOffShore/graph/model"
 	"ctfOffShore/utils"
 	"math"
-	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -58,11 +57,11 @@ func GetBuyerOrders(ctx context.Context, db *database.DB, page int, limit int, s
 			return nil, gqlerror.Errorf("Failed to decode orders")
 		}
 
-		orderPlaced := order.CreatedAt.Format(time.DateTime)
+		orderPlaced := order.CreatedAt.Format("01/02/2006 15:04:05")
 
 		orderCompleted := ""
 		if order.OrderCompleted != nil {
-			orderCompleted = order.OrderCompleted.Format(time.DateTime)
+			orderCompleted = order.OrderCompleted.Format("01/02/2006 15:04:05")
 		}
 
 		var totalOrderCount int
@@ -72,7 +71,7 @@ func GetBuyerOrders(ctx context.Context, db *database.DB, page int, limit int, s
 			firstOrderItemName = order.Items[0].Name
 		}
 
-		WouldYouRatherRes := model.OrdersListing{
+		orderRes := model.OrdersListing{
 			ID:                order.Id.Hex(),
 			OrderID:           order.OrderId,
 			Amount:            order.OrderPrice.TotalPrice,
@@ -82,7 +81,7 @@ func GetBuyerOrders(ctx context.Context, db *database.DB, page int, limit int, s
 			OrderCompleted:    &orderCompleted,
 		}
 
-		orders = append(orders, &WouldYouRatherRes)
+		orders = append(orders, &orderRes)
 	}
 
 	totalCount, err := orderColl.CountDocuments(ctx, filter)

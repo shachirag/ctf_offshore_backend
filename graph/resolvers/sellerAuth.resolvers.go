@@ -30,7 +30,7 @@ func (r *mutationResolver) SellerSignup(ctx context.Context, input model.SignUpR
 
 // SellerVerifyOtpForSignup is the resolver for the sellerVerifyOtpForSignup field.
 func (r *mutationResolver) SellerVerifyOtpForSignup(ctx context.Context, input model.VerifyOtpForSignUpRequestInput) (*model.SellerLoginResponse, error) {
-	payload, err := auth.SellerVerifyOtpForSignup(ctx, r.DB, input)
+	payload, err := auth.SellerVerifyOtpForSignup(ctx, r.DB, r.SESClient, input)
 	if err != nil {
 		return nil, err
 	}

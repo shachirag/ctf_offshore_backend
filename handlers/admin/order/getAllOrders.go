@@ -6,7 +6,6 @@ import (
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
 	"math"
-	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -50,10 +49,10 @@ func GetAllOrders(ctx context.Context, db *database.DB, page int, limit int, sta
 			return nil, gqlerror.Errorf("Failed to decode orders")
 		}
 
-		orderPlaced := order.CreatedAt.Format(time.DateTime)
+		orderPlaced := order.CreatedAt.Format("01/02/2006 15:04:05")
 		orderCompleted := ""
 		if order.OrderCompleted != nil {
-			orderCompleted = order.OrderCompleted.Format(time.DateTime)
+			orderCompleted = order.OrderCompleted.Format("01/02/2006 15:04:05")
 		}
 
 		var totalOrderCount int
