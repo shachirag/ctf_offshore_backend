@@ -21,7 +21,10 @@ func LoginAdmin(ctx context.Context, db *database.DB, input model.LoginRequestIn
 
 	smallEmail := strings.ToLower(input.Email)
 
-	filter := bson.M{"email": smallEmail}
+	filter := bson.M{
+		"email":     smallEmail,
+		"isDeleted": false,
+	}
 
 	var admin entity.AdminEntity
 	err := adminColl.FindOne(ctx, filter).Decode(&admin)
@@ -61,7 +64,7 @@ func LoginAdmin(ctx context.Context, db *database.DB, input model.LoginRequestIn
 		LastName:  admin.LastName,
 		Email:     admin.Email,
 		Image:     admin.Image,
-		Role:     admin.Role,
+		Role:      admin.Role,
 		CreatedAt: admin.CreatedAt.Format(time.DateTime),
 		UpdatedAt: admin.UpdatedAt.Format(time.DateTime),
 		Token:     signedToken,

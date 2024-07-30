@@ -16,12 +16,17 @@ import (
 func ResetPassword(ctx context.Context, db *database.DB, input model.ResetPasswordRequestInput) (*model.Response, error) {
 	var (
 		adminColl = db.GetCollection("admin")
-		admin         entity.AdminEntity
+		admin     entity.AdminEntity
 	)
 
 	smallEmail := strings.ToLower(input.Email)
 
-	err := adminColl.FindOne(ctx, bson.M{"email": smallEmail}).Decode(&admin)
+	filter := bson.M{
+		"email":     smallEmail,
+		"isDeleted": false,
+	}
+
+	err := adminColl.FindOne(ctx, filter).Decode(&admin)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, gqlerror.Errorf("No admin found with the provided email.")
