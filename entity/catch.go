@@ -18,10 +18,16 @@ type CatchEntity struct {
 	TotalPrice    float64            `json:"totalPrice" bson:"totalPrice"`
 	SellerID      primitive.ObjectID `json:"sellerId" bson:"sellerId"`
 	Status        string             `json:"status" bson:"status"`
+	ApprovedBy    *ApprovedBy        `json:"approvedBy,omitempty" bson:"approvedBy,omitempty"`
 	PaymentStatus string             `json:"paymentStatus" bson:"paymentStatus"`
 	CreatedAt     time.Time          `json:"createdAt" bson:"createdAt"`
 	DateTime      time.Time          `json:"dateTime" bson:"dateTime"`
 	UpdatedAt     time.Time          `json:"updatedAt" bson:"updatedAt"`
+}
+
+type ApprovedBy struct {
+	Id   primitive.ObjectID `json:"id" bson:"_id"`
+	Type string             `json:"type" bson:"type"`
 }
 
 type Location struct {

@@ -68,6 +68,10 @@ func GetCatchesByFish(ctx context.Context, db *database.DB, page int, limit int,
 		filter["_id"] = bson.M{"$nin": catchIDsInOrders}
 	}
 
+	if search != "blank" {
+		filter["species.name"] = primitive.Regex{Pattern: search, Options: "i"}
+	}
+
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
 
 	skip := (page - 1) * limit

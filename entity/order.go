@@ -12,6 +12,7 @@ type OrderEntity struct {
 	Status         string             `json:"status" bson:"status"`
 	Buyer          Buyer              `json:"buyer" bson:"buyer"`
 	Items          []Item             `json:"items" bson:"items"`
+	CompletedBy    *ApprovedBy        `json:"completedBy,omitempty" bson:"completedBy,omitempty"`
 	OrderPrice     OrderPrice         `json:"orderPrice" bson:"orderPrice"`
 	OrderCompleted *time.Time         `json:"orderCompleted,omitempty" bson:"orderCompleted,omitempty"`
 	DeliveryDate   time.Time          `json:"deliveryDate" bson:"deliveryDate"`

@@ -4,6 +4,7 @@ import (
 	"context"
 	"ctfOffShore/database"
 	"ctfOffShore/graph/model"
+	"ctfOffShore/utils"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -16,6 +17,11 @@ func ChangeStatus(ctx context.Context, db *database.DB, sellerId string, status 
 		sellerColl = db.GetCollection("seller")
 	)
 
+	adminData, err := utils.ExtractAdminFromContext(ctx, db)
+	if err != nil {
+		return nil, err
+	}
+
 	sellerObjId, err := primitive.ObjectIDFromHex(sellerId)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid seller Id")
@@ -25,8 +31,10 @@ func ChangeStatus(ctx context.Context, db *database.DB, sellerId string, status 
 
 	update := bson.M{
 		"$set": bson.M{
-			"status":    status,
-			"updatedAt": time.Now().UTC(),
+			"status":          status,
+			"approvedBy.id":   adminData.Id,
+			"approvedBy.type": adminData.Role,
+			"updatedAt":       time.Now().UTC(),
 		},
 	}
 

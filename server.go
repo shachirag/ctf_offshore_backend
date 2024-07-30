@@ -148,6 +148,11 @@ func getAdminOperations() map[string]bool {
 		"GetAdminBuyerOrders":       true,
 		"GetAdminBuyerOrderDetail":  true,
 		"CompleteOrder":             true,
+		"AddSubadmin":               true,
+		"DeleteSubadmin":            true,
+		"EditSubadmin":              true,
+		"GetSubadmin":               true,
+		"GetSubadmins":              true,
 	}
 }
 

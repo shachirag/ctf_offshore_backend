@@ -33,6 +33,8 @@ type BuyerCatchInfo {
   tagNumber: String!
   dateTime: String!
   location: String!
+  longitude: Float!
+  latitude: Float!
   story: String
   images: [String!]!
 }

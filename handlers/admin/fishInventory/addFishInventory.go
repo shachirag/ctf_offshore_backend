@@ -20,8 +20,12 @@ func AddFishInventory(ctx context.Context, db *database.DB, data model.FishInven
 		fishInventory     entity.FishInventoryEntity
 	)
 
+	adminData, err := utils.ExtractAdminFromContext(ctx, db)
+	if err != nil {
+		return nil, err
+	}
+
 	var imageUrl string
-	var err error
 	if data.Image != nil {
 		imageFile := data.Image.File
 		fileHeader := data.Image.Filename
@@ -44,9 +48,13 @@ func AddFishInventory(ctx context.Context, db *database.DB, data model.FishInven
 		SellerPrice: float64(data.SellerPrice),
 		BuyerPrice:  float64(data.BuyerPrice),
 		IsDeleted:   false,
-		Image:       imageUrl,
-		CreatedAt:   time.Now().UTC(),
-		UpdatedAt:   time.Now().UTC(),
+		CreatedBy: entity.CreatedBy{
+			Id:   adminData.Id,
+			Type: adminData.Role,
+		},
+		Image:     imageUrl,
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
 	}
 
 	_, err = fishInventoryColl.InsertOne(ctx, fishInventory)

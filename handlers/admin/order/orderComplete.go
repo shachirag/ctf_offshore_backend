@@ -5,6 +5,7 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
+	"ctfOffShore/utils"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -18,6 +19,11 @@ func CompleteOrder(ctx context.Context, db *database.DB, orderId string, status 
 		orderColl = db.GetCollection("order")
 		order     entity.OrderEntity
 	)
+
+	adminData, err := utils.ExtractAdminFromContext(ctx, db)
+	if err != nil {
+		return nil, err
+	}
 
 	orderObjId, err := primitive.ObjectIDFromHex(orderId)
 	if err != nil {
@@ -36,9 +42,11 @@ func CompleteOrder(ctx context.Context, db *database.DB, orderId string, status 
 
 	update := bson.M{
 		"$set": bson.M{
-			"status":         status,
-			"orderCompleted": time.Now().UTC(),
-			"updatedAt":      time.Now().UTC(),
+			"completedBy.id":   adminData.Id,
+			"completedBy.type": adminData.Role,
+			"status":           status,
+			"orderCompleted":   time.Now().UTC(),
+			"updatedAt":        time.Now().UTC(),
 		},
 	}
 

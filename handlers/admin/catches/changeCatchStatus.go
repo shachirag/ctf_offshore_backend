@@ -5,6 +5,7 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
+	"ctfOffShore/utils"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -18,6 +19,11 @@ func CatchChangeStatus(ctx context.Context, db *database.DB, sellerId string, st
 		catchColl = db.GetCollection("catch")
 		catch     entity.CatchEntity
 	)
+
+	adminData, err := utils.ExtractAdminFromContext(ctx, db)
+	if err != nil {
+		return nil, err
+	}
 
 	catchObjId, err := primitive.ObjectIDFromHex(sellerId)
 	if err != nil {
@@ -33,8 +39,10 @@ func CatchChangeStatus(ctx context.Context, db *database.DB, sellerId string, st
 
 	update := bson.M{
 		"$set": bson.M{
-			"status":    status,
-			"updatedAt": time.Now().UTC(),
+			"status":          status,
+			"approvedBy.id":   adminData.Id,
+			"approvedBy.type": adminData.Role,
+			"updatedAt":       time.Now().UTC(),
 		},
 	}
 

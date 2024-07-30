@@ -67,6 +67,8 @@ func GetBuyerFishCatchDetail(ctx context.Context, db *database.DB, catchId strin
 			Location:    catch.Location.Address,
 			Story:       catch.Story,
 			Images:      images,
+			Longitude:   catch.Location.Coordinates[0],
+			Latitude:    catch.Location.Coordinates[1],
 		},
 		CatchSummary: &model.CatchSummary{
 			PricePerLbs: fish.BuyerPrice,

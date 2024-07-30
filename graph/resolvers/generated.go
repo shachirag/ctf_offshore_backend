@@ -188,7 +188,9 @@ type ComplexityRoot struct {
 		DateTime    func(childComplexity int) int
 		FishSpecies func(childComplexity int) int
 		Images      func(childComplexity int) int
+		Latitude    func(childComplexity int) int
 		Location    func(childComplexity int) int
+		Longitude   func(childComplexity int) int
 		Story       func(childComplexity int) int
 		TagNumber   func(childComplexity int) int
 		Weight      func(childComplexity int) int
@@ -486,6 +488,7 @@ type ComplexityRoot struct {
 	Mutation struct {
 		AddCatches                      func(childComplexity int, input model.CatchRequestInput) int
 		AddOrder                        func(childComplexity int, input model.OrderRequestInput) int
+		AddSubadmin                     func(childComplexity int, input model.AddSubadminRequestInput) int
 		AddToCart                       func(childComplexity int, input model.AddToCartRequestInput) int
 		AdminLoginResponseogin          func(childComplexity int, input model.LoginRequestInput) int
 		BuyerChangePassword             func(childComplexity int, input model.ChangePasswordRequestInput) int
@@ -498,9 +501,11 @@ type ComplexityRoot struct {
 		BuyerVerifyOtpForSignup         func(childComplexity int, input model.BuyerVerifyOtpForSignUpRequestInput) int
 		ChangePassword                  func(childComplexity int, input model.ChangePasswordRequestInput) int
 		DeleteCategory                  func(childComplexity int, id string) int
+		DeleteSubadmin                  func(childComplexity int, id string) int
 		DeletedCart                     func(childComplexity int, id string) int
 		EditFishInventory               func(childComplexity int, id string, input model.EditFishInventoryRequestInput) int
 		EditProfile                     func(childComplexity int, input model.EditProfileRequestInput) int
+		EditSubadmin                    func(childComplexity int, id string, input model.EditSubadminRequestInput) int
 		FishInventory                   func(childComplexity int, input model.FishInventoryRequestInput) int
 		ForgotPassword                  func(childComplexity int, input model.ForgotPasswordRequestInput) int
 		ResendOtp                       func(childComplexity int, input model.ResendOtpRequestInput) int
@@ -597,6 +602,8 @@ type ComplexityRoot struct {
 		GetSellerCatches        func(childComplexity int, page int, limit int, search *string, sellerID string) int
 		GetSellerRequestDetail  func(childComplexity int, id string) int
 		GetSellerRequests       func(childComplexity int, page int, limit int) int
+		GetSubadmin             func(childComplexity int, id string) int
+		GetSubadmins            func(childComplexity int, page int, limit int, search *string) int
 		GetTotalEarningsMobile  func(childComplexity int) int
 		Seller                  func(childComplexity int) int
 		UsaStates               func(childComplexity int) int
@@ -661,6 +668,23 @@ type ComplexityRoot struct {
 		Total          func(childComplexity int) int
 		TotalPages     func(childComplexity int) int
 	}
+
+	Subadmin struct {
+		CreatedAt func(childComplexity int) int
+		Email     func(childComplexity int) int
+		FirstName func(childComplexity int) int
+		ID        func(childComplexity int) int
+		Image     func(childComplexity int) int
+		LastName  func(childComplexity int) int
+	}
+
+	SubadminPaginationResponse struct {
+		CurrentPage func(childComplexity int) int
+		PerPage     func(childComplexity int) int
+		Subadmins   func(childComplexity int) int
+		Total       func(childComplexity int) int
+		TotalPages  func(childComplexity int) int
+	}
 }
 
 type MutationResolver interface {
@@ -674,6 +698,9 @@ type MutationResolver interface {
 	FishInventory(ctx context.Context, input model.FishInventoryRequestInput) (*model.Response, error)
 	EditFishInventory(ctx context.Context, id string, input model.EditFishInventoryRequestInput) (*model.Response, error)
 	DeleteCategory(ctx context.Context, id string) (*model.Response, error)
+	AddSubadmin(ctx context.Context, input model.AddSubadminRequestInput) (*model.Response, error)
+	EditSubadmin(ctx context.Context, id string, input model.EditSubadminRequestInput) (*model.Response, error)
+	DeleteSubadmin(ctx context.Context, id string) (*model.Response, error)
 	BuyerLoginResponseogin(ctx context.Context, input model.BuyerLoginRequestInput) (*model.BuyerLoginResponse, error)
 	BuyerSignup(ctx context.Context, input model.SignUpRequestInput) (*model.Response, error)
 	BuyerVerifyOtpForSignup(ctx context.Context, input model.BuyerVerifyOtpForSignUpRequestInput) (*model.BuyerLoginResponse, error)
@@ -718,6 +745,8 @@ type QueryResolver interface {
 	GetSellerRequests(ctx context.Context, page int, limit int) (*model.SellerRequestsPaginationResponse, error)
 	GetSellerRequestDetail(ctx context.Context, id string) (*model.SellerRequest, error)
 	ChangeStatus(ctx context.Context, id string, status string) (*model.Response, error)
+	GetSubadmin(ctx context.Context, id string) (*model.Subadmin, error)
+	GetSubadmins(ctx context.Context, page int, limit int, search *string) (*model.SubadminPaginationResponse, error)
 	Buyer(ctx context.Context) (*model.BuyerLoginResponse, error)
 	GetBuyerFishInventories(ctx context.Context) ([]*model.BuyerFishInventories, error)
 	GetBuyerCatchesBuFish(ctx context.Context, fishID string) ([]*model.BuyerCatchesByFish, error)
@@ -1407,12 +1436,26 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.BuyerCatchInfo.Images(childComplexity), true
 
+	case "BuyerCatchInfo.latitude":
+		if e.complexity.BuyerCatchInfo.Latitude == nil {
+			break
+		}
+
+		return e.complexity.BuyerCatchInfo.Latitude(childComplexity), true
+
 	case "BuyerCatchInfo.location":
 		if e.complexity.BuyerCatchInfo.Location == nil {
 			break
 		}
 
 		return e.complexity.BuyerCatchInfo.Location(childComplexity), true
+
+	case "BuyerCatchInfo.longitude":
+		if e.complexity.BuyerCatchInfo.Longitude == nil {
+			break
+		}
+
+		return e.complexity.BuyerCatchInfo.Longitude(childComplexity), true
 
 	case "BuyerCatchInfo.story":
 		if e.complexity.BuyerCatchInfo.Story == nil {
@@ -2789,6 +2832,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.AddOrder(childComplexity, args["input"].(model.OrderRequestInput)), true
 
+	case "Mutation.addSubadmin":
+		if e.complexity.Mutation.AddSubadmin == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_addSubadmin_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.AddSubadmin(childComplexity, args["input"].(model.AddSubadminRequestInput)), true
+
 	case "Mutation.addToCart":
 		if e.complexity.Mutation.AddToCart == nil {
 			break
@@ -2933,6 +2988,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.DeleteCategory(childComplexity, args["id"].(string)), true
 
+	case "Mutation.deleteSubadmin":
+		if e.complexity.Mutation.DeleteSubadmin == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteSubadmin_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.DeleteSubadmin(childComplexity, args["id"].(string)), true
+
 	case "Mutation.deletedCart":
 		if e.complexity.Mutation.DeletedCart == nil {
 			break
@@ -2968,6 +3035,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Mutation.EditProfile(childComplexity, args["input"].(model.EditProfileRequestInput)), true
+
+	case "Mutation.editSubadmin":
+		if e.complexity.Mutation.EditSubadmin == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_editSubadmin_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.EditSubadmin(childComplexity, args["id"].(string), args["input"].(model.EditSubadminRequestInput)), true
 
 	case "Mutation.fishInventory":
 		if e.complexity.Mutation.FishInventory == nil {
@@ -3689,6 +3768,30 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Query.GetSellerRequests(childComplexity, args["page"].(int), args["limit"].(int)), true
 
+	case "Query.getSubadmin":
+		if e.complexity.Query.GetSubadmin == nil {
+			break
+		}
+
+		args, err := ec.field_Query_getSubadmin_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.GetSubadmin(childComplexity, args["id"].(string)), true
+
+	case "Query.getSubadmins":
+		if e.complexity.Query.GetSubadmins == nil {
+			break
+		}
+
+		args, err := ec.field_Query_getSubadmins_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.GetSubadmins(childComplexity, args["page"].(int), args["limit"].(int), args["search"].(*string)), true
+
 	case "Query.getTotalEarningsMobile":
 		if e.complexity.Query.GetTotalEarningsMobile == nil {
 			break
@@ -3962,6 +4065,83 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.SellerRequestsPaginationResponse.TotalPages(childComplexity), true
 
+	case "Subadmin.createdAt":
+		if e.complexity.Subadmin.CreatedAt == nil {
+			break
+		}
+
+		return e.complexity.Subadmin.CreatedAt(childComplexity), true
+
+	case "Subadmin.email":
+		if e.complexity.Subadmin.Email == nil {
+			break
+		}
+
+		return e.complexity.Subadmin.Email(childComplexity), true
+
+	case "Subadmin.firstName":
+		if e.complexity.Subadmin.FirstName == nil {
+			break
+		}
+
+		return e.complexity.Subadmin.FirstName(childComplexity), true
+
+	case "Subadmin.id":
+		if e.complexity.Subadmin.ID == nil {
+			break
+		}
+
+		return e.complexity.Subadmin.ID(childComplexity), true
+
+	case "Subadmin.image":
+		if e.complexity.Subadmin.Image == nil {
+			break
+		}
+
+		return e.complexity.Subadmin.Image(childComplexity), true
+
+	case "Subadmin.lastName":
+		if e.complexity.Subadmin.LastName == nil {
+			break
+		}
+
+		return e.complexity.Subadmin.LastName(childComplexity), true
+
+	case "SubadminPaginationResponse.currentPage":
+		if e.complexity.SubadminPaginationResponse.CurrentPage == nil {
+			break
+		}
+
+		return e.complexity.SubadminPaginationResponse.CurrentPage(childComplexity), true
+
+	case "SubadminPaginationResponse.perPage":
+		if e.complexity.SubadminPaginationResponse.PerPage == nil {
+			break
+		}
+
+		return e.complexity.SubadminPaginationResponse.PerPage(childComplexity), true
+
+	case "SubadminPaginationResponse.subadmins":
+		if e.complexity.SubadminPaginationResponse.Subadmins == nil {
+			break
+		}
+
+		return e.complexity.SubadminPaginationResponse.Subadmins(childComplexity), true
+
+	case "SubadminPaginationResponse.total":
+		if e.complexity.SubadminPaginationResponse.Total == nil {
+			break
+		}
+
+		return e.complexity.SubadminPaginationResponse.Total(childComplexity), true
+
+	case "SubadminPaginationResponse.totalPages":
+		if e.complexity.SubadminPaginationResponse.TotalPages == nil {
+			break
+		}
+
+		return e.complexity.SubadminPaginationResponse.TotalPages(childComplexity), true
+
 	}
 	return 0, false
 }
@@ -3970,6 +4150,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	rc := graphql.GetOperationContext(ctx)
 	ec := executionContext{rc, e, 0, 0, make(chan graphql.DeferredResult)}
 	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
+		ec.unmarshalInputAddSubadminRequestInput,
 		ec.unmarshalInputAddToCartRequestInput,
 		ec.unmarshalInputBuyerCompanyInfoInput,
 		ec.unmarshalInputBuyerEditProfileRequestInput,
@@ -3986,6 +4167,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputEditPersonalInfo,
 		ec.unmarshalInputEditProfileRequestInput,
 		ec.unmarshalInputEditSignupInfo,
+		ec.unmarshalInputEditSubadminRequestInput,
 		ec.unmarshalInputFishInventoryRequestInput,
 		ec.unmarshalInputForgotPasswordRequestInput,
 		ec.unmarshalInputLoginRequestInput,
@@ -4525,6 +4707,52 @@ type CompanyInfoData {
   federalLicenseNumber: String!
 }
 `, BuiltIn: false},
+	{Name: "../schema/admin/subadmin.graphqls", Input: `extend type Mutation {
+  addSubadmin(input: AddSubadminRequestInput!): Response!
+  editSubadmin(id: ID!, input: EditSubadminRequestInput!): Response!
+  deleteSubadmin(id: ID!): Response!
+}
+
+input AddSubadminRequestInput {
+  firstName: String!
+  lastName: String!
+  email: String!
+  image: Upload
+}
+
+input EditSubadminRequestInput {
+  firstName: String!
+  lastName: String!
+  oldImageUrl: String!
+  newImageFile: Upload
+}
+
+extend type Query {
+  getSubadmin(id: ID!): Subadmin!
+  getSubadmins(
+    page: Int!
+    limit: Int!
+    search: String
+  ): SubadminPaginationResponse!
+}
+
+type SubadminPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  subadmins: [Subadmin!]!
+}
+
+type Subadmin {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  image: String!
+  createdAt: String!
+}
+`, BuiltIn: false},
 	{Name: "../schema/buyer/buyerAuth.graphqls", Input: `extend type Query {
   buyer: BuyerLoginResponse!
 }
@@ -4661,6 +4889,8 @@ type BuyerCatchInfo {
   tagNumber: String!
   dateTime: String!
   location: String!
+  longitude: Float!
+  latitude: Float!
   story: String
   images: [String!]!
 }
@@ -5119,6 +5349,21 @@ func (ec *executionContext) field_Mutation_addOrder_args(ctx context.Context, ra
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_addSubadmin_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.AddSubadminRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNAddSubadminRequestInput2ctfOffShoreᚋgraphᚋmodelᚐAddSubadminRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_addToCart_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
 	var err error
 	args := map[string]interface{}{}
@@ -5254,6 +5499,21 @@ func (ec *executionContext) field_Mutation_deleteCategory_args(ctx context.Conte
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_deleteSubadmin_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["id"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_deletedCart_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
 	var err error
 	args := map[string]interface{}{}
@@ -5305,6 +5565,30 @@ func (ec *executionContext) field_Mutation_editProfile_args(ctx context.Context,
 		}
 	}
 	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_editSubadmin_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["id"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["id"] = arg0
+	var arg1 model.EditSubadminRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg1, err = ec.unmarshalNEditSubadminRequestInput2ctfOffShoreᚋgraphᚋmodelᚐEditSubadminRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg1
 	return args, nil
 }
 
@@ -6139,6 +6423,54 @@ func (ec *executionContext) field_Query_getSellerRequests_args(ctx context.Conte
 		}
 	}
 	args["limit"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_getSubadmin_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["id"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_getSubadmins_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 int
+	if tmp, ok := rawArgs["page"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("page"))
+		arg0, err = ec.unmarshalNInt2int(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["page"] = arg0
+	var arg1 int
+	if tmp, ok := rawArgs["limit"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("limit"))
+		arg1, err = ec.unmarshalNInt2int(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["limit"] = arg1
+	var arg2 *string
+	if tmp, ok := rawArgs["search"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("search"))
+		arg2, err = ec.unmarshalOString2ᚖstring(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["search"] = arg2
 	return args, nil
 }
 
@@ -10181,6 +10513,10 @@ func (ec *executionContext) fieldContext_BuyerCatchByFish_buyerCatchInfo(_ conte
 				return ec.fieldContext_BuyerCatchInfo_dateTime(ctx, field)
 			case "location":
 				return ec.fieldContext_BuyerCatchInfo_location(ctx, field)
+			case "longitude":
+				return ec.fieldContext_BuyerCatchInfo_longitude(ctx, field)
+			case "latitude":
+				return ec.fieldContext_BuyerCatchInfo_latitude(ctx, field)
 			case "story":
 				return ec.fieldContext_BuyerCatchInfo_story(ctx, field)
 			case "images":
@@ -10513,6 +10849,94 @@ func (ec *executionContext) fieldContext_BuyerCatchInfo_location(_ context.Conte
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerCatchInfo_longitude(ctx context.Context, field graphql.CollectedField, obj *model.BuyerCatchInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerCatchInfo_longitude(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Longitude, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerCatchInfo_longitude(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerCatchInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerCatchInfo_latitude(ctx context.Context, field graphql.CollectedField, obj *model.BuyerCatchInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerCatchInfo_latitude(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Latitude, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerCatchInfo_latitude(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerCatchInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
 		},
 	}
 	return fc, nil
@@ -19698,6 +20122,183 @@ func (ec *executionContext) fieldContext_Mutation_deleteCategory(ctx context.Con
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_addSubadmin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_addSubadmin(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().AddSubadmin(rctx, fc.Args["input"].(model.AddSubadminRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_addSubadmin(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_addSubadmin_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_editSubadmin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_editSubadmin(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().EditSubadmin(rctx, fc.Args["id"].(string), fc.Args["input"].(model.EditSubadminRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_editSubadmin(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_editSubadmin_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteSubadmin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_deleteSubadmin(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().DeleteSubadmin(rctx, fc.Args["id"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_deleteSubadmin(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteSubadmin_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_BuyerLoginResponseogin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Mutation_BuyerLoginResponseogin(ctx, field)
 	if err != nil {
@@ -23468,6 +24069,142 @@ func (ec *executionContext) fieldContext_Query_changeStatus(ctx context.Context,
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_getSubadmin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_getSubadmin(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().GetSubadmin(rctx, fc.Args["id"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Subadmin)
+	fc.Result = res
+	return ec.marshalNSubadmin2ᚖctfOffShoreᚋgraphᚋmodelᚐSubadmin(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_getSubadmin(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_Subadmin_id(ctx, field)
+			case "firstName":
+				return ec.fieldContext_Subadmin_firstName(ctx, field)
+			case "lastName":
+				return ec.fieldContext_Subadmin_lastName(ctx, field)
+			case "email":
+				return ec.fieldContext_Subadmin_email(ctx, field)
+			case "image":
+				return ec.fieldContext_Subadmin_image(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_Subadmin_createdAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Subadmin", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_getSubadmin_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_getSubadmins(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_getSubadmins(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().GetSubadmins(rctx, fc.Args["page"].(int), fc.Args["limit"].(int), fc.Args["search"].(*string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.SubadminPaginationResponse)
+	fc.Result = res
+	return ec.marshalNSubadminPaginationResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐSubadminPaginationResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_getSubadmins(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "total":
+				return ec.fieldContext_SubadminPaginationResponse_total(ctx, field)
+			case "perPage":
+				return ec.fieldContext_SubadminPaginationResponse_perPage(ctx, field)
+			case "currentPage":
+				return ec.fieldContext_SubadminPaginationResponse_currentPage(ctx, field)
+			case "totalPages":
+				return ec.fieldContext_SubadminPaginationResponse_totalPages(ctx, field)
+			case "subadmins":
+				return ec.fieldContext_SubadminPaginationResponse_subadmins(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SubadminPaginationResponse", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_getSubadmins_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_buyer(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Query_buyer(ctx, field)
 	if err != nil {
@@ -26312,6 +27049,504 @@ func (ec *executionContext) fieldContext_SellerRequestsPaginationResponse_seller
 	return fc, nil
 }
 
+func (ec *executionContext) _Subadmin_id(ctx context.Context, field graphql.CollectedField, obj *model.Subadmin) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Subadmin_id(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Subadmin_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Subadmin",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Subadmin_firstName(ctx context.Context, field graphql.CollectedField, obj *model.Subadmin) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Subadmin_firstName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.FirstName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Subadmin_firstName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Subadmin",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Subadmin_lastName(ctx context.Context, field graphql.CollectedField, obj *model.Subadmin) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Subadmin_lastName(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.LastName, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Subadmin_lastName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Subadmin",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Subadmin_email(ctx context.Context, field graphql.CollectedField, obj *model.Subadmin) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Subadmin_email(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Email, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Subadmin_email(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Subadmin",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Subadmin_image(ctx context.Context, field graphql.CollectedField, obj *model.Subadmin) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Subadmin_image(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Image, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Subadmin_image(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Subadmin",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Subadmin_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.Subadmin) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Subadmin_createdAt(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CreatedAt, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Subadmin_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Subadmin",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SubadminPaginationResponse_total(ctx context.Context, field graphql.CollectedField, obj *model.SubadminPaginationResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SubadminPaginationResponse_total(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Total, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SubadminPaginationResponse_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SubadminPaginationResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SubadminPaginationResponse_perPage(ctx context.Context, field graphql.CollectedField, obj *model.SubadminPaginationResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SubadminPaginationResponse_perPage(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PerPage, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SubadminPaginationResponse_perPage(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SubadminPaginationResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SubadminPaginationResponse_currentPage(ctx context.Context, field graphql.CollectedField, obj *model.SubadminPaginationResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SubadminPaginationResponse_currentPage(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CurrentPage, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SubadminPaginationResponse_currentPage(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SubadminPaginationResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SubadminPaginationResponse_totalPages(ctx context.Context, field graphql.CollectedField, obj *model.SubadminPaginationResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SubadminPaginationResponse_totalPages(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TotalPages, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(int)
+	fc.Result = res
+	return ec.marshalNInt2int(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SubadminPaginationResponse_totalPages(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SubadminPaginationResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SubadminPaginationResponse_subadmins(ctx context.Context, field graphql.CollectedField, obj *model.SubadminPaginationResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SubadminPaginationResponse_subadmins(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Subadmins, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*model.Subadmin)
+	fc.Result = res
+	return ec.marshalNSubadmin2ᚕᚖctfOffShoreᚋgraphᚋmodelᚐSubadminᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SubadminPaginationResponse_subadmins(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SubadminPaginationResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "id":
+				return ec.fieldContext_Subadmin_id(ctx, field)
+			case "firstName":
+				return ec.fieldContext_Subadmin_firstName(ctx, field)
+			case "lastName":
+				return ec.fieldContext_Subadmin_lastName(ctx, field)
+			case "email":
+				return ec.fieldContext_Subadmin_email(ctx, field)
+			case "image":
+				return ec.fieldContext_Subadmin_image(ctx, field)
+			case "createdAt":
+				return ec.fieldContext_Subadmin_createdAt(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Subadmin", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) ___Directive_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext___Directive_name(ctx, field)
 	if err != nil {
@@ -28085,6 +29320,54 @@ func (ec *executionContext) fieldContext___Type_specifiedByURL(_ context.Context
 
 // region    **************************** input.gotpl *****************************
 
+func (ec *executionContext) unmarshalInputAddSubadminRequestInput(ctx context.Context, obj interface{}) (model.AddSubadminRequestInput, error) {
+	var it model.AddSubadminRequestInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"firstName", "lastName", "email", "image"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "firstName":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("firstName"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FirstName = data
+		case "lastName":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("lastName"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.LastName = data
+		case "email":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("email"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Email = data
+		case "image":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("image"))
+			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Image = data
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputAddToCartRequestInput(ctx context.Context, obj interface{}) (model.AddToCartRequestInput, error) {
 	var it model.AddToCartRequestInput
 	asMap := map[string]interface{}{}
@@ -28980,6 +30263,54 @@ func (ec *executionContext) unmarshalInputEditSignupInfo(ctx context.Context, ob
 				return it, err
 			}
 			it.PhoneNumber = data
+		}
+	}
+
+	return it, nil
+}
+
+func (ec *executionContext) unmarshalInputEditSubadminRequestInput(ctx context.Context, obj interface{}) (model.EditSubadminRequestInput, error) {
+	var it model.EditSubadminRequestInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"firstName", "lastName", "oldImageUrl", "newImageFile"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "firstName":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("firstName"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.FirstName = data
+		case "lastName":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("lastName"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.LastName = data
+		case "oldImageUrl":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("oldImageUrl"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.OldImageURL = data
+		case "newImageFile":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("newImageFile"))
+			data, err := ec.unmarshalOUpload2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NewImageFile = data
 		}
 	}
 
@@ -30542,6 +31873,16 @@ func (ec *executionContext) _BuyerCatchInfo(ctx context.Context, sel ast.Selecti
 			}
 		case "location":
 			out.Values[i] = ec._BuyerCatchInfo_location(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "longitude":
+			out.Values[i] = ec._BuyerCatchInfo_longitude(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "latitude":
+			out.Values[i] = ec._BuyerCatchInfo_latitude(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -32691,6 +34032,27 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "addSubadmin":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addSubadmin(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "editSubadmin":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_editSubadmin(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteSubadmin":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteSubadmin(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "BuyerLoginResponseogin":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_BuyerLoginResponseogin(ctx, field)
@@ -33682,6 +35044,50 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "getSubadmin":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_getSubadmin(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "getSubadmins":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_getSubadmins(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "buyer":
 			field := field
 
@@ -34539,6 +35945,129 @@ func (ec *executionContext) _SellerRequestsPaginationResponse(ctx context.Contex
 	return out
 }
 
+var subadminImplementors = []string{"Subadmin"}
+
+func (ec *executionContext) _Subadmin(ctx context.Context, sel ast.SelectionSet, obj *model.Subadmin) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, subadminImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Subadmin")
+		case "id":
+			out.Values[i] = ec._Subadmin_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "firstName":
+			out.Values[i] = ec._Subadmin_firstName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "lastName":
+			out.Values[i] = ec._Subadmin_lastName(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "email":
+			out.Values[i] = ec._Subadmin_email(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "image":
+			out.Values[i] = ec._Subadmin_image(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createdAt":
+			out.Values[i] = ec._Subadmin_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var subadminPaginationResponseImplementors = []string{"SubadminPaginationResponse"}
+
+func (ec *executionContext) _SubadminPaginationResponse(ctx context.Context, sel ast.SelectionSet, obj *model.SubadminPaginationResponse) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, subadminPaginationResponseImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SubadminPaginationResponse")
+		case "total":
+			out.Values[i] = ec._SubadminPaginationResponse_total(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "perPage":
+			out.Values[i] = ec._SubadminPaginationResponse_perPage(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "currentPage":
+			out.Values[i] = ec._SubadminPaginationResponse_currentPage(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalPages":
+			out.Values[i] = ec._SubadminPaginationResponse_totalPages(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "subadmins":
+			out.Values[i] = ec._SubadminPaginationResponse_subadmins(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var __DirectiveImplementors = []string{"__Directive"}
 
 func (ec *executionContext) ___Directive(ctx context.Context, sel ast.SelectionSet, obj *introspection.Directive) graphql.Marshaler {
@@ -34864,6 +36393,11 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 // endregion **************************** object.gotpl ****************************
 
 // region    ***************************** type.gotpl *****************************
+
+func (ec *executionContext) unmarshalNAddSubadminRequestInput2ctfOffShoreᚋgraphᚋmodelᚐAddSubadminRequestInput(ctx context.Context, v interface{}) (model.AddSubadminRequestInput, error) {
+	res, err := ec.unmarshalInputAddSubadminRequestInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
 
 func (ec *executionContext) unmarshalNAddToCartRequestInput2ctfOffShoreᚋgraphᚋmodelᚐAddToCartRequestInput(ctx context.Context, v interface{}) (model.AddToCartRequestInput, error) {
 	res, err := ec.unmarshalInputAddToCartRequestInput(ctx, v)
@@ -35878,6 +37412,11 @@ func (ec *executionContext) unmarshalNEditSignupInfo2ᚖctfOffShoreᚋgraphᚋmo
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) unmarshalNEditSubadminRequestInput2ctfOffShoreᚋgraphᚋmodelᚐEditSubadminRequestInput(ctx context.Context, v interface{}) (model.EditSubadminRequestInput, error) {
+	res, err := ec.unmarshalInputEditSubadminRequestInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
 func (ec *executionContext) marshalNFish2ctfOffShoreᚋgraphᚋmodelᚐFish(ctx context.Context, sel ast.SelectionSet, v model.Fish) graphql.Marshaler {
 	return ec._Fish(ctx, sel, &v)
 }
@@ -36658,6 +38197,78 @@ func (ec *executionContext) marshalNString2ᚕstringᚄ(ctx context.Context, sel
 	}
 
 	return ret
+}
+
+func (ec *executionContext) marshalNSubadmin2ctfOffShoreᚋgraphᚋmodelᚐSubadmin(ctx context.Context, sel ast.SelectionSet, v model.Subadmin) graphql.Marshaler {
+	return ec._Subadmin(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNSubadmin2ᚕᚖctfOffShoreᚋgraphᚋmodelᚐSubadminᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Subadmin) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNSubadmin2ᚖctfOffShoreᚋgraphᚋmodelᚐSubadmin(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNSubadmin2ᚖctfOffShoreᚋgraphᚋmodelᚐSubadmin(ctx context.Context, sel ast.SelectionSet, v *model.Subadmin) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._Subadmin(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSubadminPaginationResponse2ctfOffShoreᚋgraphᚋmodelᚐSubadminPaginationResponse(ctx context.Context, sel ast.SelectionSet, v model.SubadminPaginationResponse) graphql.Marshaler {
+	return ec._SubadminPaginationResponse(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNSubadminPaginationResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐSubadminPaginationResponse(ctx context.Context, sel ast.SelectionSet, v *model.SubadminPaginationResponse) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SubadminPaginationResponse(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNUpload2ᚕᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUploadᚄ(ctx context.Context, v interface{}) ([]*graphql.Upload, error) {

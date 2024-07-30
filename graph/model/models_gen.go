@@ -6,6 +6,13 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 )
 
+type AddSubadminRequestInput struct {
+	FirstName string          `json:"firstName"`
+	LastName  string          `json:"lastName"`
+	Email     string          `json:"email"`
+	Image     *graphql.Upload `json:"image,omitempty"`
+}
+
 type AddToCartRequestInput struct {
 	FishID  string `json:"fishId"`
 	CatchID string `json:"catchId"`
@@ -155,6 +162,8 @@ type BuyerCatchInfo struct {
 	TagNumber   string   `json:"tagNumber"`
 	DateTime    string   `json:"dateTime"`
 	Location    string   `json:"location"`
+	Longitude   float64  `json:"longitude"`
+	Latitude    float64  `json:"latitude"`
 	Story       *string  `json:"story,omitempty"`
 	Images      []string `json:"images"`
 }
@@ -462,6 +471,13 @@ type EditSignupInfo struct {
 	PhoneNumber *PhoneNumberInput `json:"phoneNumber"`
 }
 
+type EditSubadminRequestInput struct {
+	FirstName    string          `json:"firstName"`
+	LastName     string          `json:"lastName"`
+	OldImageURL  string          `json:"oldImageUrl"`
+	NewImageFile *graphql.Upload `json:"newImageFile,omitempty"`
+}
+
 type Fish struct {
 	ID              string   `json:"Id"`
 	TotalWeight     float64  `json:"totalWeight"`
@@ -749,6 +765,23 @@ type SignupInfoInput struct {
 	Email       string            `json:"email"`
 	PhoneNumber *PhoneNumberInput `json:"phoneNumber"`
 	Password    string            `json:"password"`
+}
+
+type Subadmin struct {
+	ID        string `json:"id"`
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
+	Email     string `json:"email"`
+	Image     string `json:"image"`
+	CreatedAt string `json:"createdAt"`
+}
+
+type SubadminPaginationResponse struct {
+	Total       int         `json:"total"`
+	PerPage     int         `json:"perPage"`
+	CurrentPage int         `json:"currentPage"`
+	TotalPages  int         `json:"totalPages"`
+	Subadmins   []*Subadmin `json:"subadmins"`
 }
 
 type VerifyOtpForResetPasswordRequestInput struct {

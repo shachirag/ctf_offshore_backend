@@ -13,6 +13,7 @@ type SellerEntity struct {
 	CompanyInfo  CompanyInfo        `json:"companyInfo" bson:"companyInfo"`
 	PersonalInfo PersonalInfo       `json:"personalInfo" bson:"personalInfo"`
 	Status       string             `json:"status" bson:"status"`
+	ApprovedBy   *ApprovedBy        `json:"approvedBy,omitempty" bson:"approvedBy,omitempty"`
 	IsDeleted    bool               `json:"isDeleted" bson:"isDeleted"`
 	CreatedAt    time.Time          `json:"createdAt" bson:"createdAt"`
 	UpdatedAt    time.Time          `json:"updatedAt" bson:"updatedAt"`

@@ -1,0 +1,45 @@
+extend type Mutation {
+  addSubadmin(input: AddSubadminRequestInput!): Response!
+  editSubadmin(id: ID!, input: EditSubadminRequestInput!): Response!
+  deleteSubadmin(id: ID!): Response!
+}
+
+input AddSubadminRequestInput {
+  firstName: String!
+  lastName: String!
+  email: String!
+  image: Upload
+}
+
+input EditSubadminRequestInput {
+  firstName: String!
+  lastName: String!
+  oldImageUrl: String!
+  newImageFile: Upload
+}
+
+extend type Query {
+  getSubadmin(id: ID!): Subadmin!
+  getSubadmins(
+    page: Int!
+    limit: Int!
+    search: String
+  ): SubadminPaginationResponse!
+}
+
+type SubadminPaginationResponse {
+  total: Int!
+  perPage: Int!
+  currentPage: Int!
+  totalPages: Int!
+  subadmins: [Subadmin!]!
+}
+
+type Subadmin {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  image: String!
+  createdAt: String!
+}
