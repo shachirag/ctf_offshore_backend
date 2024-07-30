@@ -83,7 +83,7 @@ func AddSubadmin(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 		return nil, gqlerror.Errorf("Failed to insert subadmin")
 	}
 
-	_, err = utils.SendEmail(sesClient, smallEmail, string(password), data.FirstName+" "+data.LastName)
+	_, err = utils.SendSubadminPasswordEmail(sesClient, smallEmail, string(password), data.FirstName+" "+data.LastName)
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while sending the email")
 	}
