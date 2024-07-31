@@ -16,6 +16,7 @@ import (
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"golang.org/x/crypto/bcrypt"
 )
 
 const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
@@ -63,6 +64,11 @@ func AddSubadmin(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 		password[i] = charset[rand.Intn(len(charset))]
 	}
 
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to hash password")
+	}
+
 	id := primitive.NewObjectID()
 
 	admin = entity.AdminEntity{
@@ -71,7 +77,7 @@ func AddSubadmin(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 		FirstName: data.FirstName,
 		LastName:  data.LastName,
 		Email:     smallEmail,
-		Password:  string(password),
+		Password:  string(hashedPassword),
 		Role:      "subadmin",
 		IsDeleted: false,
 		CreatedAt: time.Now().UTC(),
@@ -89,6 +95,6 @@ func AddSubadmin(ctx context.Context, db *database.DB, sesClient *ses.Client, da
 	}
 
 	return &model.Response{
-		Message: "FishInventory Saved Successfully",
+		Message: "Subadmin Saved Successfully",
 	}, nil
 }
