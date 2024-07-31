@@ -31,5 +31,4 @@ type BuyerPersonalInfo struct {
 	Role        string      `json:"role" bson:"role"`
 	Password    string      `json:"password" bson:"password"`
 	Image       string      `json:"image" bson:"image"`
-	SS          string      `json:"ss" bson:"ss"`
 }

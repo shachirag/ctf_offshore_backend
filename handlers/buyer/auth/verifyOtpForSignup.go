@@ -112,7 +112,6 @@ func BuyerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.Bu
 			},
 			Password: string(hashedPassword),
 			Role:     data.PersonalInfoReq.Role,
-			SS:       data.PersonalInfoReq.Ss,
 		},
 		CompanyInfo: entity.BuyerCompanyInfo{
 			Name:                 data.CompanyInfoReq.Name,

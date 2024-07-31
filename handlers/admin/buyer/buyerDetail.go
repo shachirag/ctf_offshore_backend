@@ -44,7 +44,6 @@ func GetAdminBuyerDetail(ctx context.Context, db *database.DB, buyerId string) (
 			},
 			Role:    buyer.PersonalInfo.Role,
 			Ein:     buyer.CompanyInfo.Ein,
-			Ss:      buyer.PersonalInfo.SS,
 			AddedOn: buyer.CreatedAt.Format("01/02/2006 15:04:05"),
 		},
 		CompanyInfo: &model.BuyerCompanyInfoData{

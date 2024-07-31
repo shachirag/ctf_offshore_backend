@@ -44,7 +44,6 @@ func GetBuyerData(ctx context.Context, db *database.DB) (*model.BuyerLoginRespon
 			Ein:   buyer.CompanyInfo.Ein,
 			Image: buyer.PersonalInfo.Image,
 			Role:  buyer.PersonalInfo.Role,
-			Ss:    *&buyer.PersonalInfo.SS,
 		},
 		CompanyInfo: &model.BuyerCompanyInfo{
 			Name:        buyer.CompanyInfo.Name,

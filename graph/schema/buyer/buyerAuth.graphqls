@@ -46,7 +46,6 @@ input BuyerPersonalInfoInput {
   phoneNumber: PhoneNumberInput!
   password: String!
   ein: String!
-  ss: String!
   role: String!
   address: String!
 }
@@ -63,7 +62,6 @@ input EditBuyerPersonalInfoInput {
   name: String!
   phoneNumber: PhoneNumberInput!
   ein: String!
-  ss: String!
   role: String!
   address: String!
   oldImageUrl: String!
@@ -86,7 +84,6 @@ type BuyerPersonalInfo {
   address: String!
   phoneNumber: PhoneNumber!
   ein: String!
-  ss: String!
   role: String!
   image: String!
 }

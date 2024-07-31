@@ -88,7 +88,6 @@ func EditBuyer(ctx context.Context, db *database.DB, input model.BuyerEditProfil
 			"personalInfo.phoneNumber.number":      input.PersonalInfoReq.PhoneNumber.Number,
 			"personalInfo.address":                 input.PersonalInfoReq.Address,
 			"companyInfo.ein":                      input.PersonalInfoReq.Ein,
-			"personalInfo.ss":                      input.PersonalInfoReq.Ss,
 			"personalInfo.role":                    input.PersonalInfoReq.Role,
 			"personalInfo.image":                   profileImageURL,
 			"companyInfo.name":                     input.CompanyInfoReq.Name,

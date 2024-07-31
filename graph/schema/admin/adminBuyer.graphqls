@@ -61,7 +61,6 @@ type BuyerPersonalInfoData {
   phoneNumber: PhoneNumber!
   address: String!
   ein: String!
-  ss: String!
   role: String!
   addedOn: String!
 }

@@ -261,7 +261,6 @@ type ComplexityRoot struct {
 		Name        func(childComplexity int) int
 		PhoneNumber func(childComplexity int) int
 		Role        func(childComplexity int) int
-		Ss          func(childComplexity int) int
 	}
 
 	BuyerPersonalInfoData struct {
@@ -273,7 +272,6 @@ type ComplexityRoot struct {
 		Name        func(childComplexity int) int
 		PhoneNumber func(childComplexity int) int
 		Role        func(childComplexity int) int
-		Ss          func(childComplexity int) int
 	}
 
 	BuyerSellerInfo struct {
@@ -1779,13 +1777,6 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.BuyerPersonalInfo.Role(childComplexity), true
 
-	case "BuyerPersonalInfo.ss":
-		if e.complexity.BuyerPersonalInfo.Ss == nil {
-			break
-		}
-
-		return e.complexity.BuyerPersonalInfo.Ss(childComplexity), true
-
 	case "BuyerPersonalInfoData.addedOn":
 		if e.complexity.BuyerPersonalInfoData.AddedOn == nil {
 			break
@@ -1841,13 +1832,6 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.BuyerPersonalInfoData.Role(childComplexity), true
-
-	case "BuyerPersonalInfoData.ss":
-		if e.complexity.BuyerPersonalInfoData.Ss == nil {
-			break
-		}
-
-		return e.complexity.BuyerPersonalInfoData.Ss(childComplexity), true
 
 	case "BuyerSellerInfo.email":
 		if e.complexity.BuyerSellerInfo.Email == nil {
@@ -4342,7 +4326,6 @@ type BuyerPersonalInfoData {
   phoneNumber: PhoneNumber!
   address: String!
   ein: String!
-  ss: String!
   role: String!
   addedOn: String!
 }
@@ -4801,7 +4784,6 @@ input BuyerPersonalInfoInput {
   phoneNumber: PhoneNumberInput!
   password: String!
   ein: String!
-  ss: String!
   role: String!
   address: String!
 }
@@ -4818,7 +4800,6 @@ input EditBuyerPersonalInfoInput {
   name: String!
   phoneNumber: PhoneNumberInput!
   ein: String!
-  ss: String!
   role: String!
   address: String!
   oldImageUrl: String!
@@ -4841,7 +4822,6 @@ type BuyerPersonalInfo {
   address: String!
   phoneNumber: PhoneNumber!
   ein: String!
-  ss: String!
   role: String!
   image: String!
 }
@@ -6607,8 +6587,6 @@ func (ec *executionContext) fieldContext_AdminBuyer_personalInfo(_ context.Conte
 				return ec.fieldContext_BuyerPersonalInfoData_address(ctx, field)
 			case "ein":
 				return ec.fieldContext_BuyerPersonalInfoData_ein(ctx, field)
-			case "ss":
-				return ec.fieldContext_BuyerPersonalInfoData_ss(ctx, field)
 			case "role":
 				return ec.fieldContext_BuyerPersonalInfoData_role(ctx, field)
 			case "addedOn":
@@ -11938,8 +11916,6 @@ func (ec *executionContext) fieldContext_BuyerLoginResponse_personalInfo(_ conte
 				return ec.fieldContext_BuyerPersonalInfo_phoneNumber(ctx, field)
 			case "ein":
 				return ec.fieldContext_BuyerPersonalInfo_ein(ctx, field)
-			case "ss":
-				return ec.fieldContext_BuyerPersonalInfo_ss(ctx, field)
 			case "role":
 				return ec.fieldContext_BuyerPersonalInfo_role(ctx, field)
 			case "image":
@@ -12883,50 +12859,6 @@ func (ec *executionContext) fieldContext_BuyerPersonalInfo_ein(_ context.Context
 	return fc, nil
 }
 
-func (ec *executionContext) _BuyerPersonalInfo_ss(ctx context.Context, field graphql.CollectedField, obj *model.BuyerPersonalInfo) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_BuyerPersonalInfo_ss(ctx, field)
-	if err != nil {
-		return graphql.Null
-	}
-	ctx = graphql.WithFieldContext(ctx, fc)
-	defer func() {
-		if r := recover(); r != nil {
-			ec.Error(ctx, ec.Recover(ctx, r))
-			ret = graphql.Null
-		}
-	}()
-	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
-		ctx = rctx // use context from middleware stack in children
-		return obj.Ss, nil
-	})
-	if err != nil {
-		ec.Error(ctx, err)
-		return graphql.Null
-	}
-	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
-		return graphql.Null
-	}
-	res := resTmp.(string)
-	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
-}
-
-func (ec *executionContext) fieldContext_BuyerPersonalInfo_ss(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "BuyerPersonalInfo",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
 func (ec *executionContext) _BuyerPersonalInfo_role(ctx context.Context, field graphql.CollectedField, obj *model.BuyerPersonalInfo) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_BuyerPersonalInfo_role(ctx, field)
 	if err != nil {
@@ -13275,50 +13207,6 @@ func (ec *executionContext) _BuyerPersonalInfoData_ein(ctx context.Context, fiel
 }
 
 func (ec *executionContext) fieldContext_BuyerPersonalInfoData_ein(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "BuyerPersonalInfoData",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type String does not have child fields")
-		},
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _BuyerPersonalInfoData_ss(ctx context.Context, field graphql.CollectedField, obj *model.BuyerPersonalInfoData) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_BuyerPersonalInfoData_ss(ctx, field)
-	if err != nil {
-		return graphql.Null
-	}
-	ctx = graphql.WithFieldContext(ctx, fc)
-	defer func() {
-		if r := recover(); r != nil {
-			ec.Error(ctx, ec.Recover(ctx, r))
-			ret = graphql.Null
-		}
-	}()
-	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
-		ctx = rctx // use context from middleware stack in children
-		return obj.Ss, nil
-	})
-	if err != nil {
-		ec.Error(ctx, err)
-		return graphql.Null
-	}
-	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
-		return graphql.Null
-	}
-	res := resTmp.(string)
-	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
-}
-
-func (ec *executionContext) fieldContext_BuyerPersonalInfoData_ss(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "BuyerPersonalInfoData",
 		Field:      field,
@@ -29532,7 +29420,7 @@ func (ec *executionContext) unmarshalInputBuyerPersonalInfoInput(ctx context.Con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"name", "email", "phoneNumber", "password", "ein", "ss", "role", "address"}
+	fieldsInOrder := [...]string{"name", "email", "phoneNumber", "password", "ein", "role", "address"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -29574,13 +29462,6 @@ func (ec *executionContext) unmarshalInputBuyerPersonalInfoInput(ctx context.Con
 				return it, err
 			}
 			it.Ein = data
-		case "ss":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ss"))
-			data, err := ec.unmarshalNString2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Ss = data
 		case "role":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("role"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -29932,7 +29813,7 @@ func (ec *executionContext) unmarshalInputEditBuyerPersonalInfoInput(ctx context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"name", "phoneNumber", "ein", "ss", "role", "address", "oldImageUrl", "newImageFile"}
+	fieldsInOrder := [...]string{"name", "phoneNumber", "ein", "role", "address", "oldImageUrl", "newImageFile"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -29960,13 +29841,6 @@ func (ec *executionContext) unmarshalInputEditBuyerPersonalInfoInput(ctx context
 				return it, err
 			}
 			it.Ein = data
-		case "ss":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ss"))
-			data, err := ec.unmarshalNString2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Ss = data
 		case "role":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("role"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -32352,11 +32226,6 @@ func (ec *executionContext) _BuyerPersonalInfo(ctx context.Context, sel ast.Sele
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "ss":
-			out.Values[i] = ec._BuyerPersonalInfo_ss(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "role":
 			out.Values[i] = ec._BuyerPersonalInfo_role(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -32428,11 +32297,6 @@ func (ec *executionContext) _BuyerPersonalInfoData(ctx context.Context, sel ast.
 			}
 		case "ein":
 			out.Values[i] = ec._BuyerPersonalInfoData_ein(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "ss":
-			out.Values[i] = ec._BuyerPersonalInfoData_ss(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

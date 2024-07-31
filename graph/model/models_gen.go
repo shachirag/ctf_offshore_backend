@@ -249,7 +249,6 @@ type BuyerPersonalInfo struct {
 	Address     string       `json:"address"`
 	PhoneNumber *PhoneNumber `json:"phoneNumber"`
 	Ein         string       `json:"ein"`
-	Ss          string       `json:"ss"`
 	Role        string       `json:"role"`
 	Image       string       `json:"image"`
 }
@@ -261,7 +260,6 @@ type BuyerPersonalInfoData struct {
 	PhoneNumber *PhoneNumber `json:"phoneNumber"`
 	Address     string       `json:"address"`
 	Ein         string       `json:"ein"`
-	Ss          string       `json:"ss"`
 	Role        string       `json:"role"`
 	AddedOn     string       `json:"addedOn"`
 }
@@ -272,7 +270,6 @@ type BuyerPersonalInfoInput struct {
 	PhoneNumber *PhoneNumberInput `json:"phoneNumber"`
 	Password    string            `json:"password"`
 	Ein         string            `json:"ein"`
-	Ss          string            `json:"ss"`
 	Role        string            `json:"role"`
 	Address     string            `json:"address"`
 }
@@ -425,7 +422,6 @@ type EditBuyerPersonalInfoInput struct {
 	Name         string            `json:"name"`
 	PhoneNumber  *PhoneNumberInput `json:"phoneNumber"`
 	Ein          string            `json:"ein"`
-	Ss           string            `json:"ss"`
 	Role         string            `json:"role"`
 	Address      string            `json:"address"`
 	OldImageURL  string            `json:"oldImageUrl"`
