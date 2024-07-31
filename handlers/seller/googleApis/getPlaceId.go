@@ -31,7 +31,7 @@ func GetPlaceId(ctx context.Context, input string) ([]*model.Prediction, error) 
 	input = strings.ReplaceAll(input, " ", "")
 
 	apiKey := os.Getenv("GOOGLE_API_KEY")
-	apiURL := fmt.Sprintf("https://maps.googleapis.com/maps/api/place/autocomplete/json?types=locality|administrative_area_level_1|country|postal_code&input=%s&key=%s", input, apiKey)
+	apiURL := fmt.Sprintf("https://maps.googleapis.com/maps/api/place/autocomplete/json?input=%s&key=%s", input, apiKey)
 
 	response, err := http.Get(apiURL)
 	if err != nil {
