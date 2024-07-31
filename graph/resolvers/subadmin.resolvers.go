@@ -8,7 +8,6 @@ import (
 	"context"
 	"ctfOffShore/graph/model"
 	"ctfOffShore/handlers/admin/subadmin"
-	"fmt"
 )
 
 // AddSubadmin is the resolver for the addSubadmin field.
@@ -22,7 +21,11 @@ func (r *mutationResolver) AddSubadmin(ctx context.Context, input model.AddSubad
 
 // EditSubadmin is the resolver for the editSubadmin field.
 func (r *mutationResolver) EditSubadmin(ctx context.Context, id string, input model.EditSubadminRequestInput) (*model.Response, error) {
-	panic(fmt.Errorf("not implemented: EditSubadmin - editSubadmin"))
+	payload, err := subadmin.EditSubadmin(ctx, r.DB, id,input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
 }
 
 // DeleteSubadmin is the resolver for the deleteSubadmin field.
