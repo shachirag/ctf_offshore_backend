@@ -13,12 +13,10 @@ var (
 	subject3 = aws.String("Seller Request")
 )
 
-func SendSellerRequestEmail(sesClient *ses.Client, to string, adminName string, sellerName string, sellerEmail string, businessName string, location string) (*ses.SendEmailOutput, error) {
+func SendSellerRequestEmail(sesClient *ses.Client, to []string, adminName string, sellerName string, sellerEmail string, businessName string, location string) (*ses.SendEmailOutput, error) {
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
-			ToAddresses: []string{
-				to,
-			},
+			ToAddresses: to,
 		},
 		Message: &types.Message{
 			Body: &types.Body{

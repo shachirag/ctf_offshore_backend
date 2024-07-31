@@ -106,7 +106,7 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 	}
 
 	var admins []entity.AdminEntity
-	cursor, err := db.GetCollection("admin").Find(ctx, bson.M{"role": "admin"})
+	cursor, err := db.GetCollection("admin").Find(ctx, bson.M{"isDeleted": false})
 	if err != nil {
 		return nil, gqlerror.Errorf("failed to get admin")
 	}
@@ -114,11 +114,17 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		return nil, gqlerror.Errorf("Internal Server Error")
 	}
 
-	for _, admin := range admins {
-		_, err = utils.SendCatchOfTheDayEmail(sesClient, admin.Email, admin.FirstName+" "+admin.LastName, sellerData.SignUpInfo.Name, fishInventory.SpeciesName, data.TotalWeight, data.Location, time.Now().UTC().Format("01/02/2006 15:04:05"))
-		if err != nil {
-			return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
-		}
+	adminEmails := make([]string, len(admins))
+	for i, admin := range admins {
+		adminEmails[i] = admin.Email
+	}
+
+	localTime := time.Now().Local()
+	formattedDate := localTime.Format("01/02/2006 15:04:05")
+
+	_, err = utils.SendCatchOfTheDayEmail(sesClient, adminEmails, "Admin", sellerData.SignUpInfo.Name, fishInventory.SpeciesName, data.TotalWeight, data.Location, formattedDate)
+	if err != nil {
+		return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
 	}
 
 	return &model.Response{
