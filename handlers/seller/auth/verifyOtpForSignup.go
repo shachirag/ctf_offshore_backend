@@ -145,9 +145,12 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, sesClient *s
 		return nil, gqlerror.Errorf("Failed to insert seller")
 	}
 
-	var admin entity.AdminEntity
-	err = db.GetCollection("admin").FindOne(ctx, bson.M{}).Decode(&admin)
+	var admins []entity.AdminEntity
+	cursor, err := db.GetCollection("admin").Find(ctx, bson.M{"role": "admin"})
 	if err != nil {
+		return nil, gqlerror.Errorf("failed to get admin")
+	}
+	if err = cursor.All(ctx, &admins); err != nil {
 		return nil, gqlerror.Errorf("Internal Server Error")
 	}
 
@@ -157,9 +160,11 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, sesClient *s
 		companyName = *data.CompanyInfoReq.Name
 	}
 
-	_, err = utils.SendSellerRequestEmail(sesClient, admin.Email, admin.FirstName+" "+admin.LastName, companyName, smallEmail, *data.CompanyInfoReq.Name, data.PersonalInfoReq.Address)
-	if err != nil {
-		return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
+	for _, admin := range admins {
+		_, err = utils.SendSellerRequestEmail(sesClient, admin.Email, admin.FirstName+" "+admin.LastName, data.SignUpInfoReq.Name, smallEmail, companyName, data.PersonalInfoReq.Address)
+		if err != nil {
+			return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
+		}
 	}
 
 	_secret := os.Getenv("JWT_SECRET_KEY")
