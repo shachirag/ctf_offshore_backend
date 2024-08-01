@@ -14,6 +14,7 @@ import (
 )
 
 func AddToCart(ctx context.Context, db *database.DB, data model.AddToCartRequestInput) (*model.Response, error) {
+	
 	var (
 		cartColl = db.GetCollection("cart")
 		cart     entity.CartEntity
@@ -38,6 +39,20 @@ func AddToCart(ctx context.Context, db *database.DB, data model.AddToCartRequest
 	fishObjID, err := primitive.ObjectIDFromHex(data.FishID)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid buyer Id")
+	}
+
+	filter := bson.M{
+		"catchId": catchObjID,
+		"buyerId": buyerData.Id,
+	}
+
+	count, err := cartColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to check cart data")
+	}
+
+	if count > 0 {
+		return nil, gqlerror.Errorf("This catch already in cart")
 	}
 
 	id := primitive.NewObjectID()
