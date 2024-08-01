@@ -65,7 +65,9 @@ func main() {
 		)
 
 		if authRequiredOperations[opName] {
-			middleware.ValidateJWT(srv).ServeHTTP(w, r)
+			jwtValidatedHandler := middleware.ValidateJWT(srv)
+			handler := middleware.SubadminDeletedMiddleware(db, jwtValidatedHandler)
+			handler.ServeHTTP(w, r)
 		} else {
 			srv.ServeHTTP(w, r)
 		}

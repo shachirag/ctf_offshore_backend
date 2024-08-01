@@ -49,6 +49,8 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		return nil, gqlerror.Errorf("Failed to covert date")
 	}
 
+	dateTimeUtc := dateTime.UTC()
+
 	id := primitive.NewObjectID()
 
 	longitude, err := strconv.ParseFloat(data.Longitude, 64)
@@ -70,7 +72,7 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		},
 		PricePerLbs: data.PricePerLbs,
 		Story:       data.Story,
-		DateTime:    dateTime,
+		DateTime:    dateTimeUtc,
 		Species: entity.Species{
 			ID:   fishObjID,
 			Name: fishInventory.SpeciesName,
