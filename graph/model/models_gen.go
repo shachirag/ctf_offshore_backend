@@ -388,8 +388,8 @@ type CompanyInfoData struct {
 	Species              []string `json:"species"`
 	Ein                  string   `json:"ein"`
 	State                string   `json:"state"`
-	StateLicenseNumber   string   `json:"stateLicenseNumber"`
-	FederalLicenseNumber string   `json:"federalLicenseNumber"`
+	StateLicenseNumber   *string  `json:"stateLicenseNumber,omitempty"`
+	FederalLicenseNumber *string  `json:"federalLicenseNumber,omitempty"`
 }
 
 type CompanyInfoInput struct {
@@ -397,8 +397,8 @@ type CompanyInfoInput struct {
 	Website              *string         `json:"website,omitempty"`
 	State                string          `json:"state"`
 	Ein                  string          `json:"ein"`
-	StateLicenseNumber   string          `json:"stateLicenseNumber"`
-	FederalLicenseNumber string          `json:"federalLicenseNumber"`
+	StateLicenseNumber   *string         `json:"stateLicenseNumber,omitempty"`
+	FederalLicenseNumber *string         `json:"federalLicenseNumber,omitempty"`
 	Species              string          `json:"species"`
 	Logo                 *graphql.Upload `json:"logo,omitempty"`
 }
@@ -433,8 +433,8 @@ type EditCompanyInfo struct {
 	Website              *string         `json:"website,omitempty"`
 	State                string          `json:"state"`
 	Ein                  string          `json:"ein"`
-	StateLicenseNumber   string          `json:"stateLicenseNumber"`
-	FederalLicenseNumber string          `json:"federalLicenseNumber"`
+	StateLicenseNumber   *string         `json:"stateLicenseNumber,omitempty"`
+	FederalLicenseNumber *string         `json:"federalLicenseNumber,omitempty"`
 	Species              []string        `json:"species"`
 	OldLogoURL           string          `json:"oldLogoUrl"`
 	NewLogoFile          *graphql.Upload `json:"newLogoFile,omitempty"`
@@ -560,8 +560,8 @@ type LoginCompanyInfo struct {
 	Website              *string  `json:"website,omitempty"`
 	State                string   `json:"state"`
 	Ein                  string   `json:"ein"`
-	StateLicenseNumber   string   `json:"stateLicenseNumber"`
-	FederalLicenseNumber string   `json:"federalLicenseNumber"`
+	StateLicenseNumber   *string  `json:"stateLicenseNumber,omitempty"`
+	FederalLicenseNumber *string  `json:"federalLicenseNumber,omitempty"`
 	Species              []string `json:"species"`
 	Logo                 *string  `json:"logo,omitempty"`
 }

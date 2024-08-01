@@ -6,6 +6,7 @@ import (
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
 	"math"
+	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -61,7 +62,7 @@ func GetSubadmins(ctx context.Context, db *database.DB, page int, limit int, sea
 			LastName:  subadmin.LastName,
 			Email:     subadmin.Email,
 			Image:     subadmin.Image,
-			CreatedAt: subadmin.CreatedAt.Format("01/02/2006 15:04"),
+			CreatedAt: subadmin.CreatedAt.Format(time.RFC3339),
 		}
 
 		subadmins = append(subadmins, &subadminRes)

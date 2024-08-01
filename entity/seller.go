@@ -37,8 +37,8 @@ type CompanyInfo struct {
 	Website              *string  `json:"website,omitempty" bson:"website,omitempty"`
 	Species              []string `json:"species" bson:"species"`
 	State                string   `json:"state" bson:"state"`
-	StateLicenseNumber   string   `json:"stateLicenseNumber" bson:"stateLicenseNumber"`
-	FederalLicenseNumber string   `json:"federalLicenseNumber" bson:"federalLicenseNumber"`
+	StateLicenseNumber   *string  `json:"stateLicenseNumber,omitempty" bson:"stateLicenseNumber,omitempty"`
+	FederalLicenseNumber *string  `json:"federalLicenseNumber,omitempty" bson:"federalLicenseNumber,omitempty"`
 	EIN                  string   `json:"ein" bson:"ein"`
 	Logo                 *string  `json:"logo,omitempty" bson:"logo,omitempty"`
 }

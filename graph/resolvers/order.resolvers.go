@@ -12,7 +12,7 @@ import (
 
 // AddOrder is the resolver for the addOrder field.
 func (r *mutationResolver) AddOrder(ctx context.Context, input model.OrderRequestInput) (*model.OrderResponse, error) {
-	payload, err := order.AddOrder(ctx, r.DB, input)
+	payload, err := order.AddOrder(ctx, r.DB, r.SESClient, input)
 	if err != nil {
 		return nil, err
 	}

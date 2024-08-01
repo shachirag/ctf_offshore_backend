@@ -8,13 +8,14 @@ import (
 	"ctfOffShore/utils"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/service/ses"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-func CatchChangeStatus(ctx context.Context, db *database.DB, sellerId string, status string) (*model.Response, error) {
+func CatchChangeStatus(ctx context.Context, db *database.DB, sesClient *ses.Client, sellerId string, status string) (*model.Response, error) {
 	var (
 		catchColl = db.GetCollection("catch")
 		catch     entity.CatchEntity
@@ -35,6 +36,16 @@ func CatchChangeStatus(ctx context.Context, db *database.DB, sellerId string, st
 	err = db.GetCollection("catch").FindOne(ctx, filter).Decode(&catch)
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while fetching the catch.")
+	}
+
+	sellerFilter := bson.M{
+		"_id": catch.SellerID,
+	}
+
+	var seller entity.SellerEntity
+	err = db.GetCollection("seller").FindOne(ctx, sellerFilter).Decode(&seller)
+	if err != nil {
+		return nil, gqlerror.Errorf("Internal server error while fetching the seller.")
 	}
 
 	update := bson.M{
@@ -85,6 +96,18 @@ func CatchChangeStatus(ctx context.Context, db *database.DB, sellerId string, st
 		}
 
 		return nil, nil
+	}
+
+	if status == "approved" {
+		_, err = utils.SendAcceptedCatchEmail(sesClient, seller.SignUpInfo.Email, seller.SignUpInfo.Name, catch.DateTime.Format("01/02/2006"), catch.Species.Name, catch.Location.Address, catch.TotalWeight)
+		if err != nil {
+			return nil, gqlerror.Errorf("Error sending approval email: " + err.Error())
+		}
+	} else if status == "rejected" {
+		_, err = utils.SendRejectedCatchEmail(sesClient, seller.SignUpInfo.Email, seller.SignUpInfo.Name, catch.DateTime.Format("01/02/2006"), catch.Species.Name, catch.Location.Address, catch.TotalWeight)
+		if err != nil {
+			return nil, gqlerror.Errorf("Error sending rejection email: " + err.Error())
+		}
 	}
 
 	_, err = session.WithTransaction(ctx, callback)

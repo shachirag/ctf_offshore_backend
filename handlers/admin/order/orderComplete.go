@@ -8,13 +8,14 @@ import (
 	"ctfOffShore/utils"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/service/ses"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-func CompleteOrder(ctx context.Context, db *database.DB, orderId string, status string) (*model.Response, error) {
+func CompleteOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, orderId string, status string) (*model.Response, error) {
 	var (
 		orderColl = db.GetCollection("order")
 		order     entity.OrderEntity
@@ -40,6 +41,25 @@ func CompleteOrder(ctx context.Context, db *database.DB, orderId string, status 
 		return nil, gqlerror.Errorf("Internal server error while fetching the order.")
 	}
 
+	buyerFilter := bson.M{
+		"_id": order.Buyer.Id,
+	}
+
+	var buyer entity.BuyerEntity
+	err = db.GetCollection("buyer").FindOne(ctx, buyerFilter).Decode(&buyer)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, gqlerror.Errorf("No buyer found")
+		}
+		return nil, gqlerror.Errorf("Internal server error while fetching the buyer.")
+	}
+
+	var productsNames []string
+
+	for _, order := range order.Items {
+		productsNames = append(productsNames, order.Name)
+	}
+
 	update := bson.M{
 		"$set": bson.M{
 			"completedBy.id":   adminData.Id,
@@ -57,6 +77,11 @@ func CompleteOrder(ctx context.Context, db *database.DB, orderId string, status 
 
 	if updateRes.MatchedCount == 0 {
 		return nil, gqlerror.Errorf("No order found")
+	}
+
+	_, err = utils.SendOrderDeliveryEmail(sesClient, buyer.PersonalInfo.Email, buyer.PersonalInfo.Name, order.OrderId, order.DeliveryDate.Format("01/02/2006"), order.DeliveryTime, productsNames)
+	if err != nil {
+		return nil, gqlerror.Errorf("Error sending order placed email: " + err.Error())
 	}
 
 	return &model.Response{

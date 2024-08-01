@@ -4686,8 +4686,8 @@ type CompanyInfoData {
   species: [String!]!
   ein: String!
   state: String!
-  stateLicenseNumber: String!
-  federalLicenseNumber: String!
+  stateLicenseNumber: String
+  federalLicenseNumber: String
 }
 `, BuiltIn: false},
 	{Name: "../schema/admin/subadmin.graphqls", Input: `extend type Mutation {
@@ -5177,8 +5177,8 @@ input CompanyInfoInput {
   website: String
   state: String!
   ein: String!
-  stateLicenseNumber: String!
-  federalLicenseNumber: String!
+  stateLicenseNumber: String
+  federalLicenseNumber: String
   species: String!
   logo: Upload
 }
@@ -5206,8 +5206,8 @@ input EditCompanyInfo {
   website: String
   state: String!
   ein: String!
-  stateLicenseNumber: String!
-  federalLicenseNumber: String!
+  stateLicenseNumber: String
+  federalLicenseNumber: String
   species: [String!]!
   oldLogoUrl: String!
   newLogoFile: Upload
@@ -5230,8 +5230,8 @@ type LoginCompanyInfo {
   website: String
   state: String!
   ein: String!
-  stateLicenseNumber: String!
-  federalLicenseNumber: String!
+  stateLicenseNumber: String
+  federalLicenseNumber: String
   species: [String!]!
   logo: String
 }
@@ -16027,14 +16027,11 @@ func (ec *executionContext) _CompanyInfoData_stateLicenseNumber(ctx context.Cont
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(string)
+	res := resTmp.(*string)
 	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_CompanyInfoData_stateLicenseNumber(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -16071,14 +16068,11 @@ func (ec *executionContext) _CompanyInfoData_federalLicenseNumber(ctx context.Co
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(string)
+	res := resTmp.(*string)
 	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_CompanyInfoData_federalLicenseNumber(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -18408,14 +18402,11 @@ func (ec *executionContext) _LoginCompanyInfo_stateLicenseNumber(ctx context.Con
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(string)
+	res := resTmp.(*string)
 	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_LoginCompanyInfo_stateLicenseNumber(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -18452,14 +18443,11 @@ func (ec *executionContext) _LoginCompanyInfo_federalLicenseNumber(ctx context.C
 		return graphql.Null
 	}
 	if resTmp == nil {
-		if !graphql.HasFieldError(ctx, fc) {
-			ec.Errorf(ctx, "must not be null")
-		}
 		return graphql.Null
 	}
-	res := resTmp.(string)
+	res := resTmp.(*string)
 	fc.Result = res
-	return ec.marshalNString2string(ctx, field.Selections, res)
+	return ec.marshalOString2ᚖstring(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_LoginCompanyInfo_federalLicenseNumber(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -29705,14 +29693,14 @@ func (ec *executionContext) unmarshalInputCompanyInfoInput(ctx context.Context, 
 			it.Ein = data
 		case "stateLicenseNumber":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("stateLicenseNumber"))
-			data, err := ec.unmarshalNString2string(ctx, v)
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.StateLicenseNumber = data
 		case "federalLicenseNumber":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("federalLicenseNumber"))
-			data, err := ec.unmarshalNString2string(ctx, v)
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -29919,14 +29907,14 @@ func (ec *executionContext) unmarshalInputEditCompanyInfo(ctx context.Context, o
 			it.Ein = data
 		case "stateLicenseNumber":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("stateLicenseNumber"))
-			data, err := ec.unmarshalNString2string(ctx, v)
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.StateLicenseNumber = data
 		case "federalLicenseNumber":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("federalLicenseNumber"))
-			data, err := ec.unmarshalNString2string(ctx, v)
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -32937,14 +32925,8 @@ func (ec *executionContext) _CompanyInfoData(ctx context.Context, sel ast.Select
 			}
 		case "stateLicenseNumber":
 			out.Values[i] = ec._CompanyInfoData_stateLicenseNumber(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "federalLicenseNumber":
 			out.Values[i] = ec._CompanyInfoData_federalLicenseNumber(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -33538,14 +33520,8 @@ func (ec *executionContext) _LoginCompanyInfo(ctx context.Context, sel ast.Selec
 			}
 		case "stateLicenseNumber":
 			out.Values[i] = ec._LoginCompanyInfo_stateLicenseNumber(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "federalLicenseNumber":
 			out.Values[i] = ec._LoginCompanyInfo_federalLicenseNumber(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
 		case "species":
 			out.Values[i] = ec._LoginCompanyInfo_species(ctx, field, obj)
 			if out.Values[i] == graphql.Null {

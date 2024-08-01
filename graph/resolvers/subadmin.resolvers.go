@@ -21,7 +21,7 @@ func (r *mutationResolver) AddSubadmin(ctx context.Context, input model.AddSubad
 
 // EditSubadmin is the resolver for the editSubadmin field.
 func (r *mutationResolver) EditSubadmin(ctx context.Context, id string, input model.EditSubadminRequestInput) (*model.Response, error) {
-	payload, err := subadmin.EditSubadmin(ctx, r.DB, id,input)
+	payload, err := subadmin.EditSubadmin(ctx, r.DB, id, input)
 	if err != nil {
 		return nil, err
 	}

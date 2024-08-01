@@ -21,7 +21,7 @@ func (r *queryResolver) GetAdminCatches(ctx context.Context, page int, limit int
 
 // CatchChangeStatus is the resolver for the catchChangeStatus field.
 func (r *queryResolver) CatchChangeStatus(ctx context.Context, id string, status string) (*model.Response, error) {
-	payload, err := catches.CatchChangeStatus(ctx, r.DB, id, status)
+	payload, err := catches.CatchChangeStatus(ctx, r.DB, r.SESClient, id, status)
 	if err != nil {
 		return nil, err
 	}

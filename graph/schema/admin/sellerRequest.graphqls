@@ -42,6 +42,6 @@ type CompanyInfoData {
   species: [String!]!
   ein: String!
   state: String!
-  stateLicenseNumber: String!
-  federalLicenseNumber: String!
+  stateLicenseNumber: String
+  federalLicenseNumber: String
 }

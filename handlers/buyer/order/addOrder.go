@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aws/aws-sdk-go-v2/service/ses"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -17,7 +18,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
-func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput) (*model.OrderResponse, error) {
+func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data model.OrderRequestInput) (*model.OrderResponse, error) {
 	var (
 		orderColl = db.GetCollection("order")
 		order     entity.OrderEntity
@@ -113,6 +114,8 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 
 	var orderPrice float64
 	var items []entity.Item
+	var productNames []string
+	var itemQuantites []float64
 	for i, fishInventory := range fishInventories {
 		catch := catches[i]
 		price := fishInventory.BuyerPrice * catch.TotalWeight
@@ -126,7 +129,8 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 			PricePerLbs: fishInventory.BuyerPrice,
 			Weight:      catch.TotalWeight,
 		}
-
+		itemQuantites = append(itemQuantites, catch.TotalWeight)
+		productNames = append(productNames, fishInventory.SpeciesName)
 		items = append(items, item)
 		orderPrice += item.Price
 	}
@@ -208,6 +212,11 @@ func AddOrder(ctx context.Context, db *database.DB, data model.OrderRequestInput
 	_, err = session.WithTransaction(ctx, callback)
 	if err != nil {
 		return nil, gqlerror.Errorf("Transaction failed: %v", err)
+	}
+
+	_, err = utils.SendOrderPlacedEmail(sesClient, buyerData.PersonalInfo.Email, buyerData.PersonalInfo.Name, orderId, orderPrice, deliveryDate.Format("01/02/2006"), data.DelieveryTime, productNames, itemQuantites)
+	if err != nil {
+		return nil, gqlerror.Errorf("Error sending order placed email: " + err.Error())
 	}
 
 	return &model.OrderResponse{

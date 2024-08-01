@@ -82,8 +82,8 @@ input CompanyInfoInput {
   website: String
   state: String!
   ein: String!
-  stateLicenseNumber: String!
-  federalLicenseNumber: String!
+  stateLicenseNumber: String
+  federalLicenseNumber: String
   species: String!
   logo: Upload
 }
@@ -111,8 +111,8 @@ input EditCompanyInfo {
   website: String
   state: String!
   ein: String!
-  stateLicenseNumber: String!
-  federalLicenseNumber: String!
+  stateLicenseNumber: String
+  federalLicenseNumber: String
   species: [String!]!
   oldLogoUrl: String!
   newLogoFile: Upload
@@ -135,8 +135,8 @@ type LoginCompanyInfo {
   website: String
   state: String!
   ein: String!
-  stateLicenseNumber: String!
-  federalLicenseNumber: String!
+  stateLicenseNumber: String
+  federalLicenseNumber: String
   species: [String!]!
   logo: String
 }

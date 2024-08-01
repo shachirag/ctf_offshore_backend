@@ -5,6 +5,7 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
+	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -36,6 +37,6 @@ func GetSubadmin(ctx context.Context, db *database.DB, subadminId string) (*mode
 		LastName:  subadmin.LastName,
 		Email:     subadmin.Email,
 		Image:     subadmin.Image,
-		CreatedAt: subadmin.CreatedAt.Format("01/02/2006 15:04"),
+		CreatedAt: subadmin.CreatedAt.Format(time.RFC3339),
 	}, nil
 }
