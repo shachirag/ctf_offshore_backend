@@ -36,7 +36,7 @@ steps:
 
 - task: Docker@2
   inputs:
-    repository: '$(AWS_ECR_IMAGE_URI)'
+    repository: '$(AWS_ECR_IMAGE_URI_PROD)'
     command: 'build'
     Dockerfile: '$(System.DefaultWorkingDirectory)/Dockerfile'
     buildContext: '$(System.DefaultWorkingDirectory)'
@@ -48,7 +48,7 @@ steps:
     awsCredentials: 'CtfOffShore Ecr Access'
     regionName: us-east-1
     imageSource: 'imagename'
-    sourceImageName: $(AWS_ECR_IMAGE_URI)
+    sourceImageName: $(AWS_ECR_IMAGE_URI_PROD)
     sourceImageTag: $(Build.BuildId)
     pushTag: $(Build.BuildId)
-    repositoryName: $(AWS_ECR_REPOSITORY_NAME)
+    repositoryName: $(AWS_ECR_REPOSITORY_NAME_PROD)
