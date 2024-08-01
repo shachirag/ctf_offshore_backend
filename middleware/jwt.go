@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/golang-jwt/jwt/v4"
+	"log"
 )
 
 type ContextKey string
@@ -35,12 +36,14 @@ func ValidateJWT(next http.Handler) http.Handler {
 			return []byte(os.Getenv("JWT_SECRET_KEY")), nil
 		})
 		if err != nil || !token.Valid {
+			log.Printf("Token parsing error: %v", err)
 			http.Error(w, "Invalid token", http.StatusUnauthorized)
 			return
 		}
 
 		claims, ok := token.Claims.(jwt.MapClaims)
-		if !ok {
+		if !ok || !token.Valid {
+			log.Printf("Claims parsing error: claims=%v ok=%v", token.Claims, ok)
 			http.Error(w, "Failed to parse token claims", http.StatusUnauthorized)
 			return
 		}

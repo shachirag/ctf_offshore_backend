@@ -1,7 +1,9 @@
 package middleware
 
 import (
+	"errors"
 	"net/http"
+	"os"
 	"strings"
 
 	"ctfOffShore/database"
@@ -15,23 +17,56 @@ import (
 
 func SubadminDeletedMiddleware(db *database.DB, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		claims, ok := r.Context().Value(UserClaimsKey).(jwt.MapClaims)
-		if !ok {
+		authHeader := r.Header.Get("Authorization")
+		if authHeader == "" {
+			http.Error(w, "Authorization header is required", http.StatusUnauthorized)
+			return
+		}
+
+		tokenStr := strings.TrimPrefix(authHeader, "Bearer ")
+		if tokenStr == authHeader {
+			http.Error(w, "Bearer token is required", http.StatusUnauthorized)
+			return
+		}
+
+		token, err := jwt.Parse(tokenStr, func(token *jwt.Token) (interface{}, error) {
+			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+				return nil, errors.New("unexpected signing method")
+			}
+			return []byte(os.Getenv("JWT_SECRET_KEY")), nil
+		})
+		if err != nil || !token.Valid {
+			http.Error(w, "Invalid token", http.StatusUnauthorized)
+			return
+		}
+
+		claims, ok := token.Claims.(jwt.MapClaims)
+		if !ok || !token.Valid {
 			http.Error(w, "Failed to parse token claims", http.StatusUnauthorized)
 			return
 		}
 
-		uId := claims["Id"].(string)
-		userId, err := primitive.ObjectIDFromHex(uId)
+		aId, ok := claims["Id"].(string)
+		if !ok {
+			http.Error(w, "Invalid admin ID in token claims", http.StatusUnauthorized)
+			return
+		}
+
+		adminId, err := primitive.ObjectIDFromHex(aId)
 		if err != nil {
 			http.Error(w, "Invalid admin ID", http.StatusUnauthorized)
 			return
 		}
 
-		role := claims["role"].(string)
+		role, ok := claims["role"].(string)
+		if !ok {
+			http.Error(w, "Role not found in token claims", http.StatusUnauthorized)
+			return
+		}
+
 		if strings.ToLower(role) == "admin" {
 			adminDoc := entity.AdminEntity{}
-			filter := bson.M{"_id": userId}
+			filter := bson.M{"_id": adminId}
 			err = db.GetCollection("admin").FindOne(r.Context(), filter).Decode(&adminDoc)
 			if err != nil {
 				if err == mongo.ErrNoDocuments {
