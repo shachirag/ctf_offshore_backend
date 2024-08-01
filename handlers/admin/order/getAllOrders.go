@@ -14,7 +14,6 @@ import (
 )
 
 func GetAllOrders(ctx context.Context, db *database.DB, page int, limit int, status string) (*model.AdminOrdersPaginationResponse, error) {
-
 	if page < 1 {
 		page = 1
 	}
@@ -49,10 +48,10 @@ func GetAllOrders(ctx context.Context, db *database.DB, page int, limit int, sta
 			return nil, gqlerror.Errorf("Failed to decode orders")
 		}
 
-		orderPlaced := order.CreatedAt.Format("01/02/2006 15:04:05")
+		orderPlaced := order.CreatedAt.Format("")
 		orderCompleted := ""
 		if order.OrderCompleted != nil {
-			orderCompleted = order.OrderCompleted.Format("01/02/2006 15:04:05")
+			orderCompleted = order.OrderCompleted.Format("01/02/2006 15:04")
 		}
 
 		var totalOrderCount int

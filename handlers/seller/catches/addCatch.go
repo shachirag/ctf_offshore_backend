@@ -122,7 +122,7 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 	}
 
 	localTime := time.Now().Local()
-	formattedDate := localTime.Format("01/02/2006 15:04:05")
+	formattedDate := localTime.Format("01/02/2006 15:04")
 
 	_, err = utils.SendCatchOfTheDayEmail(sesClient, adminEmails, "Admin", sellerData.SignUpInfo.Name, fishInventory.SpeciesName, data.TotalWeight, data.Location, formattedDate)
 	if err != nil {

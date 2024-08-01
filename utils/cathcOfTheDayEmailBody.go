@@ -72,7 +72,7 @@ func CatchOfTheDayEmailBodyHtml(adminName string, sellerName string, fishSpecies
           <p>A new "Catch of the Day" has been submitted by a seller on CTF Offshore.</p>
           <p><b>Details of the Catch:</b></p>
           <p>
-            <ul>8.00 lbs
+            <ul>
               <li><b>Seller:</b> [Seller's Name]</li>
               <li><b>Species:</b> [Fish Species]</li>
               <li><b>Weight:</b> [Weight]&nbsp lbs</li>

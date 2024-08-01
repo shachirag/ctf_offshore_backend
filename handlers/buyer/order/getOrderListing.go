@@ -57,11 +57,11 @@ func GetBuyerOrders(ctx context.Context, db *database.DB, page int, limit int, s
 			return nil, gqlerror.Errorf("Failed to decode orders")
 		}
 
-		orderPlaced := order.CreatedAt.Format("01/02/2006 15:04:05")
+		orderPlaced := order.CreatedAt.Format("01/02/2006 15:04")
 
 		orderCompleted := ""
 		if order.OrderCompleted != nil {
-			orderCompleted = order.OrderCompleted.Format("01/02/2006 15:04:05")
+			orderCompleted = order.OrderCompleted.Format("01/02/2006 15:04")
 		}
 
 		var totalOrderCount int
