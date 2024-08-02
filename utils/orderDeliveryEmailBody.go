@@ -74,7 +74,7 @@ func CatchRejectedEmailBodyHtml(sellerName string, catchDate string, fishSpecies
             <ul>
               <li><b>Date:</b> [Catch Date]</li>
               <li><b>Species:</b> [Fish Species]</li>
-              <li><b>Weight:</b> [Weight]&nbsp lbs</li>
+              <li><b>Weight:</b> [Weight] lbs</li>
               <li><b>Location:</b> [Location]</li>
             </ul>
           </p>

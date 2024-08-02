@@ -75,7 +75,7 @@ func CatchOfTheDayEmailBodyHtml(adminName string, sellerName string, fishSpecies
             <ul>
               <li><b>Seller:</b> [Seller's Name]</li>
               <li><b>Species:</b> [Fish Species]</li>
-              <li><b>Weight:</b> [Weight]&nbsp lbs</li>
+              <li><b>Weight:</b> [Weight] lbs</li>
               <li><b>Location:</b> [Location]</li>
               <li><b>Date:</b> [Date]</li>
             </ul>
