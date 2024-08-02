@@ -103,6 +103,12 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		return nil, gqlerror.Errorf("Failed to decode fish inventory cursor")
 	}
 
+	fishInventoriesHashMap := map[primitive.ObjectID]*entity.FishInventoryEntity{}
+	for _, inventoryItem := range fishInventories {
+		inventry := inventoryItem
+		fishInventoriesHashMap[inventoryItem.Id] = &inventry
+	}
+
 	var catches []entity.CatchEntity
 	cursor, err = db.GetCollection("catch").Find(ctx, bson.M{"_id": bson.M{"$in": catchObjIDs}})
 	if err != nil {
@@ -116,8 +122,8 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 	var items []entity.Item
 	var productNames []string
 	var itemQuantites []float64
-	for i, fishInventory := range fishInventories {
-		catch := catches[i]
+	for _, catch := range catches {
+		fishInventory := fishInventoriesHashMap[catch.Species.ID]
 		price := fishInventory.BuyerPrice * catch.TotalWeight
 
 		item := entity.Item{
