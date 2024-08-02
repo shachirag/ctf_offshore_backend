@@ -84,16 +84,17 @@ func CatchChangeStatus(ctx context.Context, db *database.DB, sesClient *ses.Clie
 			return nil, gqlerror.Errorf("Internal server error while fetching the fish.")
 		}
 
-		fishUpdate := bson.M{
-			"$set": bson.M{
-				"quantityInStock": fish.QuantityInStock + catch.TotalWeight,
-			},
-		}
-
-		_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, fishFilter, fishUpdate)
-		if err != nil {
-			return nil, gqlerror.Errorf("Internal server error while fetching the fish.")
-		}
+		if status == "approved" {
+			fishUpdate := bson.M{
+				"$set": bson.M{
+					"quantityInStock": fish.QuantityInStock + catch.TotalWeight,
+				},
+			}
+			_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, fishFilter, fishUpdate)
+			if err != nil {
+				return nil, gqlerror.Errorf("Internal server error while fetching the fish.")
+			}
+		} 
 
 		return nil, nil
 	}

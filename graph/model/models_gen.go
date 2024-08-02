@@ -555,6 +555,11 @@ type ItemDetail struct {
 	Weight      float64 `json:"weight"`
 }
 
+type LocationInput struct {
+	Lat float64 `json:"lat"`
+	Lng float64 `json:"lng"`
+}
+
 type LoginCompanyInfo struct {
 	Name                 *string  `json:"name,omitempty"`
 	Website              *string  `json:"website,omitempty"`

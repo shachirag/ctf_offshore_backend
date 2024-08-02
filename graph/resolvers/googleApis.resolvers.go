@@ -28,6 +28,15 @@ func (r *queryResolver) GetPlaceDetails(ctx context.Context, placeID string) (*m
 	return payload, nil
 }
 
+// GetLocationByLatLng is the resolver for the getLocationByLatLng field.
+func (r *queryResolver) GetLocationByLatLng(ctx context.Context, input model.LocationInput) (*model.PlaceDetails, error) {
+	locationPayload, err := google.GetLocationByLatLng(ctx, input)
+	if err != nil {
+		return nil, err
+	}
+	return locationPayload, nil
+}
+
 // Query returns QueryResolver implementation.
 func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
 

@@ -595,6 +595,7 @@ type ComplexityRoot struct {
 		GetEarnings             func(childComplexity int) int
 		GetFishInventories      func(childComplexity int) int
 		GetFishInventory        func(childComplexity int, id string) int
+		GetLocationByLatLng     func(childComplexity int, input model.LocationInput) int
 		GetPlaceDetails         func(childComplexity int, placeID string) int
 		GetPlaceID              func(childComplexity int, input string) int
 		GetSellerCatches        func(childComplexity int, page int, limit int, search *string, sellerID string) int
@@ -723,6 +724,7 @@ type MutationResolver interface {
 type QueryResolver interface {
 	GetPlaceID(ctx context.Context, input string) ([]*model.Prediction, error)
 	GetPlaceDetails(ctx context.Context, placeID string) (*model.PlaceDetails, error)
+	GetLocationByLatLng(ctx context.Context, input model.LocationInput) (*model.PlaceDetails, error)
 	GetAdminBuyers(ctx context.Context, page int, limit int, search *string) (*model.AdminBuyersPaginationResponse, error)
 	GetAdminBuyerOrders(ctx context.Context, page int, limit int, status string, buyerID string) (*model.AdminBuyerOrdersPaginationResponse, error)
 	GetAdminBuyerDetail(ctx context.Context, id string) (*model.AdminBuyer, error)
@@ -3692,6 +3694,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Query.GetFishInventory(childComplexity, args["id"].(string)), true
 
+	case "Query.getLocationByLatLng":
+		if e.complexity.Query.GetLocationByLatLng == nil {
+			break
+		}
+
+		args, err := ec.field_Query_getLocationByLatLng_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.GetLocationByLatLng(childComplexity, args["input"].(model.LocationInput)), true
+
 	case "Query.getPlaceDetails":
 		if e.complexity.Query.GetPlaceDetails == nil {
 			break
@@ -4154,6 +4168,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputEditSubadminRequestInput,
 		ec.unmarshalInputFishInventoryRequestInput,
 		ec.unmarshalInputForgotPasswordRequestInput,
+		ec.unmarshalInputLocationInput,
 		ec.unmarshalInputLoginRequestInput,
 		ec.unmarshalInputOrderRequestInput,
 		ec.unmarshalInputPersonalInfoInput,
@@ -5081,6 +5096,12 @@ type Fishes {
 type Query {
   getPlaceId(input: String!): [Prediction!]!
   getPlaceDetails(placeId: String!): PlaceDetails!
+  getLocationByLatLng(input: LocationInput!): PlaceDetails!
+}
+
+input LocationInput {
+  lat: Float!
+  lng: Float!
 }
 
 type PlaceDetails {
@@ -6292,6 +6313,21 @@ func (ec *executionContext) field_Query_getFishInventory_args(ctx context.Contex
 		}
 	}
 	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_getLocationByLatLng_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 model.LocationInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg0, err = ec.unmarshalNLocationInput2ctfOffShoreᚋgraphᚋmodelᚐLocationInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg0
 	return args, nil
 }
 
@@ -22662,6 +22698,77 @@ func (ec *executionContext) fieldContext_Query_getPlaceDetails(ctx context.Conte
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_getLocationByLatLng(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_getLocationByLatLng(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().GetLocationByLatLng(rctx, fc.Args["input"].(model.LocationInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.PlaceDetails)
+	fc.Result = res
+	return ec.marshalNPlaceDetails2ᚖctfOffShoreᚋgraphᚋmodelᚐPlaceDetails(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_getLocationByLatLng(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "country":
+				return ec.fieldContext_PlaceDetails_country(ctx, field)
+			case "countryCode":
+				return ec.fieldContext_PlaceDetails_countryCode(ctx, field)
+			case "state":
+				return ec.fieldContext_PlaceDetails_state(ctx, field)
+			case "city":
+				return ec.fieldContext_PlaceDetails_city(ctx, field)
+			case "latitude":
+				return ec.fieldContext_PlaceDetails_latitude(ctx, field)
+			case "longitude":
+				return ec.fieldContext_PlaceDetails_longitude(ctx, field)
+			case "PinCode":
+				return ec.fieldContext_PlaceDetails_PinCode(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type PlaceDetails", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_getLocationByLatLng_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_getAdminBuyers(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Query_getAdminBuyers(ctx, field)
 	if err != nil {
@@ -30254,6 +30361,40 @@ func (ec *executionContext) unmarshalInputForgotPasswordRequestInput(ctx context
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputLocationInput(ctx context.Context, obj interface{}) (model.LocationInput, error) {
+	var it model.LocationInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"lat", "lng"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "lat":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("lat"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Lat = data
+		case "lng":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("lng"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Lng = data
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputLoginRequestInput(ctx context.Context, obj interface{}) (model.LoginRequestInput, error) {
 	var it model.LoginRequestInput
 	asMap := map[string]interface{}{}
@@ -34444,6 +34585,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "getLocationByLatLng":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_getLocationByLatLng(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "getAdminBuyers":
 			field := field
 
@@ -37538,6 +37701,11 @@ func (ec *executionContext) marshalNItemDetail2ᚖctfOffShoreᚋgraphᚋmodelᚐ
 		return graphql.Null
 	}
 	return ec._ItemDetail(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNLocationInput2ctfOffShoreᚋgraphᚋmodelᚐLocationInput(ctx context.Context, v interface{}) (model.LocationInput, error) {
+	res, err := ec.unmarshalInputLocationInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) marshalNLoginCompanyInfo2ᚖctfOffShoreᚋgraphᚋmodelᚐLoginCompanyInfo(ctx context.Context, sel ast.SelectionSet, v *model.LoginCompanyInfo) graphql.Marshaler {

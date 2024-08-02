@@ -81,7 +81,7 @@ func OrderPlacedEmailBodyHtml(buyerName string, orderNumber string, totalAmount 
             <ul>
               <li><b>Order Number:</b> [Order Number]</li>
               <li><b>Product(s):</b> [List of Products Ordered]</li>
-              <li><b>Total Amount:</b> [Total Amount]</li>
+              <li><b>Total Amount:</b> $[Total Amount]</li>
             </ul>
           </p>
           <p><b>Delivery Information:</b></p>

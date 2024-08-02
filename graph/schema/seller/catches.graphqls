@@ -7,7 +7,7 @@ input CatchRequestInput {
   totalWeight: Float!
   totalPrice: Float!
   pricePerLbs: Float!
-  location: String!
+  location: String
   latitude: String!
   longitude: String!
   tagNumber: String!

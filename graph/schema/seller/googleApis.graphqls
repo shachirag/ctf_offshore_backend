@@ -6,6 +6,12 @@ type Prediction {
 type Query {
   getPlaceId(input: String!): [Prediction!]!
   getPlaceDetails(placeId: String!): PlaceDetails!
+  getLocationByLatLng(input: LocationInput!): PlaceDetails!
+}
+
+input LocationInput {
+  lat: Float!
+  lng: Float!
 }
 
 type PlaceDetails {
