@@ -13,34 +13,40 @@ var (
 	subject2 = aws.String("Catch of the day")
 )
 
-func SendCatchOfTheDayEmail(sesClient *ses.Client, to []string, adminName string, sellerName string, fishSpecies string, weight float64, location string, adminLocalTimes map[string]string) (*ses.SendEmailOutput, error) {
-	input := &ses.SendEmailInput{
-		Destination: &types.Destination{
-			ToAddresses: to,
-		},
-		Message: &types.Message{
-			Body: &types.Body{
-				Html: &types.Content{
-					Data:    CatchOfTheDayEmailBodyHtml(adminName, sellerName, fishSpecies, weight, location, adminLocalTimes),
-					Charset: charSet,
+func SendCatchOfTheDayEmail(sesClient *ses.Client, to []string, adminName string, sellerName string, fishSpecies string, weight float64, location string, adminLocalTimes []string) (*ses.SendEmailOutput, error) {
+	inputs := make([]*ses.SendEmailInput, len(to))
+	for i, email := range to {
+		inputs[i] = &ses.SendEmailInput{
+			Destination: &types.Destination{
+				ToAddresses: []string{email},
+			},
+			Message: &types.Message{
+				Body: &types.Body{
+					Html: &types.Content{
+						Data:    CatchOfTheDayEmailBodyHtml(adminName, sellerName, fishSpecies, weight, location, adminLocalTimes[i]),
+						Charset: charSet,
+					},
+					Text: &types.Content{
+						Data:    CatchOfTheDayEmailBodyText(adminName),
+						Charset: charSet,
+					},
 				},
-				Text: &types.Content{
-					Data:    CatchOfTheDayEmailBodyText(adminName),
+				Subject: &types.Content{
+					Data:    subject2,
 					Charset: charSet,
 				},
 			},
-			Subject: &types.Content{
-				Data:    subject2,
-				Charset: charSet,
-			},
-		},
-		Source: aws.String(fmt.Sprintf("%s <%s>", senderName, senderEmail)),
+			Source: aws.String(fmt.Sprintf("%s <%s>", senderName, senderEmail)),
+		}
 	}
 
-	result, err := sesClient.SendEmail(context.Background(), input)
-	if err != nil {
-		fmt.Printf("Failed to send email to %s: %v\n", to, err)
-		return nil, err
+	for _, input := range inputs {
+		_, err := sesClient.SendEmail(context.Background(), input)
+		if err != nil {
+			fmt.Printf("Failed to send email: %v\n", err)
+			return nil, err
+		}
 	}
-	return result, nil
+
+	return nil, nil
 }

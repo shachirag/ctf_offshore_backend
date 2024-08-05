@@ -118,16 +118,15 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 
 	serverTime := time.Now().UTC()
 	adminEmails := make([]string, len(admins))
-	adminLocalTimes := make(map[string]string)
+	adminLocalTimes := make([]string, len(admins))
 	for i, admin := range admins {
 		adminEmails[i] = admin.Email
 		loc, err := time.LoadLocation(admin.TimeZone)
 		if err != nil {
-			fmt.Printf("Failed to load location for admin %s: %v\n", admin.Email, err)
-			adminLocalTimes[admin.Email] = serverTime.Format("01/02/2006 15:04") 
+			adminLocalTimes[i] = serverTime.Format("01/02/2006 15:04")
 		} else {
 			localTime := serverTime.In(loc)
-			adminLocalTimes[admin.Email] = localTime.Format("01/02/2006 15:04")
+			adminLocalTimes[i] = localTime.Format("01/02/2006 15:04")
 		}
 	}
 
