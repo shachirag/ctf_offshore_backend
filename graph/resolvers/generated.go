@@ -468,6 +468,7 @@ type ComplexityRoot struct {
 		Image     func(childComplexity int) int
 		LastName  func(childComplexity int) int
 		Role      func(childComplexity int) int
+		TimeZone  func(childComplexity int) int
 		Token     func(childComplexity int) int
 		UpdatedAt func(childComplexity int) int
 	}
@@ -566,7 +567,7 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		Admin                   func(childComplexity int) int
+		Admin                   func(childComplexity int, timeZone string) int
 		AdminBuyerOrderDetail   func(childComplexity int, id string) int
 		ApprovelStatus          func(childComplexity int) int
 		Buyer                   func(childComplexity int) int
@@ -737,7 +738,7 @@ type QueryResolver interface {
 	GetAllOrders(ctx context.Context, page int, limit int, status string) (*model.AdminOrdersPaginationResponse, error)
 	AdminBuyerOrderDetail(ctx context.Context, id string) (*model.AdminBuyerOrderDetail, error)
 	CompleteOrder(ctx context.Context, id string, status string) (*model.Response, error)
-	Admin(ctx context.Context) (*model.LoginResponse, error)
+	Admin(ctx context.Context, timeZone string) (*model.LoginResponse, error)
 	GetFishInventories(ctx context.Context) ([]*model.FishInventories, error)
 	GetFishInventory(ctx context.Context, id string) (*model.FishInventory, error)
 	GetCatcheByFish(ctx context.Context, page int, limit int, fishID string, search *string) (*model.CatchByFishPaginationResponse, error)
@@ -2747,6 +2748,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.LoginResponse.Role(childComplexity), true
 
+	case "LoginResponse.timeZone":
+		if e.complexity.LoginResponse.TimeZone == nil {
+			break
+		}
+
+		return e.complexity.LoginResponse.TimeZone(childComplexity), true
+
 	case "LoginResponse.token":
 		if e.complexity.LoginResponse.Token == nil {
 			break
@@ -3393,7 +3401,12 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			break
 		}
 
-		return e.complexity.Query.Admin(childComplexity), true
+		args, err := ec.field_Query_admin_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.Admin(childComplexity, args["timeZone"].(string)), true
 
 	case "Query.adminBuyerOrderDetail":
 		if e.complexity.Query.AdminBuyerOrderDetail == nil {
@@ -4492,7 +4505,7 @@ type AdminOrders {
 	{Name: "../schema/admin/auth.graphqls", Input: `scalar Upload
 
 extend type Query {
-  admin: LoginResponse!
+  admin(timeZone: String!): LoginResponse!
 }
 
 extend type Mutation {
@@ -4525,6 +4538,7 @@ type LoginResponse {
   lastName: String!
   email: String!
   image: String!
+  timeZone: String!
   createdAt: String!
   updatedAt: String!
   token: String!
@@ -5834,6 +5848,21 @@ func (ec *executionContext) field_Query_adminBuyerOrderDetail_args(ctx context.C
 		}
 	}
 	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_admin_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["timeZone"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("timeZone"))
+		arg0, err = ec.unmarshalNString2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["timeZone"] = arg0
 	return args, nil
 }
 
@@ -19043,6 +19072,50 @@ func (ec *executionContext) fieldContext_LoginResponse_image(_ context.Context, 
 	return fc, nil
 }
 
+func (ec *executionContext) _LoginResponse_timeZone(ctx context.Context, field graphql.CollectedField, obj *model.LoginResponse) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_LoginResponse_timeZone(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TimeZone, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_LoginResponse_timeZone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LoginResponse",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _LoginResponse_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.LoginResponse) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_LoginResponse_createdAt(ctx, field)
 	if err != nil {
@@ -19584,6 +19657,8 @@ func (ec *executionContext) fieldContext_Mutation_AdminLoginResponseogin(ctx con
 				return ec.fieldContext_LoginResponse_email(ctx, field)
 			case "image":
 				return ec.fieldContext_LoginResponse_image(ctx, field)
+			case "timeZone":
+				return ec.fieldContext_LoginResponse_timeZone(ctx, field)
 			case "createdAt":
 				return ec.fieldContext_LoginResponse_createdAt(ctx, field)
 			case "updatedAt":
@@ -23537,7 +23612,7 @@ func (ec *executionContext) _Query_admin(ctx context.Context, field graphql.Coll
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Query().Admin(rctx)
+		return ec.resolvers.Query().Admin(rctx, fc.Args["timeZone"].(string))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -23554,7 +23629,7 @@ func (ec *executionContext) _Query_admin(ctx context.Context, field graphql.Coll
 	return ec.marshalNLoginResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐLoginResponse(ctx, field.Selections, res)
 }
 
-func (ec *executionContext) fieldContext_Query_admin(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Query_admin(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
 		Field:      field,
@@ -23572,6 +23647,8 @@ func (ec *executionContext) fieldContext_Query_admin(_ context.Context, field gr
 				return ec.fieldContext_LoginResponse_email(ctx, field)
 			case "image":
 				return ec.fieldContext_LoginResponse_image(ctx, field)
+			case "timeZone":
+				return ec.fieldContext_LoginResponse_timeZone(ctx, field)
 			case "createdAt":
 				return ec.fieldContext_LoginResponse_createdAt(ctx, field)
 			case "updatedAt":
@@ -23583,6 +23660,17 @@ func (ec *executionContext) fieldContext_Query_admin(_ context.Context, field gr
 			}
 			return nil, fmt.Errorf("no field named %q was found under type LoginResponse", field.Name)
 		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_admin_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
 	}
 	return fc, nil
 }
@@ -33903,6 +33991,11 @@ func (ec *executionContext) _LoginResponse(ctx context.Context, sel ast.Selectio
 			}
 		case "image":
 			out.Values[i] = ec._LoginResponse_image(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "timeZone":
+			out.Values[i] = ec._LoginResponse_timeZone(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

@@ -590,6 +590,7 @@ type LoginResponse struct {
 	LastName  string `json:"lastName"`
 	Email     string `json:"email"`
 	Image     string `json:"image"`
+	TimeZone  string `json:"timeZone"`
 	CreatedAt string `json:"createdAt"`
 	UpdatedAt string `json:"updatedAt"`
 	Token     string `json:"token"`

@@ -14,6 +14,7 @@ type AdminEntity struct {
 	Password  string             `json:"password" bson:"password"`
 	Image     string             `json:"image" bson:"image"`
 	Role      string             `json:"role" bson:"role"`
+	TimeZone  string             `json:"timeZone" bson:"timeZone"`
 	IsDeleted bool               `json:"isDeleted" bson:"isDeleted"`
 	CreatedAt time.Time          `json:"cresatedAt" bson:"createdAt"`
 	UpdatedAt time.Time          `json:"updatedAt" bson:"updatedAt"`

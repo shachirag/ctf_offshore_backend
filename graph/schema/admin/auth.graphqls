@@ -1,7 +1,7 @@
 scalar Upload
 
 extend type Query {
-  admin: LoginResponse!
+  admin(timeZone: String!): LoginResponse!
 }
 
 extend type Mutation {
@@ -34,6 +34,7 @@ type LoginResponse {
   lastName: String!
   email: String!
   image: String!
+  timeZone: String!
   createdAt: String!
   updatedAt: String!
   token: String!

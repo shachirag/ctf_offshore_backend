@@ -74,8 +74,8 @@ func (r *mutationResolver) ResendOtp(ctx context.Context, input model.ResendOtpR
 }
 
 // Admin is the resolver for the admin field.
-func (r *queryResolver) Admin(ctx context.Context) (*model.LoginResponse, error) {
-	getAdminPayload, err := auth.GetAdminData(ctx, r.DB)
+func (r *queryResolver) Admin(ctx context.Context, timeZone string) (*model.LoginResponse, error) {
+	getAdminPayload, err := auth.GetAdminData(ctx, r.DB, timeZone)
 	if err != nil {
 		return nil, err
 	}

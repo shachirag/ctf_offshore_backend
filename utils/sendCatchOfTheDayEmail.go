@@ -13,7 +13,7 @@ var (
 	subject2 = aws.String("Catch of the day")
 )
 
-func SendCatchOfTheDayEmail(sesClient *ses.Client, to []string, adminName string, sellerName string, fishSpecies string, weight float64, location string, date string) (*ses.SendEmailOutput, error) {
+func SendCatchOfTheDayEmail(sesClient *ses.Client, to []string, adminName string, sellerName string, fishSpecies string, weight float64, location string, adminLocalTimes map[string]string) (*ses.SendEmailOutput, error) {
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
 			ToAddresses: to,
@@ -21,7 +21,7 @@ func SendCatchOfTheDayEmail(sesClient *ses.Client, to []string, adminName string
 		Message: &types.Message{
 			Body: &types.Body{
 				Html: &types.Content{
-					Data:    CatchOfTheDayEmailBodyHtml(adminName, sellerName, fishSpecies, weight, location, date),
+					Data:    CatchOfTheDayEmailBodyHtml(adminName, sellerName, fishSpecies, weight, location, adminLocalTimes),
 					Charset: charSet,
 				},
 				Text: &types.Content{

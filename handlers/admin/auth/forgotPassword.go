@@ -23,15 +23,6 @@ func ForgotPassword(ctx context.Context, db *database.DB, sesClient *ses.Client,
 		admin     entity.AdminEntity
 	)
 
-	// serverTime := time.Now().UTC()
-	// ist, err := time.LoadLocation("Asia/Kolkata")
-	// if err != nil {
-	// 	return nil, gqlerror.Errorf("Failed to load IST location: %s", err)
-	// }
-	// istTime := serverTime.In(ist)
-
-	// fmt.Println(istTime.Format("01/02/2006 15:04"))
-
 	smallEmail := strings.ToLower(input.Email)
 
 	filter := bson.M{

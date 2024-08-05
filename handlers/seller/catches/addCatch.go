@@ -116,22 +116,22 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		return nil, gqlerror.Errorf("Internal Server Error")
 	}
 
+	serverTime := time.Now().UTC()
 	adminEmails := make([]string, len(admins))
+	adminLocalTimes := make(map[string]string)
 	for i, admin := range admins {
 		adminEmails[i] = admin.Email
+		loc, err := time.LoadLocation(admin.TimeZone)
+		if err != nil {
+			fmt.Printf("Failed to load location for admin %s: %v\n", admin.Email, err)
+			adminLocalTimes[admin.Email] = serverTime.Format("01/02/2006 15:04") 
+		} else {
+			localTime := serverTime.In(loc)
+			adminLocalTimes[admin.Email] = localTime.Format("01/02/2006 15:04")
+		}
 	}
 
-	// serverTime := time.Now()
-	// formattedDate := serverTime.Format("01/02/2006 15:04")
-
-	serverTime := time.Now().UTC()
-	ist, err := time.LoadLocation("Asia/Kolkata")
-	if err != nil {
-		return nil, gqlerror.Errorf("Failed to load IST location: %s", err)
-	}
-	istTime := serverTime.In(ist)
-
-	_, err = utils.SendCatchOfTheDayEmail(sesClient, adminEmails, "Admin", sellerData.SignUpInfo.Name, fishInventory.SpeciesName, data.TotalWeight, data.Location, istTime.Format("01/02/2006 15:04"))
+	_, err = utils.SendCatchOfTheDayEmail(sesClient, adminEmails, "Admin", sellerData.SignUpInfo.Name, fishInventory.SpeciesName, data.TotalWeight, data.Location, adminLocalTimes)
 	if err != nil {
 		return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
 	}

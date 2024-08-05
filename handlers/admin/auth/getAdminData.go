@@ -13,7 +13,7 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-func GetAdminData(ctx context.Context, db *database.DB) (*model.LoginResponse, error) {
+func GetAdminData(ctx context.Context, db *database.DB, timeZone string) (*model.LoginResponse, error) {
 	var admin entity.AdminEntity
 
 	adminData, err := utils.ExtractAdminFromContext(ctx, db)
@@ -21,14 +21,29 @@ func GetAdminData(ctx context.Context, db *database.DB) (*model.LoginResponse, e
 		return nil, err
 	}
 
+	filter := bson.M{
+		"_id": adminData.Id,
+	}
+
 	adminColl := db.GetCollection("admin")
 
-	err = adminColl.FindOne(ctx, bson.M{"_id": adminData.Id}).Decode(&admin)
+	err = adminColl.FindOne(ctx, filter).Decode(&admin)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, gqlerror.Errorf("admin not Found")
 		}
 		return nil, gqlerror.Errorf("Failed to fetch admin")
+	}
+
+	update := bson.M{
+		"$set": bson.M{
+			"timeZone": timeZone,
+		},
+	}
+
+	_, err = adminColl.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to update timezone")
 	}
 
 	return &model.LoginResponse{
@@ -37,9 +52,10 @@ func GetAdminData(ctx context.Context, db *database.DB) (*model.LoginResponse, e
 		LastName:  admin.LastName,
 		Email:     admin.Email,
 		Image:     admin.Image,
-		Role:     admin.Role,
+		Role:      admin.Role,
 		CreatedAt: admin.CreatedAt.Format(time.DateTime),
 		UpdatedAt: admin.UpdatedAt.Format(time.DateTime),
 		Token:     "",
+		TimeZone:  timeZone,
 	}, nil
 }

@@ -22,7 +22,7 @@ Thanks,
 	return aws.String(s)
 }
 
-func CatchOfTheDayEmailBodyHtml(adminName string, sellerName string, fishSpecies string, weight float64, location string, date string) *string {
+func CatchOfTheDayEmailBodyHtml(adminName string, sellerName string, fishSpecies string, weight float64, location string, adminLocalTimes map[string]string) *string {
 	s := `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -102,12 +102,23 @@ func CatchOfTheDayEmailBodyHtml(adminName string, sellerName string, fishSpecies
   </body>
 </html>
 `
+	localTimesHtml := buildLocalTimesHtml(adminLocalTimes)
 	s = strings.ReplaceAll(s, "[Admin's Name]", adminName)
 	s = strings.ReplaceAll(s, "[Seller's Name]", sellerName)
 	s = strings.ReplaceAll(s, "[Fish Species]", fishSpecies)
 	s = strings.ReplaceAll(s, "[Weight]", fmt.Sprintf("%.2f", weight))
 	s = strings.ReplaceAll(s, "[Location]", location)
-	s = strings.ReplaceAll(s, "[Date]", date)
+	s = strings.ReplaceAll(s, "[Date]", adminLocalTimes[adminName]) // Assuming you pass the local time for each admin
+	s = strings.ReplaceAll(s, "%s", localTimesHtml)
+
 	str := aws.String(s)
 	return str
+}
+
+func buildLocalTimesHtml(adminLocalTimes map[string]string) string {
+	var builder strings.Builder
+	for adminEmail, localTime := range adminLocalTimes {
+		builder.WriteString(fmt.Sprintf("<li><b>%s:</b> %s</li>", adminEmail, localTime))
+	}
+	return builder.String()
 }

@@ -68,5 +68,6 @@ func LoginAdmin(ctx context.Context, db *database.DB, input model.LoginRequestIn
 		CreatedAt: admin.CreatedAt.Format(time.DateTime),
 		UpdatedAt: admin.UpdatedAt.Format(time.DateTime),
 		Token:     signedToken,
+		TimeZone:  admin.TimeZone,
 	}, nil
 }
