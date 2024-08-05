@@ -7,10 +7,10 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 )
 
-func CatchRejectedEmailBodyText(name string) *string {
-	s := fmt.Sprintf(`## Catch Update
+func OrderDeliveryEmailBodyText(name string) *string {
+	s := fmt.Sprintf(`## Order Update
 
-Catch details mentioned below.
+Order details mentioned below.
 
 <strong style="font-size: 130%%">%v</strong>
 
@@ -22,7 +22,17 @@ Thanks,
 	return aws.String(s)
 }
 
-func CatchRejectedEmailBodyHtml(sellerName string, catchDate string, fishSpecies string, location string, weight float64) *string {
+func OrderDeliveryEmailBodyHtml(buyerName string, orderNumber string, deliveryDate string, deliveryStartTime string, deliveryEndTime string, productsNames []string, itemQuantites []float64) *string {
+
+	var products []string
+	for i := range productsNames {
+		products = append(products, fmt.Sprintf("%s (%.1flbs)", productsNames[i], itemQuantites[i]))
+	}
+
+	productList := strings.Join(products, ", ")
+
+  deliveryTime := fmt.Sprintf("%s - %s", deliveryStartTime, deliveryEndTime)
+
 	s := `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -61,26 +71,26 @@ func CatchRejectedEmailBodyHtml(sellerName string, catchDate string, fishSpecies
     <table>
       <tr>
         <td style="border: none">
-          <h2 style="margin-bottom: 0">Catch Submission Update - CTF Offshore</h2>
+          <h2 style="margin-bottom: 0">Order Delivered - CTF Offshore</h2>
         </td>
       </tr>
       <tr>
         <td colspan="2" style="padding: 10px">
-          <p>Dear [Seller's Name],</p>
-          <p>Thank you for submitting your recent catch to CTF Offshore. After careful review, our admin team 
-            has determined that the submission does not meet our criteria for acceptance.</p>
-          <p><b>Catch Details:</b></p>
+          <p>Dear [Customer's Name],</p>
+          <p>We are pleased to inform you that your order has been successfully delivered!</p>
+          <p><b>Order Details:</b></p>
           <p>
             <ul>
-              <li><b>Date:</b> [Catch Date]</li>
-              <li><b>Species:</b> [Fish Species]</li>
-              <li><b>Weight:</b> [Weight] lbs</li>
-              <li><b>Location:</b> [Location]</li>
+              <li><b>Order Number:</b> [Order Number]</li>
+              <li><b>Product(s):</b> [List of Products Ordered]</li>
+              <li><b>Delivery Date:</b> [Actual Delivery Date]</li>
+              <li><b>Delivery Time:</b> [Actual Delivery Time]</li>
             </ul>
           </p>
           <p>
-            We encourage you to review the guidelines and resubmit your catch. If you have any questions or need clarification, please don't hesitate to reach out.
+            We hope everything meets your expectations. If you have any concerns or questions about your order, please do not hesitate to reach out to our customer service team.
           </p>
+          <p>Thank you for shopping with CTF Offshore. We look forward to serving you again!</p>
           <p>
             Best Regards,<br />
             <b>CTF Offshore</b>
@@ -102,11 +112,11 @@ func CatchRejectedEmailBodyHtml(sellerName string, catchDate string, fishSpecies
   </body>
 </html>
 `
-	s = strings.ReplaceAll(s, "[Seller's Name]", sellerName)
-	s = strings.ReplaceAll(s, "[Catch Date]", catchDate)
-	s = strings.ReplaceAll(s, "[Fish Species]", fishSpecies)
-	s = strings.ReplaceAll(s, "[Weight]", fmt.Sprintf("%.2f", weight))
-	s = strings.ReplaceAll(s, "[Location]", location)
+	s = strings.ReplaceAll(s, "[Customer's Name]", buyerName)
+	s = strings.ReplaceAll(s, "[Order Number]", orderNumber)
+	s = strings.ReplaceAll(s, "[List of Products Ordered]", productList)
+	s = strings.ReplaceAll(s, "[Actual Delivery Date]", deliveryDate)
+	s = strings.ReplaceAll(s, "[Actual Delivery Time]", deliveryTime)
 	str := aws.String(s)
 	return str
 }

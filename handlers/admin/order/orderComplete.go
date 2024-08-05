@@ -55,9 +55,11 @@ func CompleteOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, 
 	}
 
 	var productsNames []string
+	var itemQuantities []float64
 
 	for _, order := range order.Items {
 		productsNames = append(productsNames, order.Name)
+		itemQuantities = append(itemQuantities, order.Weight)
 	}
 
 	update := bson.M{
@@ -79,7 +81,10 @@ func CompleteOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, 
 		return nil, gqlerror.Errorf("No order found")
 	}
 
-	_, err = utils.SendOrderDeliveryEmail(sesClient, buyer.PersonalInfo.Email, buyer.PersonalInfo.Name, order.OrderId, order.DeliveryDate.Format("01/02/2006"), order.DeliveryTime, productsNames)
+	orderStartTime := order.DeliveryStartTime.Format("15:04")
+	orderEndTime := order.DeliveryEndTime.Format("15:04")
+
+	_, err = utils.SendOrderDeliveryEmail(sesClient, buyer.PersonalInfo.Email, buyer.PersonalInfo.Name, order.OrderId, order.DeliveryDate.Format("01/02/2006"), orderStartTime, orderEndTime, productsNames, itemQuantities)
 	if err != nil {
 		return nil, gqlerror.Errorf("Error sending order placed email: " + err.Error())
 	}

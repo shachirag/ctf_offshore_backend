@@ -94,7 +94,7 @@ func CatchChangeStatus(ctx context.Context, db *database.DB, sesClient *ses.Clie
 			if err != nil {
 				return nil, gqlerror.Errorf("Internal server error while fetching the fish.")
 			}
-		} 
+		}
 
 		return nil, nil
 	}

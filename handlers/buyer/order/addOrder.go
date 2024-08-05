@@ -146,7 +146,19 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		return nil, gqlerror.Errorf("Failed to convert delivery date")
 	}
 
+	deliveryStartTime, err := time.Parse(time.DateTime, data.DelieveryStartTime)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to convert delivery start time")
+	}
+
+	deliveryEndTime, err := time.Parse(time.DateTime, data.DelieveryEndTime)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to convert delivery end time")
+	}
+
 	deliveryDateInUtc := deliveryDate.UTC()
+	deliveryStartTimeInUtc := deliveryStartTime.UTC()
+	deliveryEndTimeInUtc := deliveryEndTime.UTC()
 
 	currentCount, err := db.GetCollection("order").CountDocuments(ctx, bson.M{})
 	if err != nil {
@@ -168,8 +180,9 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 			Image:   buyerData.PersonalInfo.Image,
 			Address: buyerData.PersonalInfo.Address,
 		},
-		DeliveryDate: deliveryDateInUtc,
-		DeliveryTime: data.DelieveryTime,
+		DeliveryDate:      deliveryDateInUtc,
+		DeliveryStartTime: deliveryStartTimeInUtc,
+		DeliveryEndTime:   deliveryEndTimeInUtc,
 		OrderPrice: entity.OrderPrice{
 			TotalPrice: orderPrice,
 		},
@@ -220,7 +233,9 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		return nil, gqlerror.Errorf("Transaction failed: %v", err)
 	}
 
-	_, err = utils.SendOrderPlacedEmail(sesClient, buyerData.PersonalInfo.Email, buyerData.PersonalInfo.Name, orderId, orderPrice, deliveryDate.Format("01/02/2006"), data.DelieveryTime, productNames, itemQuantites)
+	orderStartTime := deliveryStartTime.Format("15:04")
+	orderEndTime := deliveryEndTime.Format("15:04")
+	_, err = utils.SendOrderPlacedEmail(sesClient, buyerData.PersonalInfo.Email, buyerData.PersonalInfo.Name, orderId, orderPrice, deliveryDate.Format("01/02/2006"), orderStartTime, orderEndTime, productNames, itemQuantites)
 	if err != nil {
 		return nil, gqlerror.Errorf("Error sending order placed email: " + err.Error())
 	}

@@ -4,7 +4,8 @@ extend type Mutation {
 
 input OrderRequestInput {
   delieveryEstimation: String!
-  delieveryTime: String!
+  delieveryStartTime: String!
+  delieveryEndTime: String!
   itemIds: String!
   catchIds: String!
 }
@@ -36,7 +37,8 @@ type BuyerOrderDetail {
   status: String!
   address: String!
   delieveryEstimation: String!
-  delieveryTime: String!
+  delieveryStartTime: String!
+  delieveryEndTime: String!
   totalAmount: Float!
   items: [ItemDetail!]!
 }

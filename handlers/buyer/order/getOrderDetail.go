@@ -5,6 +5,7 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
+	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -42,7 +43,8 @@ func BuyerOrderDetail(ctx context.Context, db *database.DB, orderId string) (*mo
 		Address:             order.Buyer.Address,
 		TotalAmount:         order.OrderPrice.TotalPrice,
 		DelieveryEstimation: order.DeliveryDate.Format("01/02/2006"),
-		DelieveryTime:       order.DeliveryTime,
+		DelieveryStartTime:  order.DeliveryStartTime.Format(time.RFC3339),
+		DelieveryEndTime:    order.DeliveryEndTime.Format(time.RFC3339),
 		Items:               items,
 	}, nil
 }

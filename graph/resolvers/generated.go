@@ -65,8 +65,9 @@ type ComplexityRoot struct {
 	AdminBuyerOrderDetail struct {
 		Address             func(childComplexity int) int
 		BuyerName           func(childComplexity int) int
+		DelieveryEndTime    func(childComplexity int) int
 		DelieveryEstimation func(childComplexity int) int
-		DelieveryTime       func(childComplexity int) int
+		DelieveryStartTime  func(childComplexity int) int
 		ID                  func(childComplexity int) int
 		Items               func(childComplexity int) int
 		OrderID             func(childComplexity int) int
@@ -236,8 +237,9 @@ type ComplexityRoot struct {
 
 	BuyerOrderDetail struct {
 		Address             func(childComplexity int) int
+		DelieveryEndTime    func(childComplexity int) int
 		DelieveryEstimation func(childComplexity int) int
-		DelieveryTime       func(childComplexity int) int
+		DelieveryStartTime  func(childComplexity int) int
 		ID                  func(childComplexity int) int
 		Items               func(childComplexity int) int
 		OrderID             func(childComplexity int) int
@@ -869,6 +871,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.AdminBuyerOrderDetail.BuyerName(childComplexity), true
 
+	case "AdminBuyerOrderDetail.delieveryEndTime":
+		if e.complexity.AdminBuyerOrderDetail.DelieveryEndTime == nil {
+			break
+		}
+
+		return e.complexity.AdminBuyerOrderDetail.DelieveryEndTime(childComplexity), true
+
 	case "AdminBuyerOrderDetail.delieveryEstimation":
 		if e.complexity.AdminBuyerOrderDetail.DelieveryEstimation == nil {
 			break
@@ -876,12 +885,12 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.AdminBuyerOrderDetail.DelieveryEstimation(childComplexity), true
 
-	case "AdminBuyerOrderDetail.delieveryTime":
-		if e.complexity.AdminBuyerOrderDetail.DelieveryTime == nil {
+	case "AdminBuyerOrderDetail.delieveryStartTime":
+		if e.complexity.AdminBuyerOrderDetail.DelieveryStartTime == nil {
 			break
 		}
 
-		return e.complexity.AdminBuyerOrderDetail.DelieveryTime(childComplexity), true
+		return e.complexity.AdminBuyerOrderDetail.DelieveryStartTime(childComplexity), true
 
 	case "AdminBuyerOrderDetail.id":
 		if e.complexity.AdminBuyerOrderDetail.ID == nil {
@@ -1646,6 +1655,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.BuyerOrderDetail.Address(childComplexity), true
 
+	case "BuyerOrderDetail.delieveryEndTime":
+		if e.complexity.BuyerOrderDetail.DelieveryEndTime == nil {
+			break
+		}
+
+		return e.complexity.BuyerOrderDetail.DelieveryEndTime(childComplexity), true
+
 	case "BuyerOrderDetail.delieveryEstimation":
 		if e.complexity.BuyerOrderDetail.DelieveryEstimation == nil {
 			break
@@ -1653,12 +1669,12 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.BuyerOrderDetail.DelieveryEstimation(childComplexity), true
 
-	case "BuyerOrderDetail.delieveryTime":
-		if e.complexity.BuyerOrderDetail.DelieveryTime == nil {
+	case "BuyerOrderDetail.delieveryStartTime":
+		if e.complexity.BuyerOrderDetail.DelieveryStartTime == nil {
 			break
 		}
 
-		return e.complexity.BuyerOrderDetail.DelieveryTime(childComplexity), true
+		return e.complexity.BuyerOrderDetail.DelieveryStartTime(childComplexity), true
 
 	case "BuyerOrderDetail.id":
 		if e.complexity.BuyerOrderDetail.ID == nil {
@@ -4437,7 +4453,8 @@ type AdminBuyerOrderDetail {
   status: String!
   address: String!
   delieveryEstimation: String!
-  delieveryTime: String!
+  delieveryStartTime: String!
+  delieveryEndTime: String!
   totalAmount: Float!
   buyerName: String
   items: [AdminBuyerItemDetail!]!
@@ -4944,7 +4961,8 @@ type FishData {
 
 input OrderRequestInput {
   delieveryEstimation: String!
-  delieveryTime: String!
+  delieveryStartTime: String!
+  delieveryEndTime: String!
   itemIds: String!
   catchIds: String!
 }
@@ -4976,7 +4994,8 @@ type BuyerOrderDetail {
   status: String!
   address: String!
   delieveryEstimation: String!
-  delieveryTime: String!
+  delieveryStartTime: String!
+  delieveryEndTime: String!
   totalAmount: Float!
   items: [ItemDetail!]!
 }
@@ -7218,8 +7237,8 @@ func (ec *executionContext) fieldContext_AdminBuyerOrderDetail_delieveryEstimati
 	return fc, nil
 }
 
-func (ec *executionContext) _AdminBuyerOrderDetail_delieveryTime(ctx context.Context, field graphql.CollectedField, obj *model.AdminBuyerOrderDetail) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_AdminBuyerOrderDetail_delieveryTime(ctx, field)
+func (ec *executionContext) _AdminBuyerOrderDetail_delieveryStartTime(ctx context.Context, field graphql.CollectedField, obj *model.AdminBuyerOrderDetail) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_AdminBuyerOrderDetail_delieveryStartTime(ctx, field)
 	if err != nil {
 		return graphql.Null
 	}
@@ -7232,7 +7251,7 @@ func (ec *executionContext) _AdminBuyerOrderDetail_delieveryTime(ctx context.Con
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return obj.DelieveryTime, nil
+		return obj.DelieveryStartTime, nil
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -7249,7 +7268,51 @@ func (ec *executionContext) _AdminBuyerOrderDetail_delieveryTime(ctx context.Con
 	return ec.marshalNString2string(ctx, field.Selections, res)
 }
 
-func (ec *executionContext) fieldContext_AdminBuyerOrderDetail_delieveryTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_AdminBuyerOrderDetail_delieveryStartTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AdminBuyerOrderDetail",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AdminBuyerOrderDetail_delieveryEndTime(ctx context.Context, field graphql.CollectedField, obj *model.AdminBuyerOrderDetail) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_AdminBuyerOrderDetail_delieveryEndTime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DelieveryEndTime, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_AdminBuyerOrderDetail_delieveryEndTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "AdminBuyerOrderDetail",
 		Field:      field,
@@ -12283,8 +12346,8 @@ func (ec *executionContext) fieldContext_BuyerOrderDetail_delieveryEstimation(_ 
 	return fc, nil
 }
 
-func (ec *executionContext) _BuyerOrderDetail_delieveryTime(ctx context.Context, field graphql.CollectedField, obj *model.BuyerOrderDetail) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_BuyerOrderDetail_delieveryTime(ctx, field)
+func (ec *executionContext) _BuyerOrderDetail_delieveryStartTime(ctx context.Context, field graphql.CollectedField, obj *model.BuyerOrderDetail) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerOrderDetail_delieveryStartTime(ctx, field)
 	if err != nil {
 		return graphql.Null
 	}
@@ -12297,7 +12360,7 @@ func (ec *executionContext) _BuyerOrderDetail_delieveryTime(ctx context.Context,
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return obj.DelieveryTime, nil
+		return obj.DelieveryStartTime, nil
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -12314,7 +12377,51 @@ func (ec *executionContext) _BuyerOrderDetail_delieveryTime(ctx context.Context,
 	return ec.marshalNString2string(ctx, field.Selections, res)
 }
 
-func (ec *executionContext) fieldContext_BuyerOrderDetail_delieveryTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_BuyerOrderDetail_delieveryStartTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerOrderDetail",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _BuyerOrderDetail_delieveryEndTime(ctx context.Context, field graphql.CollectedField, obj *model.BuyerOrderDetail) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerOrderDetail_delieveryEndTime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DelieveryEndTime, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerOrderDetail_delieveryEndTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "BuyerOrderDetail",
 		Field:      field,
@@ -23329,8 +23436,10 @@ func (ec *executionContext) fieldContext_Query_adminBuyerOrderDetail(ctx context
 				return ec.fieldContext_AdminBuyerOrderDetail_address(ctx, field)
 			case "delieveryEstimation":
 				return ec.fieldContext_AdminBuyerOrderDetail_delieveryEstimation(ctx, field)
-			case "delieveryTime":
-				return ec.fieldContext_AdminBuyerOrderDetail_delieveryTime(ctx, field)
+			case "delieveryStartTime":
+				return ec.fieldContext_AdminBuyerOrderDetail_delieveryStartTime(ctx, field)
+			case "delieveryEndTime":
+				return ec.fieldContext_AdminBuyerOrderDetail_delieveryEndTime(ctx, field)
 			case "totalAmount":
 				return ec.fieldContext_AdminBuyerOrderDetail_totalAmount(ctx, field)
 			case "buyerName":
@@ -24642,8 +24751,10 @@ func (ec *executionContext) fieldContext_Query_buyerOrderDetail(ctx context.Cont
 				return ec.fieldContext_BuyerOrderDetail_address(ctx, field)
 			case "delieveryEstimation":
 				return ec.fieldContext_BuyerOrderDetail_delieveryEstimation(ctx, field)
-			case "delieveryTime":
-				return ec.fieldContext_BuyerOrderDetail_delieveryTime(ctx, field)
+			case "delieveryStartTime":
+				return ec.fieldContext_BuyerOrderDetail_delieveryStartTime(ctx, field)
+			case "delieveryEndTime":
+				return ec.fieldContext_BuyerOrderDetail_delieveryEndTime(ctx, field)
 			case "totalAmount":
 				return ec.fieldContext_BuyerOrderDetail_totalAmount(ctx, field)
 			case "items":
@@ -30436,7 +30547,7 @@ func (ec *executionContext) unmarshalInputOrderRequestInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"delieveryEstimation", "delieveryTime", "itemIds", "catchIds"}
+	fieldsInOrder := [...]string{"delieveryEstimation", "delieveryStartTime", "delieveryEndTime", "itemIds", "catchIds"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -30450,13 +30561,20 @@ func (ec *executionContext) unmarshalInputOrderRequestInput(ctx context.Context,
 				return it, err
 			}
 			it.DelieveryEstimation = data
-		case "delieveryTime":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("delieveryTime"))
+		case "delieveryStartTime":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("delieveryStartTime"))
 			data, err := ec.unmarshalNString2string(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.DelieveryTime = data
+			it.DelieveryStartTime = data
+		case "delieveryEndTime":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("delieveryEndTime"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DelieveryEndTime = data
 		case "itemIds":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("itemIds"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -31021,8 +31139,13 @@ func (ec *executionContext) _AdminBuyerOrderDetail(ctx context.Context, sel ast.
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "delieveryTime":
-			out.Values[i] = ec._AdminBuyerOrderDetail_delieveryTime(ctx, field, obj)
+		case "delieveryStartTime":
+			out.Values[i] = ec._AdminBuyerOrderDetail_delieveryStartTime(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "delieveryEndTime":
+			out.Values[i] = ec._AdminBuyerOrderDetail_delieveryEndTime(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -32222,8 +32345,13 @@ func (ec *executionContext) _BuyerOrderDetail(ctx context.Context, sel ast.Selec
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "delieveryTime":
-			out.Values[i] = ec._BuyerOrderDetail_delieveryTime(ctx, field, obj)
+		case "delieveryStartTime":
+			out.Values[i] = ec._BuyerOrderDetail_delieveryStartTime(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "delieveryEndTime":
+			out.Values[i] = ec._BuyerOrderDetail_delieveryEndTime(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

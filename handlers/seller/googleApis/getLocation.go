@@ -43,13 +43,6 @@ func GetLocationByLatLng(ctx context.Context, input model.LocationInput) (*model
 		return nil, gqlerror.Errorf("error unmarshalling API response")
 	}
 
-	prettyBodyJSON, err := json.MarshalIndent(prettyBody, "", "  ")
-	if err != nil {
-		return nil, gqlerror.Errorf("error marshalling API response")
-	}
-
-	fmt.Println("body", string(prettyBodyJSON))
-
 	var errorResp struct {
 		ErrorMessage string `json:"error_message"`
 	}

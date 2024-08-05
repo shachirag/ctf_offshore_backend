@@ -14,7 +14,8 @@ type AdminBuyerOrderDetail {
   status: String!
   address: String!
   delieveryEstimation: String!
-  delieveryTime: String!
+  delieveryStartTime: String!
+  delieveryEndTime: String!
   totalAmount: Float!
   buyerName: String
   items: [AdminBuyerItemDetail!]!

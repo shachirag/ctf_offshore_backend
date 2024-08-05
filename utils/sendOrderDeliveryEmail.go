@@ -13,7 +13,7 @@ var (
 	subject8 = aws.String("Order Update")
 )
 
-func SendOrderDeliveryEmail(sesClient *ses.Client, to string, buyerName string, orderNumber string, deliveryDate string, deliveryTime string, productsName []string) (*ses.SendEmailOutput, error) {
+func SendOrderDeliveryEmail(sesClient *ses.Client, to string, buyerName string, orderNumber string, deliveryDate string, deliveryStartTime string, deliveryEndTime string, productsName []string, itemQuantities []float64) (*ses.SendEmailOutput, error) {
 	input := &ses.SendEmailInput{
 		Destination: &types.Destination{
 			ToAddresses: []string{
@@ -23,7 +23,7 @@ func SendOrderDeliveryEmail(sesClient *ses.Client, to string, buyerName string, 
 		Message: &types.Message{
 			Body: &types.Body{
 				Html: &types.Content{
-					Data:    OrderDeliveryEmailBodyHtml(buyerName, orderNumber, deliveryDate, deliveryTime, productsName),
+					Data:    OrderDeliveryEmailBodyHtml(buyerName, orderNumber, deliveryDate, deliveryStartTime, deliveryEndTime, productsName, itemQuantities),
 					Charset: charSet,
 				},
 				Text: &types.Content{

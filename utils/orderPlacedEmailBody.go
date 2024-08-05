@@ -22,7 +22,7 @@ Thanks,
 	return aws.String(s)
 }
 
-func OrderPlacedEmailBodyHtml(buyerName string, orderNumber string, totalAmount float64, deliveryDate string, deliveryTime string, productNames []string, itemQuantites []float64) *string {
+func OrderPlacedEmailBodyHtml(buyerName string, orderNumber string, totalAmount float64, deliveryDate string, deliveryStartTime string, deliveryEndTime string, productNames []string, itemQuantites []float64) *string {
 
 	var products []string
 	for i := range productNames {
@@ -30,6 +30,8 @@ func OrderPlacedEmailBodyHtml(buyerName string, orderNumber string, totalAmount 
 	}
 
 	productList := strings.Join(products, ", ")
+
+	deliveryTime := fmt.Sprintf("%s - %s", deliveryStartTime, deliveryEndTime)
 
 	s := `<!DOCTYPE html>
 <html lang="en">

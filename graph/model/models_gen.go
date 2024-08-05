@@ -40,7 +40,8 @@ type AdminBuyerOrderDetail struct {
 	Status              string                  `json:"status"`
 	Address             string                  `json:"address"`
 	DelieveryEstimation string                  `json:"delieveryEstimation"`
-	DelieveryTime       string                  `json:"delieveryTime"`
+	DelieveryStartTime  string                  `json:"delieveryStartTime"`
+	DelieveryEndTime    string                  `json:"delieveryEndTime"`
 	TotalAmount         float64                 `json:"totalAmount"`
 	BuyerName           *string                 `json:"buyerName,omitempty"`
 	Items               []*AdminBuyerItemDetail `json:"items"`
@@ -230,7 +231,8 @@ type BuyerOrderDetail struct {
 	Status              string        `json:"status"`
 	Address             string        `json:"address"`
 	DelieveryEstimation string        `json:"delieveryEstimation"`
-	DelieveryTime       string        `json:"delieveryTime"`
+	DelieveryStartTime  string        `json:"delieveryStartTime"`
+	DelieveryEndTime    string        `json:"delieveryEndTime"`
 	TotalAmount         float64       `json:"totalAmount"`
 	Items               []*ItemDetail `json:"items"`
 }
@@ -612,7 +614,8 @@ type Mutation struct {
 
 type OrderRequestInput struct {
 	DelieveryEstimation string `json:"delieveryEstimation"`
-	DelieveryTime       string `json:"delieveryTime"`
+	DelieveryStartTime  string `json:"delieveryStartTime"`
+	DelieveryEndTime    string `json:"delieveryEndTime"`
 	ItemIds             string `json:"itemIds"`
 	CatchIds            string `json:"catchIds"`
 }
