@@ -36,7 +36,7 @@ func SendAcceptedCatchEmail(sesClient *ses.Client, to string, sellerName string,
 				Charset: charSet,
 			},
 		},
-		Source: sender,
+		Source: aws.String(fmt.Sprintf("%s <%s>", senderName, senderEmail)),
 	}
 
 	result, err := sesClient.SendEmail(context.Background(), input)

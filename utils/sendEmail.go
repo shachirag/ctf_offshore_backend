@@ -46,7 +46,6 @@ func SendEmail(sesClient *ses.Client, to string, link string, name string) (*ses
 
 	result, err := sesClient.SendEmail(context.Background(), input)
 	if err != nil {
-		fmt.Printf("Failed to send email to %s: %v\n", to, err)
 		return nil, err
 	}
 	return result, nil
