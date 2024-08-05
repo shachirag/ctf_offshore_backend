@@ -14,6 +14,7 @@ var (
 	senderEmail = os.Getenv("SENDER_EMAIL")
 	charSet     = aws.String("UTF-8")
 	sender      = aws.String(senderEmail)
+	senderName  = "Ctf Offshore"
 	subject     = aws.String("OTP for reset password")
 )
 
@@ -40,7 +41,7 @@ func SendEmail(sesClient *ses.Client, to string, link string, name string) (*ses
 				Charset: charSet,
 			},
 		},
-		Source: sender,
+		Source: aws.String(fmt.Sprintf("%s <%s>", senderName, senderEmail)),
 	}
 
 	result, err := sesClient.SendEmail(context.Background(), input)
