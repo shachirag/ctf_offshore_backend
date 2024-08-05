@@ -121,10 +121,17 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		adminEmails[i] = admin.Email
 	}
 
-	serverTime := time.Now()
-	formattedDate := serverTime.Format("01/02/2006 15:04")
+	// serverTime := time.Now()
+	// formattedDate := serverTime.Format("01/02/2006 15:04")
 
-	_, err = utils.SendCatchOfTheDayEmail(sesClient, adminEmails, "Admin", sellerData.SignUpInfo.Name, fishInventory.SpeciesName, data.TotalWeight, data.Location, formattedDate)
+	serverTime := time.Now().UTC()
+	ist, err := time.LoadLocation("Asia/Kolkata")
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to load IST location: %s", err)
+	}
+	istTime := serverTime.In(ist)
+
+	_, err = utils.SendCatchOfTheDayEmail(sesClient, adminEmails, "Admin", sellerData.SignUpInfo.Name, fishInventory.SpeciesName, data.TotalWeight, data.Location, istTime.Format("01/02/2006 15:04"))
 	if err != nil {
 		return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
 	}

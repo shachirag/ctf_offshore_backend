@@ -44,13 +44,7 @@ func ResendOtp(ctx context.Context, db *database.DB, sesClient *ses.Client, inpu
 		return nil, gqlerror.Errorf("Failed to update Otp")
 	}
 
-	var adminData entity.AdminEntity
-	err = db.GetCollection("admin").FindOne(ctx, bson.M{"email": smallEmail}).Decode(&adminData)
-	if err != nil {
-		return nil, gqlerror.Errorf("Failed to fetch admin")
-	}
-
-	_, err = utils.SendEmail(sesClient, adminData.FirstName, newOTP, "User")
+	_, err = utils.SendEmail(sesClient, smallEmail, newOTP, "User")
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while sending the email")
 	}
