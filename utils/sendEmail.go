@@ -13,8 +13,7 @@ import (
 var (
 	senderEmail = os.Getenv("SENDER_EMAIL")
 	charSet     = aws.String("UTF-8")
-	sender      = aws.String(senderEmail)
-	senderName  = "Ctf Offshore"
+	senderName  = "CTF Offshore"
 	subject     = aws.String("OTP for reset password")
 )
 

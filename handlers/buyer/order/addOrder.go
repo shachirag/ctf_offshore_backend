@@ -156,10 +156,6 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		return nil, gqlerror.Errorf("Failed to convert delivery end time")
 	}
 
-	deliveryDateInUtc := deliveryDate.UTC()
-	deliveryStartTimeInUtc := deliveryStartTime.UTC()
-	deliveryEndTimeInUtc := deliveryEndTime.UTC()
-
 	currentCount, err := db.GetCollection("order").CountDocuments(ctx, bson.M{})
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to count documents")
@@ -180,9 +176,9 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 			Image:   buyerData.PersonalInfo.Image,
 			Address: buyerData.PersonalInfo.Address,
 		},
-		DeliveryDate:      deliveryDateInUtc,
-		DeliveryStartTime: deliveryStartTimeInUtc,
-		DeliveryEndTime:   deliveryEndTimeInUtc,
+		DeliveryDate:      deliveryDate,
+		DeliveryStartTime: deliveryStartTime,
+		DeliveryEndTime:   deliveryEndTime,
 		OrderPrice: entity.OrderPrice{
 			TotalPrice: orderPrice,
 		},
