@@ -126,7 +126,7 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 			adminLocalTimes[i] = serverTime.Format("01/02/2006 15:04") + " UTC"
 		} else {
 			localTime := serverTime.In(loc)
-			adminLocalTimes[i] = localTime.Format("01/02/2006 15:04")
+			adminLocalTimes[i] = localTime.Format("01/02/2006 15:04") + " (" + admin.TimeZone + ")"
 		}
 	}
 
