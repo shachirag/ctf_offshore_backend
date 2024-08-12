@@ -20,7 +20,7 @@ func GetAllFishInventories(ctx context.Context, db *database.DB) ([]*model.FishI
 		"isDeleted": false,
 	}
 
-	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
+	sortOptions := options.Find().SetSort(bson.M{"speciesName": 1})
 
 	cursor, err := fishInventoryColl.Find(ctx, filter, sortOptions)
 	if err != nil {
