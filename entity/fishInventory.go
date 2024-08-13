@@ -20,6 +20,6 @@ type FishInventoryEntity struct {
 }
 
 type CreatedBy struct {
-	Id   primitive.ObjectID `json:"id" bson:"_id"`
+	Id   primitive.ObjectID `json:"id" bson:"id"`
 	Type string             `json:"type" bson:"type"`
 }

@@ -36,5 +36,6 @@ func GetCategoryData(ctx context.Context, db *database.DB, categoryId string) (*
 		SellerPrice: int(fishInventory.SellerPrice),
 		BuyerPrice:  int(fishInventory.BuyerPrice),
 		Image:       fishInventory.Image,
+		IsHide:      fishInventory.IsHide,
 	}, nil
 }

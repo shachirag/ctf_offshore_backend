@@ -71,7 +71,7 @@ func EditSeller(ctx context.Context, db *database.DB, input model.SellerEditProf
 			"personalInfo.image":                 profileImageURL,
 			"personalInfo.zipCode":               input.EditPersonalReqInfo.ZipCode,
 			"personalInfo.townCidty":             input.EditPersonalReqInfo.TownCity,
-			"personalInfo.state":                 input.EditPersonalReqInfo.State,
+			"personalInfo.state":                 input.EditPersonalReqInfo.SellerState,
 			"companyInfo.name":                   input.EditCompanyReqInfo.Name,
 			"companyInfo.website":                input.EditCompanyReqInfo.Website,
 			"companyInfo.species":                input.EditCompanyReqInfo.Species,

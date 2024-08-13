@@ -53,6 +53,7 @@ type FishInventory {
   buyerPrice: Int!
   sellerPrice: Int!
   image: String!
+  isHide: Boolean!
 }
 
 type FishInventories {

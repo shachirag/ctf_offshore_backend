@@ -137,7 +137,7 @@ func SellerVerifyOtpForSignup(ctx context.Context, db *database.DB, sesClient *s
 			Image:    imageURL,
 			ZipCode:  data.PersonalInfoReq.ZipCode,
 			TownCity: data.PersonalInfoReq.TownCity,
-			State:    data.PersonalInfoReq.State,
+			State:    data.PersonalInfoReq.SellerState,
 		},
 		CreatedAt: time.Now().UTC(),
 		UpdatedAt: time.Now().UTC(),
