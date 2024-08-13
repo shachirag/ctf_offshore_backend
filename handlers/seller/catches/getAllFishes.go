@@ -16,9 +16,7 @@ func GetFishes(ctx context.Context, db *database.DB) ([]*model.Fishes, error) {
 		fishInventoryColl = db.GetCollection("fishInventory")
 	)
 
-	filter := bson.M{
-		"isDeleted": false,
-	}
+	filter := bson.M{}
 
 	sortOptions := options.Find().SetSort(bson.M{"speciesName": 1})
 

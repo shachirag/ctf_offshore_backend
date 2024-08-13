@@ -13,7 +13,7 @@ type FishInventoryEntity struct {
 	BuyerPrice      float64            `json:"buyerPrice" bson:"buyerPrice"`
 	QuantityInStock float64            `json:"quantityInStock" bson:"quantityInStock"`
 	Image           string             `json:"image" bson:"image"`
-	IsDeleted       bool               `json:"isDeleted" bson:"isDeleted"`
+	IsHide          bool               `json:"isHide" bson:"isHide"`
 	CreatedBy       CreatedBy          `json:"createdBy" bson:"createdBy"`
 	CreatedAt       time.Time          `json:"cresatedAt" bson:"createdAt"`
 	UpdatedAt       time.Time          `json:"updatedAt" bson:"updatedAt"`

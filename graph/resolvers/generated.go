@@ -399,6 +399,7 @@ type ComplexityRoot struct {
 		BuyerPrice      func(childComplexity int) int
 		ID              func(childComplexity int) int
 		Image           func(childComplexity int) int
+		IsHide          func(childComplexity int) int
 		QuantityInStock func(childComplexity int) int
 		SellerPrice     func(childComplexity int) int
 		SpeciesName     func(childComplexity int) int
@@ -455,9 +456,12 @@ type ComplexityRoot struct {
 	}
 
 	LoginPersonalInfo struct {
-		Address func(childComplexity int) int
-		Bio     func(childComplexity int) int
-		Image   func(childComplexity int) int
+		Address  func(childComplexity int) int
+		Bio      func(childComplexity int) int
+		Image    func(childComplexity int) int
+		State    func(childComplexity int) int
+		TownCity func(childComplexity int) int
+		ZipCode  func(childComplexity int) int
 	}
 
 	LoginResponse struct {
@@ -501,7 +505,6 @@ type ComplexityRoot struct {
 		BuyerVerifyOtpForResetPassword  func(childComplexity int, input model.VerifyOtpForResetPasswordRequestInput) int
 		BuyerVerifyOtpForSignup         func(childComplexity int, input model.BuyerVerifyOtpForSignUpRequestInput) int
 		ChangePassword                  func(childComplexity int, input model.ChangePasswordRequestInput) int
-		DeleteCategory                  func(childComplexity int, id string) int
 		DeleteSubadmin                  func(childComplexity int, id string) int
 		DeletedCart                     func(childComplexity int, id string) int
 		EditFishInventory               func(childComplexity int, id string, input model.EditFishInventoryRequestInput) int
@@ -509,6 +512,7 @@ type ComplexityRoot struct {
 		EditSubadmin                    func(childComplexity int, id string, input model.EditSubadminRequestInput) int
 		FishInventory                   func(childComplexity int, input model.FishInventoryRequestInput) int
 		ForgotPassword                  func(childComplexity int, input model.ForgotPasswordRequestInput) int
+		HideUnhideFishInventory         func(childComplexity int, id string, status bool) int
 		ResendOtp                       func(childComplexity int, input model.ResendOtpRequestInput) int
 		ResetPassword                   func(childComplexity int, input model.ResetPasswordRequestInput) int
 		SellerChangePassword            func(childComplexity int, input model.ChangePasswordRequestInput) int
@@ -699,7 +703,7 @@ type MutationResolver interface {
 	ResendOtp(ctx context.Context, input model.ResendOtpRequestInput) (*model.Response, error)
 	FishInventory(ctx context.Context, input model.FishInventoryRequestInput) (*model.Response, error)
 	EditFishInventory(ctx context.Context, id string, input model.EditFishInventoryRequestInput) (*model.Response, error)
-	DeleteCategory(ctx context.Context, id string) (*model.Response, error)
+	HideUnhideFishInventory(ctx context.Context, id string, status bool) (*model.Response, error)
 	AddSubadmin(ctx context.Context, input model.AddSubadminRequestInput) (*model.Response, error)
 	EditSubadmin(ctx context.Context, id string, input model.EditSubadminRequestInput) (*model.Response, error)
 	DeleteSubadmin(ctx context.Context, id string) (*model.Response, error)
@@ -2433,6 +2437,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.FishInventories.Image(childComplexity), true
 
+	case "FishInventories.isHide":
+		if e.complexity.FishInventories.IsHide == nil {
+			break
+		}
+
+		return e.complexity.FishInventories.IsHide(childComplexity), true
+
 	case "FishInventories.quantityInStock":
 		if e.complexity.FishInventories.QuantityInStock == nil {
 			break
@@ -2698,6 +2709,27 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.LoginPersonalInfo.Image(childComplexity), true
+
+	case "LoginPersonalInfo.state":
+		if e.complexity.LoginPersonalInfo.State == nil {
+			break
+		}
+
+		return e.complexity.LoginPersonalInfo.State(childComplexity), true
+
+	case "LoginPersonalInfo.townCity":
+		if e.complexity.LoginPersonalInfo.TownCity == nil {
+			break
+		}
+
+		return e.complexity.LoginPersonalInfo.TownCity(childComplexity), true
+
+	case "LoginPersonalInfo.zipCode":
+		if e.complexity.LoginPersonalInfo.ZipCode == nil {
+			break
+		}
+
+		return e.complexity.LoginPersonalInfo.ZipCode(childComplexity), true
 
 	case "LoginResponse.createdAt":
 		if e.complexity.LoginResponse.CreatedAt == nil {
@@ -2986,18 +3018,6 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.ChangePassword(childComplexity, args["input"].(model.ChangePasswordRequestInput)), true
 
-	case "Mutation.deleteCategory":
-		if e.complexity.Mutation.DeleteCategory == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_deleteCategory_args(context.TODO(), rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.complexity.Mutation.DeleteCategory(childComplexity, args["id"].(string)), true
-
 	case "Mutation.deleteSubadmin":
 		if e.complexity.Mutation.DeleteSubadmin == nil {
 			break
@@ -3081,6 +3101,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Mutation.ForgotPassword(childComplexity, args["input"].(model.ForgotPasswordRequestInput)), true
+
+	case "Mutation.hideUnhideFishInventory":
+		if e.complexity.Mutation.HideUnhideFishInventory == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_hideUnhideFishInventory_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.HideUnhideFishInventory(childComplexity, args["id"].(string), args["status"].(bool)), true
 
 	case "Mutation.resendOtp":
 		if e.complexity.Mutation.ResendOtp == nil {
@@ -4577,7 +4609,7 @@ input ResendOtpRequestInput {
 	{Name: "../schema/admin/fishInventory.graphqls", Input: `extend type Mutation {
   fishInventory(input: FishInventoryRequestInput!): Response!
   editFishInventory(id: ID!, input: EditFishInventoryRequestInput!): Response!
-  deleteCategory(id: ID!): Response!
+  hideUnhideFishInventory(id: ID!, status: Boolean!): Response!
 }
 
 input FishInventoryRequestInput {
@@ -4638,6 +4670,7 @@ type FishInventories {
   sellerPrice: Float!
   image: String!
   quantityInStock: Float!
+  isHide: Boolean!
 }
 `, BuiltIn: false},
 	{Name: "../schema/admin/seller.graphqls", Input: `extend type Query {
@@ -5224,6 +5257,9 @@ input PersonalInfoInput {
   address: String!
   bio: String!
   image: Upload
+  zipCode: String!
+  townCity: String!
+  state: String!
 }
 
 input CompanyInfoInput {
@@ -5250,6 +5286,9 @@ input EditSignupInfo {
 
 input EditPersonalInfo {
   address: String!
+  zipCode: String!
+  townCity: String!
+  state: String!
   bio: String!
   oldProfileImageUrl: String!
   newProfileImageFile: Upload
@@ -5277,6 +5316,9 @@ type LoginPersonalInfo {
   address: String!
   bio: String!
   image: String!
+  zipCode: String!
+  townCity: String!
+  state: String!
 }
 
 type LoginCompanyInfo {
@@ -5518,21 +5560,6 @@ func (ec *executionContext) field_Mutation_changePassword_args(ctx context.Conte
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutation_deleteCategory_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
-	var err error
-	args := map[string]interface{}{}
-	var arg0 string
-	if tmp, ok := rawArgs["id"]; ok {
-		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
-		arg0, err = ec.unmarshalNID2string(ctx, tmp)
-		if err != nil {
-			return nil, err
-		}
-	}
-	args["id"] = arg0
-	return args, nil
-}
-
 func (ec *executionContext) field_Mutation_deleteSubadmin_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
 	var err error
 	args := map[string]interface{}{}
@@ -5653,6 +5680,30 @@ func (ec *executionContext) field_Mutation_forgotPassword_args(ctx context.Conte
 		}
 	}
 	args["input"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_hideUnhideFishInventory_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["id"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("id"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["id"] = arg0
+	var arg1 bool
+	if tmp, ok := rawArgs["status"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("status"))
+		arg1, err = ec.unmarshalNBoolean2bool(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["status"] = arg1
 	return args, nil
 }
 
@@ -17313,6 +17364,50 @@ func (ec *executionContext) fieldContext_FishInventories_quantityInStock(_ conte
 	return fc, nil
 }
 
+func (ec *executionContext) _FishInventories_isHide(ctx context.Context, field graphql.CollectedField, obj *model.FishInventories) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_FishInventories_isHide(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.IsHide, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(bool)
+	fc.Result = res
+	return ec.marshalNBoolean2bool(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_FishInventories_isHide(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "FishInventories",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Boolean does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _FishInventory_id(ctx context.Context, field graphql.CollectedField, obj *model.FishInventory) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_FishInventory_id(ctx, field)
 	if err != nil {
@@ -18852,6 +18947,138 @@ func (ec *executionContext) fieldContext_LoginPersonalInfo_image(_ context.Conte
 	return fc, nil
 }
 
+func (ec *executionContext) _LoginPersonalInfo_zipCode(ctx context.Context, field graphql.CollectedField, obj *model.LoginPersonalInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_LoginPersonalInfo_zipCode(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ZipCode, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_LoginPersonalInfo_zipCode(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LoginPersonalInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _LoginPersonalInfo_townCity(ctx context.Context, field graphql.CollectedField, obj *model.LoginPersonalInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_LoginPersonalInfo_townCity(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TownCity, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_LoginPersonalInfo_townCity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LoginPersonalInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _LoginPersonalInfo_state(ctx context.Context, field graphql.CollectedField, obj *model.LoginPersonalInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_LoginPersonalInfo_state(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.State, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_LoginPersonalInfo_state(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "LoginPersonalInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _LoginResponse_id(ctx context.Context, field graphql.CollectedField, obj *model.LoginResponse) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_LoginResponse_id(ctx, field)
 	if err != nil {
@@ -20157,8 +20384,8 @@ func (ec *executionContext) fieldContext_Mutation_editFishInventory(ctx context.
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutation_deleteCategory(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_Mutation_deleteCategory(ctx, field)
+func (ec *executionContext) _Mutation_hideUnhideFishInventory(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_hideUnhideFishInventory(ctx, field)
 	if err != nil {
 		return graphql.Null
 	}
@@ -20171,7 +20398,7 @@ func (ec *executionContext) _Mutation_deleteCategory(ctx context.Context, field 
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().DeleteCategory(rctx, fc.Args["id"].(string))
+		return ec.resolvers.Mutation().HideUnhideFishInventory(rctx, fc.Args["id"].(string), fc.Args["status"].(bool))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -20188,7 +20415,7 @@ func (ec *executionContext) _Mutation_deleteCategory(ctx context.Context, field 
 	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
 }
 
-func (ec *executionContext) fieldContext_Mutation_deleteCategory(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_hideUnhideFishInventory(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
 		Field:      field,
@@ -20209,7 +20436,7 @@ func (ec *executionContext) fieldContext_Mutation_deleteCategory(ctx context.Con
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_deleteCategory_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_hideUnhideFishInventory_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -23726,6 +23953,8 @@ func (ec *executionContext) fieldContext_Query_getFishInventories(_ context.Cont
 				return ec.fieldContext_FishInventories_image(ctx, field)
 			case "quantityInStock":
 				return ec.fieldContext_FishInventories_quantityInStock(ctx, field)
+			case "isHide":
+				return ec.fieldContext_FishInventories_isHide(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type FishInventories", field.Name)
 		},
@@ -26450,6 +26679,12 @@ func (ec *executionContext) fieldContext_SellerLoginResponse_personalInfo(_ cont
 				return ec.fieldContext_LoginPersonalInfo_bio(ctx, field)
 			case "image":
 				return ec.fieldContext_LoginPersonalInfo_image(ctx, field)
+			case "zipCode":
+				return ec.fieldContext_LoginPersonalInfo_zipCode(ctx, field)
+			case "townCity":
+				return ec.fieldContext_LoginPersonalInfo_townCity(ctx, field)
+			case "state":
+				return ec.fieldContext_LoginPersonalInfo_state(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type LoginPersonalInfo", field.Name)
 		},
@@ -30314,7 +30549,7 @@ func (ec *executionContext) unmarshalInputEditPersonalInfo(ctx context.Context, 
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"address", "bio", "oldProfileImageUrl", "newProfileImageFile"}
+	fieldsInOrder := [...]string{"address", "zipCode", "townCity", "state", "bio", "oldProfileImageUrl", "newProfileImageFile"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -30328,6 +30563,27 @@ func (ec *executionContext) unmarshalInputEditPersonalInfo(ctx context.Context, 
 				return it, err
 			}
 			it.Address = data
+		case "zipCode":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("zipCode"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ZipCode = data
+		case "townCity":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("townCity"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TownCity = data
+		case "state":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("state"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.State = data
 		case "bio":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("bio"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -30690,7 +30946,7 @@ func (ec *executionContext) unmarshalInputPersonalInfoInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"address", "bio", "image"}
+	fieldsInOrder := [...]string{"address", "bio", "image", "zipCode", "townCity", "state"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -30718,6 +30974,27 @@ func (ec *executionContext) unmarshalInputPersonalInfoInput(ctx context.Context,
 				return it, err
 			}
 			it.Image = data
+		case "zipCode":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("zipCode"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.ZipCode = data
+		case "townCity":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("townCity"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TownCity = data
+		case "state":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("state"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.State = data
 		}
 	}
 
@@ -33537,6 +33814,11 @@ func (ec *executionContext) _FishInventories(ctx context.Context, sel ast.Select
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "isHide":
+			out.Values[i] = ec._FishInventories_isHide(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -33935,6 +34217,21 @@ func (ec *executionContext) _LoginPersonalInfo(ctx context.Context, sel ast.Sele
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "zipCode":
+			out.Values[i] = ec._LoginPersonalInfo_zipCode(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "townCity":
+			out.Values[i] = ec._LoginPersonalInfo_townCity(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "state":
+			out.Values[i] = ec._LoginPersonalInfo_state(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -34227,9 +34524,9 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "deleteCategory":
+		case "hideUnhideFishInventory":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_deleteCategory(ctx, field)
+				return ec._Mutation_hideUnhideFishInventory(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++

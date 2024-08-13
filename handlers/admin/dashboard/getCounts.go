@@ -25,9 +25,7 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 		"status":    "approved",
 		"isDeleted": false,
 	}
-	fishInventoryFilter := bson.M{
-		"isDeleted": false,
-	}
+	fishInventoryFilter := bson.M{}
 
 	buyerCount, err1 := buyerColl.CountDocuments(ctx, buyerFilter)
 	sellerCount, err2 := sellerColl.CountDocuments(ctx, sellerFilter)

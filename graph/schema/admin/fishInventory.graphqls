@@ -1,7 +1,7 @@
 extend type Mutation {
   fishInventory(input: FishInventoryRequestInput!): Response!
   editFishInventory(id: ID!, input: EditFishInventoryRequestInput!): Response!
-  deleteCategory(id: ID!): Response!
+  hideUnhideFishInventory(id: ID!, status: Boolean!): Response!
 }
 
 input FishInventoryRequestInput {
@@ -62,4 +62,5 @@ type FishInventories {
   sellerPrice: Float!
   image: String!
   quantityInStock: Float!
+  isHide: Boolean!
 }

@@ -44,7 +44,10 @@ type CompanyInfo struct {
 }
 
 type PersonalInfo struct {
-	Address string `json:"address" bson:"address"`
-	Bio     string `json:"bio" bson:"bio"`
-	Image   string `json:"image" bson:"image"`
+	Address  string `json:"address" bson:"address"`
+	Bio      string `json:"bio" bson:"bio"`
+	Image    string `json:"image" bson:"image"`
+	ZipCode  string `json:"zipCode" bson:"zipCode"`
+	TownCity string `json:"townCity" bson:"townCity"`
+	State    string `json:"state" bson:"state"`
 }

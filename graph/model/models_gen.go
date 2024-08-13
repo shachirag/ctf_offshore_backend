@@ -452,6 +452,9 @@ type EditFishInventoryRequestInput struct {
 
 type EditPersonalInfo struct {
 	Address             string          `json:"address"`
+	ZipCode             string          `json:"zipCode"`
+	TownCity            string          `json:"townCity"`
+	State               string          `json:"state"`
 	Bio                 string          `json:"bio"`
 	OldProfileImageURL  string          `json:"oldProfileImageUrl"`
 	NewProfileImageFile *graphql.Upload `json:"newProfileImageFile,omitempty"`
@@ -505,6 +508,7 @@ type FishInventories struct {
 	SellerPrice     float64 `json:"sellerPrice"`
 	Image           string  `json:"image"`
 	QuantityInStock float64 `json:"quantityInStock"`
+	IsHide          bool    `json:"isHide"`
 }
 
 type FishInventory struct {
@@ -574,9 +578,12 @@ type LoginCompanyInfo struct {
 }
 
 type LoginPersonalInfo struct {
-	Address string `json:"address"`
-	Bio     string `json:"bio"`
-	Image   string `json:"image"`
+	Address  string `json:"address"`
+	Bio      string `json:"bio"`
+	Image    string `json:"image"`
+	ZipCode  string `json:"zipCode"`
+	TownCity string `json:"townCity"`
+	State    string `json:"state"`
 }
 
 type LoginRequestInput struct {
@@ -645,9 +652,12 @@ type PersonalInfoData struct {
 }
 
 type PersonalInfoInput struct {
-	Address string          `json:"address"`
-	Bio     string          `json:"bio"`
-	Image   *graphql.Upload `json:"image,omitempty"`
+	Address  string          `json:"address"`
+	Bio      string          `json:"bio"`
+	Image    *graphql.Upload `json:"image,omitempty"`
+	ZipCode  string          `json:"zipCode"`
+	TownCity string          `json:"townCity"`
+	State    string          `json:"state"`
 }
 
 type PhoneNumber struct {

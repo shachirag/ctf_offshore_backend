@@ -10,7 +10,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-func DeletedFishInventoryData(ctx context.Context, db *database.DB, fishId string) (*model.Response, error) {
+func HideUnhideFishInventoryData(ctx context.Context, db *database.DB, fishId string, status bool) (*model.Response, error) {
 
 	fishObjID, err := primitive.ObjectIDFromHex(fishId)
 	if err != nil {
@@ -23,13 +23,13 @@ func DeletedFishInventoryData(ctx context.Context, db *database.DB, fishId strin
 
 	update := bson.M{
 		"$set": bson.M{
-			"isDeleted": true,
+			"isHide": status,
 		},
 	}
 
 	updateRes, err := db.GetCollection("fishInventory").UpdateOne(ctx, filter, update)
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to update fishInventory")
+		return nil, gqlerror.Errorf("Failed to hide fishInventory")
 	}
 
 	if updateRes.MatchedCount == 0 {
@@ -37,6 +37,6 @@ func DeletedFishInventoryData(ctx context.Context, db *database.DB, fishId strin
 	}
 
 	return &model.Response{
-		Message: "FishInventory deleted Successfully",
+		Message: "FishInventory Hide Successfully",
 	}, nil
 }

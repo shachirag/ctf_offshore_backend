@@ -17,7 +17,7 @@ func GetBuyerFishInventories(ctx context.Context, db *database.DB) ([]*model.Buy
 	)
 
 	filter := bson.M{
-		"isDeleted": false,
+		"isHide": false,
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"speciesName": 1})

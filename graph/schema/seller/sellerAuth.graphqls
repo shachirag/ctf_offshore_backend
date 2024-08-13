@@ -75,6 +75,9 @@ input PersonalInfoInput {
   address: String!
   bio: String!
   image: Upload
+  zipCode: String!
+  townCity: String!
+  state: String!
 }
 
 input CompanyInfoInput {
@@ -101,6 +104,9 @@ input EditSignupInfo {
 
 input EditPersonalInfo {
   address: String!
+  zipCode: String!
+  townCity: String!
+  state: String!
   bio: String!
   oldProfileImageUrl: String!
   newProfileImageFile: Upload
@@ -128,6 +134,9 @@ type LoginPersonalInfo {
   address: String!
   bio: String!
   image: String!
+  zipCode: String!
+  townCity: String!
+  state: String!
 }
 
 type LoginCompanyInfo {

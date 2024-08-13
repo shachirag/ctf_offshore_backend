@@ -47,7 +47,7 @@ func AddFishInventory(ctx context.Context, db *database.DB, data model.FishInven
 		SpeciesName: data.SpeciesName,
 		SellerPrice: float64(data.SellerPrice),
 		BuyerPrice:  float64(data.BuyerPrice),
-		IsDeleted:   false,
+		IsHide:      false,
 		CreatedBy: entity.CreatedBy{
 			Id:   adminData.Id,
 			Type: adminData.Role,
