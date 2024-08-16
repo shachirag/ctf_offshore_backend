@@ -16,39 +16,37 @@ import (
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
 	"golang.org/x/crypto/bcrypt"
 )
 
 func BuyerVerifyOtpForSignup(ctx context.Context, db *database.DB, data model.BuyerVerifyOtpForSignUpRequestInput) (*model.BuyerLoginResponse, error) {
 	var (
-		otpColl   = db.GetCollection("otp")
+		// otpColl   = db.GetCollection("otp")
 		buyerColl = db.GetCollection("buyer")
-		otpData   entity.OtpEntity
-		buyer     entity.BuyerEntity
+		// otpData   entity.OtpEntity
+		buyer entity.BuyerEntity
 	)
 
-	if data.Otp == "" {
-		return nil, gqlerror.Errorf("Otp is required")
-	}
+	// if data.Otp == "" {
+	// 	return nil, gqlerror.Errorf("Otp is required")
+	// }
 
 	smallEmail := strings.ToLower(data.PersonalInfoReq.Email)
 
-	otpFilter := bson.M{"email": smallEmail}
+	// otpFilter := bson.M{"email": smallEmail}
 
-	err := otpColl.FindOne(ctx, otpFilter, options.FindOne().SetSort(bson.M{"createdAt": -1})).Decode(&otpData)
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return nil, gqlerror.Errorf("Invalid Otp")
-		}
+	// err := otpColl.FindOne(ctx, otpFilter, options.FindOne().SetSort(bson.M{"createdAt": -1})).Decode(&otpData)
+	// if err != nil {
+	// 	if err == mongo.ErrNoDocuments {
+	// 		return nil, gqlerror.Errorf("Invalid Otp")
+	// 	}
 
-		return nil, gqlerror.Errorf("Internal Server Error")
-	}
+	// 	return nil, gqlerror.Errorf("Internal Server Error")
+	// }
 
-	if data.Otp != otpData.Otp {
-		return nil, gqlerror.Errorf("Invalid Otp")
-	}
+	// if data.Otp != otpData.Otp {
+	// 	return nil, gqlerror.Errorf("Invalid Otp")
+	// }
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(data.PersonalInfoReq.Password), bcrypt.DefaultCost)
 	if err != nil {

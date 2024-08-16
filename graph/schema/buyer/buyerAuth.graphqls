@@ -4,7 +4,6 @@ extend type Query {
 
 extend type Mutation {
   BuyerLoginResponseogin(input: BuyerLoginRequestInput!): BuyerLoginResponse!
-  buyerSignup(input: SignUpRequestInput!): Response!
   buyerVerifyOtpForSignup(
     input: BuyerVerifyOtpForSignUpRequestInput!
   ): BuyerLoginResponse!
@@ -37,7 +36,6 @@ type BuyerLoginResponse {
 input BuyerVerifyOtpForSignUpRequestInput {
   personalInfoReq: BuyerPersonalInfoInput!
   companyInfoReq: BuyerCompanyInfoInput!
-  otp: String!
 }
 
 input BuyerPersonalInfoInput {

@@ -286,7 +286,6 @@ type BuyerSellerInfo struct {
 type BuyerVerifyOtpForSignUpRequestInput struct {
 	PersonalInfoReq *BuyerPersonalInfoInput `json:"personalInfoReq"`
 	CompanyInfoReq  *BuyerCompanyInfoInput  `json:"companyInfoReq"`
-	Otp             string                  `json:"otp"`
 }
 
 type CartListing struct {

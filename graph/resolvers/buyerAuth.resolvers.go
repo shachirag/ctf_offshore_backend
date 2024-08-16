@@ -19,15 +19,6 @@ func (r *mutationResolver) BuyerLoginResponseogin(ctx context.Context, input mod
 	return payload, nil
 }
 
-// BuyerSignup is the resolver for the buyerSignup field.
-func (r *mutationResolver) BuyerSignup(ctx context.Context, input model.SignUpRequestInput) (*model.Response, error) {
-	payload, err := auth.BuyerSignup(ctx, r.DB, r.SESClient, input)
-	if err != nil {
-		return nil, err
-	}
-	return payload, nil
-}
-
 // BuyerVerifyOtpForSignup is the resolver for the buyerVerifyOtpForSignup field.
 func (r *mutationResolver) BuyerVerifyOtpForSignup(ctx context.Context, input model.BuyerVerifyOtpForSignUpRequestInput) (*model.BuyerLoginResponse, error) {
 	payload, err := auth.BuyerVerifyOtpForSignup(ctx, r.DB, input)
@@ -90,3 +81,10 @@ func (r *queryResolver) Buyer(ctx context.Context) (*model.BuyerLoginResponse, e
 	}
 	return payload, nil
 }
+
+// !!! WARNING !!!
+// The code below was going to be deleted when updating resolvers. It has been copied here so you have
+// one last chance to move it out of harms way if you want. There are two reasons this happens:
+//   - When renaming or deleting a resolver the old code will be put in here. You can safely delete
+//     it when you're done.
+//   - You have helper methods in this file. Move them out to keep these resolver files clean.
