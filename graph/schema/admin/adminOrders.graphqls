@@ -6,6 +6,11 @@ extend type Query {
   ): AdminOrdersPaginationResponse!
   adminBuyerOrderDetail(id: ID!): AdminBuyerOrderDetail!
   completeOrder(id: ID!, status: String!): Response!
+  exportOrders(status: String!): ExportOrderResponse!
+}
+
+type ExportOrderResponse {
+  path: String!
 }
 
 type AdminBuyerOrderDetail {

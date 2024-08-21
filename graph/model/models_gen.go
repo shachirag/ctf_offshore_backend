@@ -489,6 +489,10 @@ type EditSubadminRequestInput struct {
 	NewImageFile *graphql.Upload `json:"newImageFile,omitempty"`
 }
 
+type ExportOrderResponse struct {
+	Path string `json:"path"`
+}
+
 type Fish struct {
 	ID              string   `json:"Id"`
 	TotalWeight     float64  `json:"totalWeight"`

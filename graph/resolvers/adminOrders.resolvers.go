@@ -36,3 +36,12 @@ func (r *queryResolver) CompleteOrder(ctx context.Context, id string, status str
 	}
 	return payload, nil
 }
+
+// ExportOrders is the resolver for the exportOrders field.
+func (r *queryResolver) ExportOrders(ctx context.Context, status string) (*model.ExportOrderResponse, error) {
+	payload, err := order.ExportOrders(ctx, r.DB, status)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
