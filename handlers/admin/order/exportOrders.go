@@ -85,6 +85,17 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 		return nil, err
 	}
 
+	greyFillStyle, err := f.NewStyle(&excelize.Style{
+		Fill: excelize.Fill{
+			Type:    "pattern",
+			Color:   []string{"D3D3D3"},
+			Pattern: 1,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+
 	headerTitle := "CTF Offshore - Fish Inventory"
 	f.SetCellValue(sheetName, "A1", headerTitle)
 	f.MergeCell(sheetName, "A1", fmt.Sprintf("%s1", columnNumberToName(len(headers))))
@@ -102,6 +113,7 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 		cell := fmt.Sprintf("%s3", columnNumberToName(i+1))
 		f.SetCellValue(sheetName, cell, header)
 		f.SetCellStyle(sheetName, cell, cell, boldStyle)
+		f.SetCellStyle(sheetName, cell, cell, greyFillStyle)
 	}
 
 	maxWidths := []int{15, 15, 15, 15, 25, 15, 15}
@@ -166,10 +178,14 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 	totalLabel := "Total"
 	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), totalLabel)
 	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), boldStyle)
+	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("G%d", row), greyFillStyle)
 	f.SetCellValue(sheetName, fmt.Sprintf("B%d", row), fmt.Sprintf("%.2f", grandTotalWeight))
 	f.SetCellStyle(sheetName, fmt.Sprintf("B%d", row), fmt.Sprintf("B%d", row), boldStyle)
+	f.SetCellStyle(sheetName, fmt.Sprintf("B%d", row), fmt.Sprintf("G%d", row), greyFillStyle)
 	f.SetCellValue(sheetName, fmt.Sprintf("G%d", row), fmt.Sprintf("$%.2f", grandTotalPrice))
 	f.SetCellStyle(sheetName, fmt.Sprintf("G%d", row), fmt.Sprintf("G%d", row), boldStyle)
+	f.SetCellStyle(sheetName, fmt.Sprintf("G%d", row), fmt.Sprintf("G%d", row), greyFillStyle)
+
 	row++
 
 	for i, width := range maxWidths {
