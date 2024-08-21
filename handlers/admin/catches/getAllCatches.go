@@ -27,7 +27,8 @@ func GetAdminCatches(ctx context.Context, db *database.DB, page int, limit int, 
 	catchColl := db.GetCollection("catch")
 
 	filter := bson.M{
-		"status": "pending",
+		"status":    "pending",
+		"isDeleted": false,
 	}
 
 	if search != "blank" {

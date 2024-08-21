@@ -507,6 +507,7 @@ type ComplexityRoot struct {
 		ChangePassword                  func(childComplexity int, input model.ChangePasswordRequestInput) int
 		DeleteSubadmin                  func(childComplexity int, id string) int
 		DeletedCart                     func(childComplexity int, id string) int
+		EditCatch                       func(childComplexity int, catchID string, input model.EditCatchRequestInput) int
 		EditFishInventory               func(childComplexity int, id string, input model.EditFishInventoryRequestInput) int
 		EditProfile                     func(childComplexity int, input model.EditProfileRequestInput) int
 		EditSubadmin                    func(childComplexity int, id string, input model.EditSubadminRequestInput) int
@@ -581,6 +582,7 @@ type ComplexityRoot struct {
 		ChangePaymentStatus     func(childComplexity int, id string, status string) int
 		ChangeStatus            func(childComplexity int, id string, status string) int
 		CompleteOrder           func(childComplexity int, id string, status string) int
+		DeleteCatch             func(childComplexity int, catchID string) int
 		DeleteSellerAccount     func(childComplexity int) int
 		FishDetail              func(childComplexity int, tagNumber string) int
 		GetAdminBuyerDetail     func(childComplexity int, id string) int
@@ -718,6 +720,7 @@ type MutationResolver interface {
 	DeletedCart(ctx context.Context, id string) (*model.Response, error)
 	AddOrder(ctx context.Context, input model.OrderRequestInput) (*model.OrderResponse, error)
 	AddCatches(ctx context.Context, input model.CatchRequestInput) (*model.Response, error)
+	EditCatch(ctx context.Context, catchID string, input model.EditCatchRequestInput) (*model.Response, error)
 	SellerLoginResponse(ctx context.Context, input model.SellerLoginRequestInput) (*model.SellerLoginResponse, error)
 	SellerSignup(ctx context.Context, input model.SignUpRequestInput) (*model.Response, error)
 	SellerVerifyOtpForSignup(ctx context.Context, input model.VerifyOtpForSignUpRequestInput) (*model.SellerLoginResponse, error)
@@ -765,6 +768,7 @@ type QueryResolver interface {
 	GetCatches(ctx context.Context, page int, limit int, status string) (*model.GetCatchesPaginationResponse, error)
 	GetCatch(ctx context.Context, id string) (*model.Catch, error)
 	GetAllFishSpecies(ctx context.Context) ([]*model.Fishes, error)
+	DeleteCatch(ctx context.Context, catchID string) (*model.Response, error)
 	Seller(ctx context.Context) (*model.SellerLoginResponse, error)
 	ApprovelStatus(ctx context.Context) (*model.ApprovelStatusResponse, error)
 	GetEarnings(ctx context.Context) (*model.Earnings, error)
@@ -3036,6 +3040,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.DeletedCart(childComplexity, args["id"].(string)), true
 
+	case "Mutation.editCatch":
+		if e.complexity.Mutation.EditCatch == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_editCatch_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.EditCatch(childComplexity, args["catchId"].(string), args["input"].(model.EditCatchRequestInput)), true
+
 	case "Mutation.editFishInventory":
 		if e.complexity.Mutation.EditFishInventory == nil {
 			break
@@ -3531,6 +3547,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Query.CompleteOrder(childComplexity, args["id"].(string), args["status"].(string)), true
+
+	case "Query.deleteCatch":
+		if e.complexity.Query.DeleteCatch == nil {
+			break
+		}
+
+		args, err := ec.field_Query_deleteCatch_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.DeleteCatch(childComplexity, args["catchId"].(string)), true
 
 	case "Query.deleteSellerAccount":
 		if e.complexity.Query.DeleteSellerAccount == nil {
@@ -4215,6 +4243,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputCompanyInfoInput,
 		ec.unmarshalInputEditBuyerCompanyInfoInput,
 		ec.unmarshalInputEditBuyerPersonalInfoInput,
+		ec.unmarshalInputEditCatchRequestInput,
 		ec.unmarshalInputEditCompanyInfo,
 		ec.unmarshalInputEditFishInventoryRequestInput,
 		ec.unmarshalInputEditPersonalInfo,
@@ -4608,8 +4637,8 @@ input ResendOtpRequestInput {
 
 input FishInventoryRequestInput {
   speciesName: String!
-  buyerPrice: Int!
-  sellerPrice: Int!
+  buyerPrice: Float!
+  sellerPrice: Float!
   image: Upload
 }
 
@@ -4652,8 +4681,8 @@ type CatchesByFish {
 type FishInventory {
   id: ID!
   speciesName: String!
-  buyerPrice: Int!
-  sellerPrice: Int!
+  buyerPrice: Float!
+  sellerPrice: Float!
   image: String!
   isHide: Boolean!
 }
@@ -5081,6 +5110,18 @@ type Fish {
 `, BuiltIn: false},
 	{Name: "../schema/seller/catches.graphqls", Input: `extend type Mutation {
   addCatches(input: CatchRequestInput!): Response!
+  editCatch(catchId: ID!, input: EditCatchRequestInput!): Response!
+}
+
+input EditCatchRequestInput {
+  totalWeight: Float!
+  totalPrice: Float!
+  pricePerLbs: Float!
+  location: String!
+  latitude: String!
+  longitude: String!
+  tagNumber: String!
+  story: String
 }
 
 input CatchRequestInput {
@@ -5105,6 +5146,7 @@ extend type Query {
   ): GetCatchesPaginationResponse!
   getCatch(id: String!): Catch!
   getAllFishSpecies: [Fishes!]!
+  deleteCatch(catchId: ID!): Response!
 }
 
 type GetCatchesPaginationResponse {
@@ -5568,6 +5610,30 @@ func (ec *executionContext) field_Mutation_deletedCart_args(ctx context.Context,
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_editCatch_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["catchId"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("catchId"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["catchId"] = arg0
+	var arg1 model.EditCatchRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg1, err = ec.unmarshalNEditCatchRequestInput2ctfOffShoreᚋgraphᚋmodelᚐEditCatchRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg1
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_editFishInventory_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
 	var err error
 	args := map[string]interface{}{}
@@ -6018,6 +6084,21 @@ func (ec *executionContext) field_Query_completeOrder_args(ctx context.Context, 
 		}
 	}
 	args["status"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_deleteCatch_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["catchId"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("catchId"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["catchId"] = arg0
 	return args, nil
 }
 
@@ -17500,9 +17581,9 @@ func (ec *executionContext) _FishInventory_buyerPrice(ctx context.Context, field
 		}
 		return graphql.Null
 	}
-	res := resTmp.(int)
+	res := resTmp.(float64)
 	fc.Result = res
-	return ec.marshalNInt2int(ctx, field.Selections, res)
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_FishInventory_buyerPrice(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -17512,7 +17593,7 @@ func (ec *executionContext) fieldContext_FishInventory_buyerPrice(_ context.Cont
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
+			return nil, errors.New("field of type Float does not have child fields")
 		},
 	}
 	return fc, nil
@@ -17544,9 +17625,9 @@ func (ec *executionContext) _FishInventory_sellerPrice(ctx context.Context, fiel
 		}
 		return graphql.Null
 	}
-	res := resTmp.(int)
+	res := resTmp.(float64)
 	fc.Result = res
-	return ec.marshalNInt2int(ctx, field.Selections, res)
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
 }
 
 func (ec *executionContext) fieldContext_FishInventory_sellerPrice(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -17556,7 +17637,7 @@ func (ec *executionContext) fieldContext_FishInventory_sellerPrice(_ context.Con
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type Int does not have child fields")
+			return nil, errors.New("field of type Float does not have child fields")
 		},
 	}
 	return fc, nil
@@ -21297,6 +21378,65 @@ func (ec *executionContext) fieldContext_Mutation_addCatches(ctx context.Context
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_addCatches_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_editCatch(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_editCatch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().EditCatch(rctx, fc.Args["catchId"].(string), fc.Args["input"].(model.EditCatchRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_editCatch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_editCatch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -25340,6 +25480,65 @@ func (ec *executionContext) fieldContext_Query_getAllFishSpecies(_ context.Conte
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Fishes", field.Name)
 		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_deleteCatch(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_deleteCatch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().DeleteCatch(rctx, fc.Args["catchId"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_deleteCatch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_deleteCatch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
 	}
 	return fc, nil
 }
@@ -30362,6 +30561,82 @@ func (ec *executionContext) unmarshalInputEditBuyerPersonalInfoInput(ctx context
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputEditCatchRequestInput(ctx context.Context, obj interface{}) (model.EditCatchRequestInput, error) {
+	var it model.EditCatchRequestInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"totalWeight", "totalPrice", "pricePerLbs", "location", "latitude", "longitude", "tagNumber", "story"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "totalWeight":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalWeight"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TotalWeight = data
+		case "totalPrice":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalPrice"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TotalPrice = data
+		case "pricePerLbs":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("pricePerLbs"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PricePerLbs = data
+		case "location":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("location"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Location = data
+		case "latitude":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("latitude"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Latitude = data
+		case "longitude":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("longitude"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Longitude = data
+		case "tagNumber":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("tagNumber"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TagNumber = data
+		case "story":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("story"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Story = data
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputEditCompanyInfo(ctx context.Context, obj interface{}) (model.EditCompanyInfo, error) {
 	var it model.EditCompanyInfo
 	asMap := map[string]interface{}{}
@@ -30722,14 +30997,14 @@ func (ec *executionContext) unmarshalInputFishInventoryRequestInput(ctx context.
 			it.SpeciesName = data
 		case "buyerPrice":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("buyerPrice"))
-			data, err := ec.unmarshalNInt2int(ctx, v)
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
 			if err != nil {
 				return it, err
 			}
 			it.BuyerPrice = data
 		case "sellerPrice":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("sellerPrice"))
-			data, err := ec.unmarshalNInt2int(ctx, v)
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -34592,6 +34867,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "editCatch":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_editCatch(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "sellerLoginResponse":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_sellerLoginResponse(ctx, field)
@@ -35817,6 +36099,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 					}
 				}()
 				res = ec._Query_getAllFishSpecies(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "deleteCatch":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_deleteCatch(ctx, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -37862,6 +38166,11 @@ func (ec *executionContext) unmarshalNEditBuyerCompanyInfoInput2ᚖctfOffShore�
 func (ec *executionContext) unmarshalNEditBuyerPersonalInfoInput2ᚖctfOffShoreᚋgraphᚋmodelᚐEditBuyerPersonalInfoInput(ctx context.Context, v interface{}) (*model.EditBuyerPersonalInfoInput, error) {
 	res, err := ec.unmarshalInputEditBuyerPersonalInfoInput(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNEditCatchRequestInput2ctfOffShoreᚋgraphᚋmodelᚐEditCatchRequestInput(ctx context.Context, v interface{}) (model.EditCatchRequestInput, error) {
+	res, err := ec.unmarshalInputEditCatchRequestInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalNEditCompanyInfo2ᚖctfOffShoreᚋgraphᚋmodelᚐEditCompanyInfo(ctx context.Context, v interface{}) (*model.EditCompanyInfo, error) {

@@ -19,6 +19,15 @@ func (r *mutationResolver) AddCatches(ctx context.Context, input model.CatchRequ
 	return payload, nil
 }
 
+// EditCatch is the resolver for the editCatch field.
+func (r *mutationResolver) EditCatch(ctx context.Context, catchID string, input model.EditCatchRequestInput) (*model.Response, error) {
+	payload, err := catches.EditCatch(ctx, r.DB, catchID, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
 // GetCatches is the resolver for the getCatches field.
 func (r *queryResolver) GetCatches(ctx context.Context, page int, limit int, status string) (*model.GetCatchesPaginationResponse, error) {
 	payload, err := catches.GetAllCatches(ctx, r.DB, page, limit, status)
@@ -40,6 +49,15 @@ func (r *queryResolver) GetCatch(ctx context.Context, id string) (*model.Catch, 
 // GetAllFishSpecies is the resolver for the getAllFishSpecies field.
 func (r *queryResolver) GetAllFishSpecies(ctx context.Context) ([]*model.Fishes, error) {
 	payload, err := catches.GetFishes(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// DeleteCatch is the resolver for the deleteCatch field.
+func (r *queryResolver) DeleteCatch(ctx context.Context, catchID string) (*model.Response, error) {
+	payload, err := catches.DeleteCatch(ctx, r.DB, catchID)
 	if err != nil {
 		return nil, err
 	}

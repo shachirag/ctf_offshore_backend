@@ -74,6 +74,23 @@ func CatchChangeStatus(ctx context.Context, db *database.DB, sesClient *ses.Clie
 			return nil, gqlerror.Errorf("No catch found")
 		}
 
+		if status == "approved" {
+			sellerFilter := bson.M{
+				"_id": catch.SellerID,
+			}
+
+			sellerUpdate := bson.M{
+				"$set": bson.M{
+					"totalEarnings": seller.TotalEarnings + catch.TotalPrice,
+				},
+			}
+
+			_, err = db.GetCollection("seller").UpdateOne(sessCtx, sellerFilter, sellerUpdate)
+			if err != nil {
+				return nil, gqlerror.Errorf("failed to update earnings.")
+			}
+		}
+
 		fishFilter := bson.M{
 			"_id": catch.Species.ID,
 		}

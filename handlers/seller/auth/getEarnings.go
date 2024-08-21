@@ -22,32 +22,28 @@ func GetSellerEarnings(ctx context.Context, db *database.DB) (*model.Earnings, e
 		return nil, err
 	}
 
+	sellerFilter := bson.M{
+		"_id": sellerData.Id,
+	}
+
+	var seller entity.SellerEntity
+	err = db.GetCollection("seller").FindOne(ctx, sellerFilter).Decode(&seller)
+	if err != nil {
+		return nil, gqlerror.Errorf("Error while fetching documents: %v", err)
+	}
+
 	catchFilter := bson.M{
 		"status":   "approved",
 		"sellerId": sellerData.Id,
 	}
 
-	cursor, err := catchColl.Find(ctx, catchFilter)
+	catchCount, err := catchColl.CountDocuments(ctx, catchFilter)
 	if err != nil {
 		return nil, gqlerror.Errorf("Error while fetching documents: %v", err)
 	}
-	defer cursor.Close(ctx)
-
-	var totalEarnings float64
-	var catchCount int
-
-	for cursor.Next(ctx) {
-		var catch entity.CatchEntity
-		if err := cursor.Decode(&catch); err != nil {
-			return nil, gqlerror.Errorf("Failed to decode catch document: %v", err)
-		}
-
-		totalEarnings += catch.TotalPrice
-		catchCount++
-	}
 
 	return &model.Earnings{
-		TotalEarnings: totalEarnings,
+		TotalEarnings: seller.TotalEarnings,
 		TotalCatches:  int(catchCount),
 	}, nil
 }

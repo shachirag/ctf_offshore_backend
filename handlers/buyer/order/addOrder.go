@@ -119,12 +119,16 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 	}
 
 	var orderPrice float64
+	var totalEarnings float64
 	var items []entity.Item
 	var productNames []string
 	var itemQuantites []float64
 	for _, catch := range catches {
 		fishInventory := fishInventoriesHashMap[catch.Species.ID]
 		price := fishInventory.BuyerPrice * catch.TotalWeight
+
+		earning := (fishInventory.BuyerPrice - fishInventory.SellerPrice) * catch.TotalWeight
+		totalEarnings += earning
 
 		item := entity.Item{
 			Id:          fishInventory.Id,
@@ -204,6 +208,18 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		}
 
 		_, err = db.GetCollection("cart").DeleteMany(sessCtx, bson.M{"buyerId": buyerData.Id})
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to clear cart")
+		}
+
+		earningFilter := bson.M{}
+		earningUpdate := bson.M{
+			"$set": bson.M{
+				"totalEarnings": totalEarnings,
+			},
+		}
+		
+		_, err = db.GetCollection("adminEarning").UpdateOne(sessCtx, earningFilter, earningUpdate)
 		if err != nil {
 			return nil, gqlerror.Errorf("Failed to clear cart")
 		}

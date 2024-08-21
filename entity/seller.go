@@ -7,16 +7,17 @@ import (
 )
 
 type SellerEntity struct {
-	Id           primitive.ObjectID `json:"id" bson:"_id"`
-	RequestId    string             `json:"requestId" bson:"requestId"`
-	SignUpInfo   SignUpInfo         `json:"signUpInfo" bson:"signUpInfo"`
-	CompanyInfo  CompanyInfo        `json:"companyInfo" bson:"companyInfo"`
-	PersonalInfo PersonalInfo       `json:"personalInfo" bson:"personalInfo"`
-	Status       string             `json:"status" bson:"status"`
-	ApprovedBy   *ApprovedBy        `json:"approvedBy,omitempty" bson:"approvedBy,omitempty"`
-	IsDeleted    bool               `json:"isDeleted" bson:"isDeleted"`
-	CreatedAt    time.Time          `json:"createdAt" bson:"createdAt"`
-	UpdatedAt    time.Time          `json:"updatedAt" bson:"updatedAt"`
+	Id            primitive.ObjectID `json:"id" bson:"_id"`
+	RequestId     string             `json:"requestId" bson:"requestId"`
+	SignUpInfo    SignUpInfo         `json:"signUpInfo" bson:"signUpInfo"`
+	CompanyInfo   CompanyInfo        `json:"companyInfo" bson:"companyInfo"`
+	PersonalInfo  PersonalInfo       `json:"personalInfo" bson:"personalInfo"`
+	Status        string             `json:"status" bson:"status"`
+	TotalEarnings float64            `json:"totalEarnings" bson:"totalEarnings"`
+	ApprovedBy    *ApprovedBy        `json:"approvedBy,omitempty" bson:"approvedBy,omitempty"`
+	IsDeleted     bool               `json:"isDeleted" bson:"isDeleted"`
+	CreatedAt     time.Time          `json:"createdAt" bson:"createdAt"`
+	UpdatedAt     time.Time          `json:"updatedAt" bson:"updatedAt"`
 }
 
 type PhoneNumber struct {

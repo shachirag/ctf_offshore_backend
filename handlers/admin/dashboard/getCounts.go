@@ -5,7 +5,6 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
-	"fmt"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -18,6 +17,7 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 		buyerColl         = db.GetCollection("buyer")
 		sellerColl        = db.GetCollection("seller")
 		fishInventoryColl = db.GetCollection("fishInventory")
+		adminEarningColl  = db.GetCollection("adminEarning")
 	)
 
 	buyerFilter := bson.M{}
@@ -26,6 +26,14 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 		"isDeleted": false,
 	}
 	fishInventoryFilter := bson.M{}
+
+	earningFilter := bson.M{}
+
+	var adminEarning entity.AdminEarningsEntity
+	err := adminEarningColl.FindOne(ctx, earningFilter).Decode(&adminEarning)
+	if err != nil {
+		return nil, gqlerror.Errorf("Error while fetching documents: %v", err)
+	}
 
 	buyerCount, err1 := buyerColl.CountDocuments(ctx, buyerFilter)
 	sellerCount, err2 := sellerColl.CountDocuments(ctx, sellerFilter)
@@ -63,7 +71,6 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 			earning := (fishInventory.BuyerPrice - fishInventory.SellerPrice) * item.Weight
 			totalEarnings += earning
 
-			fmt.Printf("Item: %+v, FishInventory: %+v, Earning: %f\n", item, fishInventory, earning)
 		}
 	}
 
@@ -71,6 +78,6 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 		TotalBuyers:      int(buyerCount),
 		TotalSellers:     int(sellerCount),
 		TotalFishSpecies: int(fishInventoryCount),
-		TotalSales:       totalEarnings,
+		TotalSales:       adminEarning.TotalEarnings,
 	}, nil
 }

@@ -6,8 +6,8 @@ extend type Mutation {
 
 input FishInventoryRequestInput {
   speciesName: String!
-  buyerPrice: Int!
-  sellerPrice: Int!
+  buyerPrice: Float!
+  sellerPrice: Float!
   image: Upload
 }
 
@@ -50,8 +50,8 @@ type CatchesByFish {
 type FishInventory {
   id: ID!
   speciesName: String!
-  buyerPrice: Int!
-  sellerPrice: Int!
+  buyerPrice: Float!
+  sellerPrice: Float!
   image: String!
   isHide: Boolean!
 }

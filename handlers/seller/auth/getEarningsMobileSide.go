@@ -22,50 +22,44 @@ func GetTotalEarningsMobile(ctx context.Context, db *database.DB) (*model.Mobile
 		return nil, err
 	}
 
+	sellerFilter := bson.M{
+		"_id": sellerData.Id,
+	}
+
 	approvedCatchFilter := bson.M{
 		"status":   "approved",
 		"sellerId": sellerData.Id,
 	}
 
 	rejectedFilter := bson.M{
-		"status":   "rejected",
-		"sellerId": sellerData.Id,
+		"status":    "rejected",
+		"isDeleted": false,
+		"sellerId":  sellerData.Id,
 	}
 
 	totalCatchesFilter := bson.M{
-		"sellerId": sellerData.Id,
+		"sellerId":  sellerData.Id,
+		"isDeleted": false,
+	}
+
+	var seller entity.SellerEntity
+	err = db.GetCollection("seller").FindOne(ctx, sellerFilter).Decode(&seller)
+	if err != nil {
+		return nil, gqlerror.Errorf("Error while fetching documents: %v", err)
 	}
 
 	rejectedCatchCount, err1 := catchColl.CountDocuments(ctx, rejectedFilter)
 	totalCatchesCount, err2 := catchColl.CountDocuments(ctx, totalCatchesFilter)
+	approvedCatchesCount, err3 := catchColl.CountDocuments(ctx, approvedCatchFilter)
 
-	if err1 != nil || err2 != nil {
+	if err1 != nil || err2 != nil || err3 != nil {
 		return nil, gqlerror.Errorf("err while fetching documents")
 	}
 
-	cursor, err := catchColl.Find(ctx, approvedCatchFilter)
-	if err != nil {
-		return nil, gqlerror.Errorf("Error while fetching documents: %v", err)
-	}
-	defer cursor.Close(ctx)
-
-	var totalEarnings float64
-	var approvedCatchCount int
-
-	for cursor.Next(ctx) {
-		var catch entity.CatchEntity
-		if err := cursor.Decode(&catch); err != nil {
-			return nil, gqlerror.Errorf("Failed to decode catch document: %v", err)
-		}
-
-		totalEarnings += catch.TotalPrice
-		approvedCatchCount++
-	}
-
 	return &model.MobileEarnings{
-		TotalEarnings:        totalEarnings,
+		TotalEarnings:        seller.TotalEarnings,
 		TotalCatches:         int(totalCatchesCount),
-		TotalApprovedCatches: int(approvedCatchCount),
+		TotalApprovedCatches: int(approvedCatchesCount),
 		TotalRejectedCatches: int(rejectedCatchCount),
 	}, nil
 }

@@ -429,6 +429,17 @@ type EditBuyerPersonalInfoInput struct {
 	NewImageFile *graphql.Upload   `json:"newImageFile,omitempty"`
 }
 
+type EditCatchRequestInput struct {
+	TotalWeight float64 `json:"totalWeight"`
+	TotalPrice  float64 `json:"totalPrice"`
+	PricePerLbs float64 `json:"pricePerLbs"`
+	Location    string  `json:"location"`
+	Latitude    string  `json:"latitude"`
+	Longitude   string  `json:"longitude"`
+	TagNumber   string  `json:"tagNumber"`
+	Story       *string `json:"story,omitempty"`
+}
+
 type EditCompanyInfo struct {
 	Name                 *string         `json:"name,omitempty"`
 	Website              *string         `json:"website,omitempty"`
@@ -511,18 +522,18 @@ type FishInventories struct {
 }
 
 type FishInventory struct {
-	ID          string `json:"id"`
-	SpeciesName string `json:"speciesName"`
-	BuyerPrice  int    `json:"buyerPrice"`
-	SellerPrice int    `json:"sellerPrice"`
-	Image       string `json:"image"`
-	IsHide      bool   `json:"isHide"`
+	ID          string  `json:"id"`
+	SpeciesName string  `json:"speciesName"`
+	BuyerPrice  float64 `json:"buyerPrice"`
+	SellerPrice float64 `json:"sellerPrice"`
+	Image       string  `json:"image"`
+	IsHide      bool    `json:"isHide"`
 }
 
 type FishInventoryRequestInput struct {
 	SpeciesName string          `json:"speciesName"`
-	BuyerPrice  int             `json:"buyerPrice"`
-	SellerPrice int             `json:"sellerPrice"`
+	BuyerPrice  float64         `json:"buyerPrice"`
+	SellerPrice float64         `json:"sellerPrice"`
 	Image       *graphql.Upload `json:"image,omitempty"`
 }
 

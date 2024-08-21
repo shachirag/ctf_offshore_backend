@@ -113,6 +113,8 @@ func getSellerOperations() map[string]bool {
 		"FetchApprovalStatus":             true,
 		"AddCatch":                        true,
 		"GetCatch":                        true,
+		"EditCatch":                       true,
+		"DeleteCatch":                     true,
 		"GetFishes":                       true,
 		"GetAllCatches":                   true,
 		"DeleteSellerAccount":             true,

@@ -1,5 +1,17 @@
 extend type Mutation {
   addCatches(input: CatchRequestInput!): Response!
+  editCatch(catchId: ID!, input: EditCatchRequestInput!): Response!
+}
+
+input EditCatchRequestInput {
+  totalWeight: Float!
+  totalPrice: Float!
+  pricePerLbs: Float!
+  location: String!
+  latitude: String!
+  longitude: String!
+  tagNumber: String!
+  story: String
 }
 
 input CatchRequestInput {
@@ -24,6 +36,7 @@ extend type Query {
   ): GetCatchesPaginationResponse!
   getCatch(id: String!): Catch!
   getAllFishSpecies: [Fishes!]!
+  deleteCatch(catchId: ID!): Response!
 }
 
 type GetCatchesPaginationResponse {
