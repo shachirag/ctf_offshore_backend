@@ -35,38 +35,34 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		return nil, gqlerror.Errorf("invalid latitude format")
 	}
 
-	imagesFiles := input.NewPhotosFiles
-
 	newPhotosURLs := make([]string, 0)
-	for _, upload := range imagesFiles {
-		fileHeader := upload.Filename
-
-		fileExtension := filepath.Ext(fileHeader)
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("catch/%v-images%v", id.Hex(), fileExtension)
-
-		imageURL, err := utils.UploadToS3(fileName, upload.File)
-		if err != nil {
-			return nil, gqlerror.Errorf("Failed to upload photos")
+	if input.NewPhotosFiles != nil {
+		imagesFiles := input.NewPhotosFiles
+		for _, upload := range imagesFiles {
+			fileHeader := upload.Filename
+			fileExtension := filepath.Ext(fileHeader)
+			id := primitive.NewObjectID()
+			fileName := fmt.Sprintf("catch/%v-images%v", id.Hex(), fileExtension)
+			imageURL, err := utils.UploadToS3(fileName, upload.File)
+			if err != nil {
+				return nil, gqlerror.Errorf("Failed to upload photos")
+			}
+			newPhotosURLs = append(newPhotosURLs, imageURL)
 		}
-
-		newPhotosURLs = append(newPhotosURLs, imageURL)
 	}
 
 	filter := bson.M{"_id": catchObjID}
 
 	updateFields := bson.M{
-		"$set": bson.M{
-			"location.address":     input.Location,
-			"location.type":        "Point",
-			"location.coordinates": []float64{longitude, latitude},
-			"tagNumber":            input.TagNumber,
-			"story":                input.Story,
-			"pricePerLbs":          input.PricePerLbs,
-			"totalWeight":          input.TotalWeight,
-			"totalPrice":           input.TotalPrice,
-			"updatedAt":            time.Now().UTC(),
-		},
+		"location.address":     input.Location,
+		"location.type":        "Point",
+		"location.coordinates": []float64{longitude, latitude},
+		"tagNumber":            input.TagNumber,
+		"story":                input.Story,
+		"pricePerLbs":          input.PricePerLbs,
+		"totalWeight":          input.TotalWeight,
+		"totalPrice":           input.TotalPrice,
+		"updatedAt":            time.Now().UTC(),
 	}
 
 	updateFields["images"] = append(input.OldPhotosUrls, newPhotosURLs...)
@@ -74,7 +70,7 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 
 	updateRes, err := catchColl.UpdateOne(ctx, filter, update)
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to update catch")
+		return nil, gqlerror.Errorf("Failed to update catch" + err.Error())
 	}
 
 	if updateRes.MatchedCount == 0 {

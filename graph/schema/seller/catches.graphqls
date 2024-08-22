@@ -12,8 +12,8 @@ input EditCatchRequestInput {
   longitude: String!
   tagNumber: String!
   story: String
-  newPhotosFiles: [Upload!]!
-  oldPhotosUrls: [String!]!
+  newPhotosFiles: [Upload!]
+  oldPhotosUrls: [String!]
 }
 
 input CatchRequestInput {

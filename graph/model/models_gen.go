@@ -453,8 +453,8 @@ type EditCatchRequestInput struct {
 	Longitude      string            `json:"longitude"`
 	TagNumber      string            `json:"tagNumber"`
 	Story          *string           `json:"story,omitempty"`
-	NewPhotosFiles []*graphql.Upload `json:"newPhotosFiles"`
-	OldPhotosUrls  []string          `json:"oldPhotosUrls"`
+	NewPhotosFiles []*graphql.Upload `json:"newPhotosFiles,omitempty"`
+	OldPhotosUrls  []string          `json:"oldPhotosUrls,omitempty"`
 }
 
 type EditCompanyInfo struct {

@@ -72,17 +72,15 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 	}
 
 	updateFields := bson.M{
-		"$set": bson.M{
-			"location.address":     input.Location,
-			"location.type":        "Point",
-			"location.coordinates": []float64{longitude, latitude},
-			"tagNumber":            input.TagNumber,
-			"story":                input.Story,
-			"pricePerLbs":          input.PricePerLbs,
-			"totalWeight":          input.TotalWeight,
-			"totalPrice":           input.TotalPrice,
-			"updatedAt":            time.Now().UTC(),
-		},
+		"location.address":     input.Location,
+		"location.type":        "Point",
+		"location.coordinates": []float64{longitude, latitude},
+		"tagNumber":            input.TagNumber,
+		"story":                input.Story,
+		"pricePerLbs":          input.PricePerLbs,
+		"totalWeight":          input.TotalWeight,
+		"totalPrice":           input.TotalPrice,
+		"updatedAt":            time.Now().UTC(),
 	}
 
 	updateFields["images"] = append(input.OldPhotosUrls, newPhotosURLs...)
