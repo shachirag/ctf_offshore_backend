@@ -10,6 +10,15 @@ import (
 	"ctfOffShore/handlers/admin/catches"
 )
 
+// EditAdminSideCatch is the resolver for the editAdminSideCatch field.
+func (r *mutationResolver) EditAdminSideCatch(ctx context.Context, catchID string, input model.EditAdminSideCatchRequestInput) (*model.Response, error) {
+	payload, err := catches.EditAdminSideCatch(ctx, r.DB, catchID, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
 // GetAdminCatches is the resolver for the getAdminCatches field.
 func (r *queryResolver) GetAdminCatches(ctx context.Context, page int, limit int, search *string) (*model.AdminCatchesPaginationResponse, error) {
 	payload, err := catches.GetAdminCatches(ctx, r.DB, page, limit, *search)
@@ -36,3 +45,8 @@ func (r *queryResolver) CatchDetail(ctx context.Context, id string) (*model.Catc
 	}
 	return payload, nil
 }
+
+// Mutation returns MutationResolver implementation.
+func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
+
+type mutationResolver struct{ *Resolver }

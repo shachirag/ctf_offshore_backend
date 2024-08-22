@@ -52,6 +52,7 @@ func GetBuyerFishCatches(ctx context.Context, db *database.DB, fishId string) ([
 	filter := bson.M{
 		"status":     "approved",
 		"species.id": fishObjId,
+		"isDeleted":  false,
 	}
 
 	if len(catchIDsInOrders) > 0 {

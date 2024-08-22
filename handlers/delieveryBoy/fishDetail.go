@@ -18,6 +18,7 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 	filter := bson.M{
 		"tagNumber": tagNumber,
 		"status":    "approved",
+		"isDeleted": false,
 	}
 
 	err := catchColl.FindOne(ctx, filter).Decode(&catch)

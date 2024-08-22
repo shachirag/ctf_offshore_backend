@@ -81,8 +81,3 @@ func (r *queryResolver) Admin(ctx context.Context, timeZone string) (*model.Logi
 	}
 	return getAdminPayload, nil
 }
-
-// Mutation returns MutationResolver implementation.
-func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
-
-type mutationResolver struct{ *Resolver }

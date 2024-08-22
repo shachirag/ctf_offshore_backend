@@ -97,9 +97,18 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 	}
 
 	headerTitle := "CTF Offshore - Fish Inventory"
+	headerStyle, err := f.NewStyle(&excelize.Style{
+		Font: &excelize.Font{
+			Bold: true,
+			Size: 18,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
 	f.SetCellValue(sheetName, "A1", headerTitle)
 	f.MergeCell(sheetName, "A1", fmt.Sprintf("%s1", columnNumberToName(len(headers))))
-	f.SetCellStyle(sheetName, "A1", fmt.Sprintf("%s1", columnNumberToName(len(headers))), boldStyle)
+	f.SetCellStyle(sheetName, "A1", fmt.Sprintf("%s1", columnNumberToName(len(headers))), headerStyle)
 
 	exportDateRow := 2
 	f.SetCellValue(sheetName, fmt.Sprintf("A%d", exportDateRow), "Export Date:")
@@ -139,11 +148,11 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 					values := []string{
 						item.Name,
 						fmt.Sprintf("%.2f", item.Weight),
-						order.OrderId,
+						item.TagNumber,
 						order.CreatedAt.Format("2/1/2006"),
 						order.Buyer.Name,
 						fmt.Sprintf("$%.2f", item.Price),
-						fmt.Sprintf("$%.2f", item.Weight*item.PricePerLbs),
+						fmt.Sprintf("$%.2f", item.Weight*item.Price),
 					}
 
 					for col, value := range values {
@@ -155,7 +164,7 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 					}
 
 					totalWeight += item.Weight
-					totalPrice += item.Weight * item.PricePerLbs
+					totalPrice += item.Weight * item.Price
 					row++
 				}
 			}

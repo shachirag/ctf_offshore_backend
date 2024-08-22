@@ -29,12 +29,7 @@ func GetCatch(ctx context.Context, db *database.DB, catchId string) (*model.Catc
 		}
 		return nil, gqlerror.Errorf("Failed to fetch catch")
 	}
-
-	if catch.Status == "approved" {
-		return nil, gqlerror.Errorf("This catch has already been approved and cannot be edited.")
-	} else if catch.Status == "rejected" {
-		return nil, gqlerror.Errorf("This catch has already been rejected and cannot be edited.")
-	}
+	
 	images := []string{}
 	if len(catch.Images) > 0 {
 		images = catch.Images

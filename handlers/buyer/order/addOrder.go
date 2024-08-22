@@ -138,6 +138,7 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 			CatchId:     catch.Id,
 			PricePerLbs: fishInventory.BuyerPrice,
 			Weight:      catch.TotalWeight,
+			TagNumber:   catch.TagNumber,
 		}
 		itemQuantites = append(itemQuantites, catch.TotalWeight)
 		productNames = append(productNames, fishInventory.SpeciesName)
@@ -213,12 +214,19 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		}
 
 		earningFilter := bson.M{}
+
+		var adminEarning entity.AdminEarningsEntity
+		err = db.GetCollection("adminEarning").FindOne(sessCtx, earningFilter).Decode(&adminEarning)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to get admin earning")
+		}
+
 		earningUpdate := bson.M{
 			"$set": bson.M{
-				"totalEarnings": totalEarnings,
+				"totalEarnings": adminEarning.TotalEarnings + totalEarnings,
 			},
 		}
-		
+
 		_, err = db.GetCollection("adminEarning").UpdateOne(sessCtx, earningFilter, earningUpdate)
 		if err != nil {
 			return nil, gqlerror.Errorf("Failed to clear cart")

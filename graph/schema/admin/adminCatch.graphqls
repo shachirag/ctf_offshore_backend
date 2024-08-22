@@ -8,6 +8,26 @@ extend type Query {
   catchDetail(id: ID!): CatchDetail!
 }
 
+extend type Mutation {
+  editAdminSideCatch(
+    catchId: ID!
+    input: EditAdminSideCatchRequestInput!
+  ): Response!
+}
+
+input EditAdminSideCatchRequestInput {
+  totalWeight: Float!
+  totalPrice: Float!
+  pricePerLbs: Float!
+  location: String!
+  latitude: String!
+  longitude: String!
+  tagNumber: String!
+  story: String
+  newPhotosFiles: [Upload!]!
+  oldPhotosUrls: [String!]!
+}
+
 type AdminCatchesPaginationResponse {
   total: Int!
   perPage: Int!

@@ -117,24 +117,24 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		return nil, gqlerror.Errorf("Internal Server Error")
 	}
 
-	// serverTime := time.Now().UTC()
-	// adminEmails := make([]string, len(admins))
-	// adminLocalTimes := make([]string, len(admins))
-	// for i, admin := range admins {
-	// 	adminEmails[i] = admin.Email
-	// 	loc, err := time.LoadLocation(admin.TimeZone)
-	// 	if err != nil {
-	// 		adminLocalTimes[i] = serverTime.Format("01/02/2006 15:04") + " UTC"
-	// 	} else {
-	// 		localTime := serverTime.In(loc)
-	// 		adminLocalTimes[i] = localTime.Format("01/02/2006 15:04") + " (" + admin.TimeZone + ")"
-	// 	}
-	// }
+	serverTime := time.Now().UTC()
+	adminEmails := make([]string, len(admins))
+	adminLocalTimes := make([]string, len(admins))
+	for i, admin := range admins {
+		adminEmails[i] = admin.Email
+		loc, err := time.LoadLocation(admin.TimeZone)
+		if err != nil {
+			adminLocalTimes[i] = serverTime.Format("01/02/2006 15:04") + " UTC"
+		} else {
+			localTime := serverTime.In(loc)
+			adminLocalTimes[i] = localTime.Format("01/02/2006 15:04") + " (" + admin.TimeZone + ")"
+		}
+	}
 
-	// _, err = utils.SendCatchOfTheDayEmail(sesClient, adminEmails, "Admin", sellerData.SignUpInfo.Name, fishInventory.SpeciesName, data.TotalWeight, data.Location, adminLocalTimes)
-	// if err != nil {
-	// 	return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
-	// }
+	_, err = utils.SendCatchOfTheDayEmail(sesClient, adminEmails, "Admin", sellerData.SignUpInfo.Name, fishInventory.SpeciesName, data.TotalWeight, data.Location, adminLocalTimes)
+	if err != nil {
+		return nil, gqlerror.Errorf("Error sending OTP to email: " + err.Error())
+	}
 
 	return &model.Response{
 		Message: "Catch added Successfully",

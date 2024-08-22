@@ -27,8 +27,9 @@ func GetTotalEarningsMobile(ctx context.Context, db *database.DB) (*model.Mobile
 	}
 
 	approvedCatchFilter := bson.M{
-		"status":   "approved",
-		"sellerId": sellerData.Id,
+		"status":    "approved",
+		"sellerId":  sellerData.Id,
+		"isDeleted": false,
 	}
 
 	rejectedFilter := bson.M{

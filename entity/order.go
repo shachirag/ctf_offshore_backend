@@ -30,6 +30,7 @@ type Item struct {
 	PricePerLbs float64            `json:"pricePerLbs" bson:"pricePerLbs"`
 	CatchId     primitive.ObjectID `json:"catchId" bson:"catchId"`
 	Weight      float64            `json:"weight" bson:"weight"`
+	TagNumber   string             `json:"tagNumber" bson:"tagNumber"`
 }
 
 type Buyer struct {

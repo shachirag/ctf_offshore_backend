@@ -31,8 +31,9 @@ func GetSellerCatches(ctx context.Context, db *database.DB, page int, limit int,
 	catchColl := db.GetCollection("catch")
 
 	filter := bson.M{
-		"status":   "approved",
-		"sellerId": sellerObjID,
+		"status":    "approved",
+		"sellerId":  sellerObjID,
+		"isDeleted": false,
 	}
 
 	if search != "blank" {

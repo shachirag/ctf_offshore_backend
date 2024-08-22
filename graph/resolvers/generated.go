@@ -511,6 +511,7 @@ type ComplexityRoot struct {
 		ChangePassword                  func(childComplexity int, input model.ChangePasswordRequestInput) int
 		DeleteSubadmin                  func(childComplexity int, id string) int
 		DeletedCart                     func(childComplexity int, id string) int
+		EditAdminSideCatch              func(childComplexity int, catchID string, input model.EditAdminSideCatchRequestInput) int
 		EditCatch                       func(childComplexity int, catchID string, input model.EditCatchRequestInput) int
 		EditFishInventory               func(childComplexity int, id string, input model.EditFishInventoryRequestInput) int
 		EditProfile                     func(childComplexity int, input model.EditProfileRequestInput) int
@@ -701,6 +702,7 @@ type ComplexityRoot struct {
 }
 
 type MutationResolver interface {
+	EditAdminSideCatch(ctx context.Context, catchID string, input model.EditAdminSideCatchRequestInput) (*model.Response, error)
 	AdminLoginResponseogin(ctx context.Context, input model.LoginRequestInput) (*model.LoginResponse, error)
 	ForgotPassword(ctx context.Context, input model.ForgotPasswordRequestInput) (*model.Response, error)
 	VerifyOtpForResetPassword(ctx context.Context, input model.VerifyOtpForResetPasswordRequestInput) (*model.Response, error)
@@ -3053,6 +3055,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Mutation.DeletedCart(childComplexity, args["id"].(string)), true
 
+	case "Mutation.editAdminSideCatch":
+		if e.complexity.Mutation.EditAdminSideCatch == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_editAdminSideCatch_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.EditAdminSideCatch(childComplexity, args["catchId"].(string), args["input"].(model.EditAdminSideCatchRequestInput)), true
+
 	case "Mutation.editCatch":
 		if e.complexity.Mutation.EditCatch == nil {
 			break
@@ -4266,6 +4280,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		ec.unmarshalInputCatchRequestInput,
 		ec.unmarshalInputChangePasswordRequestInput,
 		ec.unmarshalInputCompanyInfoInput,
+		ec.unmarshalInputEditAdminSideCatchRequestInput,
 		ec.unmarshalInputEditBuyerCompanyInfoInput,
 		ec.unmarshalInputEditBuyerPersonalInfoInput,
 		ec.unmarshalInputEditCatchRequestInput,
@@ -4470,6 +4485,26 @@ type BuyerCompanyInfoData {
   ): AdminCatchesPaginationResponse!
   catchChangeStatus(id: ID!, status: String!): Response!
   catchDetail(id: ID!): CatchDetail!
+}
+
+extend type Mutation {
+  editAdminSideCatch(
+    catchId: ID!
+    input: EditAdminSideCatchRequestInput!
+  ): Response!
+}
+
+input EditAdminSideCatchRequestInput {
+  totalWeight: Float!
+  totalPrice: Float!
+  pricePerLbs: Float!
+  location: String!
+  latitude: String!
+  longitude: String!
+  tagNumber: String!
+  story: String
+  newPhotosFiles: [Upload!]!
+  oldPhotosUrls: [String!]!
 }
 
 type AdminCatchesPaginationResponse {
@@ -5152,6 +5187,8 @@ input EditCatchRequestInput {
   longitude: String!
   tagNumber: String!
   story: String
+  newPhotosFiles: [Upload!]!
+  oldPhotosUrls: [String!]!
 }
 
 input CatchRequestInput {
@@ -5637,6 +5674,30 @@ func (ec *executionContext) field_Mutation_deletedCart_args(ctx context.Context,
 		}
 	}
 	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_editAdminSideCatch_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["catchId"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("catchId"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["catchId"] = arg0
+	var arg1 model.EditAdminSideCatchRequestInput
+	if tmp, ok := rawArgs["input"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("input"))
+		arg1, err = ec.unmarshalNEditAdminSideCatchRequestInput2ctfOffShoreᚋgraphᚋmodelᚐEditAdminSideCatchRequestInput(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["input"] = arg1
 	return args, nil
 }
 
@@ -20027,6 +20088,65 @@ func (ec *executionContext) fieldContext_MobileEarnings_totalRejectedCatches(_ c
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_editAdminSideCatch(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_editAdminSideCatch(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().EditAdminSideCatch(rctx, fc.Args["catchId"].(string), fc.Args["input"].(model.EditAdminSideCatchRequestInput))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_editAdminSideCatch(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_editAdminSideCatch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_AdminLoginResponseogin(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Mutation_AdminLoginResponseogin(ctx, field)
 	if err != nil {
@@ -30571,6 +30691,96 @@ func (ec *executionContext) unmarshalInputCompanyInfoInput(ctx context.Context, 
 	return it, nil
 }
 
+func (ec *executionContext) unmarshalInputEditAdminSideCatchRequestInput(ctx context.Context, obj interface{}) (model.EditAdminSideCatchRequestInput, error) {
+	var it model.EditAdminSideCatchRequestInput
+	asMap := map[string]interface{}{}
+	for k, v := range obj.(map[string]interface{}) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"totalWeight", "totalPrice", "pricePerLbs", "location", "latitude", "longitude", "tagNumber", "story", "newPhotosFiles", "oldPhotosUrls"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "totalWeight":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalWeight"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TotalWeight = data
+		case "totalPrice":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalPrice"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TotalPrice = data
+		case "pricePerLbs":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("pricePerLbs"))
+			data, err := ec.unmarshalNFloat2float64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.PricePerLbs = data
+		case "location":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("location"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Location = data
+		case "latitude":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("latitude"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Latitude = data
+		case "longitude":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("longitude"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Longitude = data
+		case "tagNumber":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("tagNumber"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TagNumber = data
+		case "story":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("story"))
+			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Story = data
+		case "newPhotosFiles":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("newPhotosFiles"))
+			data, err := ec.unmarshalNUpload2ᚕᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUploadᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NewPhotosFiles = data
+		case "oldPhotosUrls":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("oldPhotosUrls"))
+			data, err := ec.unmarshalNString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.OldPhotosUrls = data
+		}
+	}
+
+	return it, nil
+}
+
 func (ec *executionContext) unmarshalInputEditBuyerCompanyInfoInput(ctx context.Context, obj interface{}) (model.EditBuyerCompanyInfoInput, error) {
 	var it model.EditBuyerCompanyInfoInput
 	asMap := map[string]interface{}{}
@@ -30716,7 +30926,7 @@ func (ec *executionContext) unmarshalInputEditCatchRequestInput(ctx context.Cont
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"totalWeight", "totalPrice", "pricePerLbs", "location", "latitude", "longitude", "tagNumber", "story"}
+	fieldsInOrder := [...]string{"totalWeight", "totalPrice", "pricePerLbs", "location", "latitude", "longitude", "tagNumber", "story", "newPhotosFiles", "oldPhotosUrls"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -30779,6 +30989,20 @@ func (ec *executionContext) unmarshalInputEditCatchRequestInput(ctx context.Cont
 				return it, err
 			}
 			it.Story = data
+		case "newPhotosFiles":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("newPhotosFiles"))
+			data, err := ec.unmarshalNUpload2ᚕᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUploadᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.NewPhotosFiles = data
+		case "oldPhotosUrls":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("oldPhotosUrls"))
+			data, err := ec.unmarshalNString2ᚕstringᚄ(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.OldPhotosUrls = data
 		}
 	}
 
@@ -34886,6 +35110,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Mutation")
+		case "editAdminSideCatch":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_editAdminSideCatch(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "AdminLoginResponseogin":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_AdminLoginResponseogin(ctx, field)
@@ -38365,6 +38596,11 @@ func (ec *executionContext) marshalNEarnings2ᚖctfOffShoreᚋgraphᚋmodelᚐEa
 		return graphql.Null
 	}
 	return ec._Earnings(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNEditAdminSideCatchRequestInput2ctfOffShoreᚋgraphᚋmodelᚐEditAdminSideCatchRequestInput(ctx context.Context, v interface{}) (model.EditAdminSideCatchRequestInput, error) {
+	res, err := ec.unmarshalInputEditAdminSideCatchRequestInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
 }
 
 func (ec *executionContext) unmarshalNEditBuyerCompanyInfoInput2ᚖctfOffShoreᚋgraphᚋmodelᚐEditBuyerCompanyInfoInput(ctx context.Context, v interface{}) (*model.EditBuyerCompanyInfoInput, error) {

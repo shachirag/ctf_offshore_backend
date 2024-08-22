@@ -31,8 +31,9 @@ func GetAllCatches(ctx context.Context, db *database.DB, page int, limit int, st
 	sellerColl := db.GetCollection("catch")
 
 	filter := bson.M{
-		"status":   status,
-		"sellerId": sellerData.Id,
+		"status":    status,
+		"sellerId":  sellerData.Id,
+		"isDeleted": false,
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
@@ -61,7 +62,7 @@ func GetAllCatches(ctx context.Context, db *database.DB, page int, limit int, st
 			image = catch.Images[0]
 		}
 
-		WouldYouRatherRes := model.AllCatches{
+		catchesRes := model.AllCatches{
 			ID:        catch.Id.Hex(),
 			Weight:    float64(catch.TotalWeight),
 			Name:      catch.Species.Name,
@@ -70,7 +71,7 @@ func GetAllCatches(ctx context.Context, db *database.DB, page int, limit int, st
 			DateTime:  catch.DateTime.Format("01/02/2006"),
 		}
 
-		sellers = append(sellers, &WouldYouRatherRes)
+		sellers = append(sellers, &catchesRes)
 	}
 
 	totalCount, err := sellerColl.CountDocuments(ctx, filter)
