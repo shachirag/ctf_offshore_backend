@@ -64,6 +64,7 @@ type Catch {
   images: [String!]!
   paymentStatus: String!
   weight: Float!
+  pricePerLbs: Float!
   tagNumber: String!
   dateTime: String!
   location: String!

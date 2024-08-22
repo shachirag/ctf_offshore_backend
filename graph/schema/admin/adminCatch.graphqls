@@ -57,6 +57,7 @@ type CatchDetail {
 type CatchInfo {
   fishSpecies: String!
   weight: Float!
+  pricePerLbs: Float!
   tagNumber: String!
   dateTime: String!
   location: String!

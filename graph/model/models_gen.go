@@ -301,6 +301,7 @@ type Catch struct {
 	Images        []string `json:"images"`
 	PaymentStatus string   `json:"paymentStatus"`
 	Weight        float64  `json:"weight"`
+	PricePerLbs   float64  `json:"pricePerLbs"`
 	TagNumber     string   `json:"tagNumber"`
 	DateTime      string   `json:"dateTime"`
 	Location      string   `json:"location"`
@@ -338,6 +339,7 @@ type CatchDetail struct {
 type CatchInfo struct {
 	FishSpecies string   `json:"fishSpecies"`
 	Weight      float64  `json:"weight"`
+	PricePerLbs float64  `json:"pricePerLbs"`
 	TagNumber   string   `json:"tagNumber"`
 	DateTime    string   `json:"dateTime"`
 	Location    string   `json:"location"`

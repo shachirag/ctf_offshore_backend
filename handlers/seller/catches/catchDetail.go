@@ -29,7 +29,17 @@ func GetCatch(ctx context.Context, db *database.DB, catchId string) (*model.Catc
 		}
 		return nil, gqlerror.Errorf("Failed to fetch catch")
 	}
-	
+
+	fishInventoryColl := db.GetCollection("fishInventory")
+	var fishInventory entity.FishInventoryEntity
+	err = fishInventoryColl.FindOne(ctx, bson.M{"_id": catch.Species.ID}).Decode(&fishInventory)
+	if err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, gqlerror.Errorf("fishInventory not Found")
+		}
+		return nil, gqlerror.Errorf("Failed to fetch fishInventory")
+	}
+
 	images := []string{}
 	if len(catch.Images) > 0 {
 		images = catch.Images
@@ -49,6 +59,7 @@ func GetCatch(ctx context.Context, db *database.DB, catchId string) (*model.Catc
 		TotalPrice:    catch.TotalPrice,
 		Quantity:      catch.TotalWeight,
 		Status:        catch.Status,
+		PricePerLbs:   fishInventory.SellerPrice,
 		PaymentStatus: catch.PaymentStatus,
 	}, nil
 }

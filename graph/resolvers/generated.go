@@ -299,6 +299,7 @@ type ComplexityRoot struct {
 		Longitude     func(childComplexity int) int
 		Name          func(childComplexity int) int
 		PaymentStatus func(childComplexity int) int
+		PricePerLbs   func(childComplexity int) int
 		Quantity      func(childComplexity int) int
 		Status        func(childComplexity int) int
 		Story         func(childComplexity int) int
@@ -337,6 +338,7 @@ type ComplexityRoot struct {
 		Latitude    func(childComplexity int) int
 		Location    func(childComplexity int) int
 		Longitude   func(childComplexity int) int
+		PricePerLbs func(childComplexity int) int
 		Story       func(childComplexity int) int
 		TagNumber   func(childComplexity int) int
 		TotalPrice  func(childComplexity int) int
@@ -1979,6 +1981,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Catch.PaymentStatus(childComplexity), true
 
+	case "Catch.pricePerLbs":
+		if e.complexity.Catch.PricePerLbs == nil {
+			break
+		}
+
+		return e.complexity.Catch.PricePerLbs(childComplexity), true
+
 	case "Catch.quantity":
 		if e.complexity.Catch.Quantity == nil {
 			break
@@ -2160,6 +2169,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.CatchInfo.Longitude(childComplexity), true
+
+	case "CatchInfo.pricePerLbs":
+		if e.complexity.CatchInfo.PricePerLbs == nil {
+			break
+		}
+
+		return e.complexity.CatchInfo.PricePerLbs(childComplexity), true
 
 	case "CatchInfo.story":
 		if e.complexity.CatchInfo.Story == nil {
@@ -4536,6 +4552,7 @@ type CatchDetail {
 type CatchInfo {
   fishSpecies: String!
   weight: Float!
+  pricePerLbs: Float!
   tagNumber: String!
   dateTime: String!
   location: String!
@@ -5239,6 +5256,7 @@ type Catch {
   images: [String!]!
   paymentStatus: String!
   weight: Float!
+  pricePerLbs: Float!
   tagNumber: String!
   dateTime: String!
   location: String!
@@ -14295,6 +14313,50 @@ func (ec *executionContext) fieldContext_Catch_weight(_ context.Context, field g
 	return fc, nil
 }
 
+func (ec *executionContext) _Catch_pricePerLbs(ctx context.Context, field graphql.CollectedField, obj *model.Catch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Catch_pricePerLbs(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PricePerLbs, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Catch_pricePerLbs(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Catch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Catch_tagNumber(ctx context.Context, field graphql.CollectedField, obj *model.Catch) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Catch_tagNumber(ctx, field)
 	if err != nil {
@@ -15227,6 +15289,8 @@ func (ec *executionContext) fieldContext_CatchDetail_catchInfo(_ context.Context
 				return ec.fieldContext_CatchInfo_fishSpecies(ctx, field)
 			case "weight":
 				return ec.fieldContext_CatchInfo_weight(ctx, field)
+			case "pricePerLbs":
+				return ec.fieldContext_CatchInfo_pricePerLbs(ctx, field)
 			case "tagNumber":
 				return ec.fieldContext_CatchInfo_tagNumber(ctx, field)
 			case "dateTime":
@@ -15426,6 +15490,50 @@ func (ec *executionContext) _CatchInfo_weight(ctx context.Context, field graphql
 }
 
 func (ec *executionContext) fieldContext_CatchInfo_weight(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CatchInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CatchInfo_pricePerLbs(ctx context.Context, field graphql.CollectedField, obj *model.CatchInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CatchInfo_pricePerLbs(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.PricePerLbs, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CatchInfo_pricePerLbs(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "CatchInfo",
 		Field:      field,
@@ -25664,6 +25772,8 @@ func (ec *executionContext) fieldContext_Query_getCatch(ctx context.Context, fie
 				return ec.fieldContext_Catch_paymentStatus(ctx, field)
 			case "weight":
 				return ec.fieldContext_Catch_weight(ctx, field)
+			case "pricePerLbs":
+				return ec.fieldContext_Catch_pricePerLbs(ctx, field)
 			case "tagNumber":
 				return ec.fieldContext_Catch_tagNumber(ctx, field)
 			case "dateTime":
@@ -33704,6 +33814,11 @@ func (ec *executionContext) _Catch(ctx context.Context, sel ast.SelectionSet, ob
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "pricePerLbs":
+			out.Values[i] = ec._Catch_pricePerLbs(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "tagNumber":
 			out.Values[i] = ec._Catch_tagNumber(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -33959,6 +34074,11 @@ func (ec *executionContext) _CatchInfo(ctx context.Context, sel ast.SelectionSet
 			}
 		case "weight":
 			out.Values[i] = ec._CatchInfo_weight(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "pricePerLbs":
+			out.Values[i] = ec._CatchInfo_pricePerLbs(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

@@ -63,6 +63,7 @@ func GetCatchDetail(ctx context.Context, db *database.DB, catchId string) (*mode
 			TagNumber:   catch.TagNumber,
 			DateTime:    catch.DateTime.Format("01/02/2006"),
 			Story:       catch.Story,
+			PricePerLbs: fishSpeices.SellerPrice,
 			Location:    catch.Location.Address,
 			Latitude:    catch.Location.Coordinates[1],
 			Longitude:   catch.Location.Coordinates[0],
