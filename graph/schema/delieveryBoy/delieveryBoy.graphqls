@@ -1,5 +1,60 @@
 extend type Query {
   fishDetail(tagNumber: String!): Fish!
+  trackInfoPersonDetail(id: ID!, role: String!): TrackInfoPersonLoginResponse!
+  trackInfo(tagNumber: String!): [TrackInfoResponse!]!
+}
+
+type TrackInfoResponse {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  address: String!
+  longitude: Float!
+  latitude: Float!
+  statusNote: String
+  createdAt: String!
+}
+
+extend type Mutation {
+  loginTracker(input: TrackerLoginRequestInput!): TrackInfoPersonLoginResponse!
+  ScannedBy(input: ScannedByRequestInput!): Response!
+  deliveryStatus(id: ID!): Response!
+  addStatusNote(id: ID!, statusNote: String): Response!
+  TrackInfoPersonForgotPassword(input: ForgotPasswordRequestInput!): Response!
+  TrackInfoPersonVerifyOtpForResetPassword(
+    input: VerifyOtpForResetPasswordRequestInput!
+  ): Response!
+  TrackInfoPersonResetPassword(input: ResetPasswordRequestInput!): Response!
+  TrackInfoPersonChangePassword(
+    id: ID!
+    role: String!
+    input: ChangePasswordRequestInput!
+  ): Response!
+}
+
+type TrackInfoPersonLoginResponse {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  image: String!
+  token: String!
+  role: String!
+}
+
+input ScannedByRequestInput {
+  trackInfoPersonId: ID!
+  firstName: String!
+  lastName: String!
+  longitude: Float!
+  latitude: Float!
+  address: String!
+  catchTagNumber: String!
+}
+
+input TrackerLoginRequestInput {
+  email: String!
+  password: String!
 }
 
 type Fish {
@@ -15,4 +70,10 @@ type Fish {
   longitude: Float!
   images: [String!]!
   status: Boolean!
+  deliveryStatus: DeliveryStatus
+}
+
+type DeliveryStatus {
+  dateTime: String!
+  status: String!
 }

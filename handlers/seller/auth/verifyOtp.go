@@ -17,7 +17,6 @@ func SellerVerifyOtpForResetPassword(ctx context.Context, db *database.DB, input
 	var (
 		otpColl = db.GetCollection("otp")
 		otpData entity.OtpEntity
-		seller  entity.SellerEntity
 	)
 
 	if input.Otp == "" {
@@ -26,15 +25,7 @@ func SellerVerifyOtpForResetPassword(ctx context.Context, db *database.DB, input
 
 	smallEmail := strings.ToLower(input.Email)
 
-	err := db.GetCollection("seller").FindOne(ctx, bson.M{"signUpInfo.email": smallEmail, "isDeleted": false}).Decode(&seller)
-	if err != nil {
-		if err == mongo.ErrNoDocuments {
-			return nil, gqlerror.Errorf("seller not found")
-		}
-		return nil, gqlerror.Errorf("Internal server error while fetching the seller.")
-	}
-
-	err = otpColl.FindOne(ctx, bson.M{"email": smallEmail}, options.FindOne().SetSort(bson.M{"createdAt": -1})).Decode(&otpData)
+	err := otpColl.FindOne(ctx, bson.M{"email": smallEmail}, options.FindOne().SetSort(bson.M{"createdAt": -1})).Decode(&otpData)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, gqlerror.Errorf("Invalid OTP")

@@ -53,22 +53,24 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		return nil, gqlerror.Errorf("invalid latitude format")
 	}
 
-	imagesFiles := input.NewPhotosFiles
-
 	newPhotosURLs := make([]string, 0)
-	for _, upload := range imagesFiles {
-		fileHeader := upload.Filename
 
-		fileExtension := filepath.Ext(fileHeader)
-		id := primitive.NewObjectID()
-		fileName := fmt.Sprintf("catch/%v-images%v", id.Hex(), fileExtension)
+	if input.NewPhotosFiles != nil {
+		imagesFiles := input.NewPhotosFiles
+		for _, upload := range imagesFiles {
+			fileHeader := upload.Filename
 
-		imageURL, err := utils.UploadToS3(fileName, upload.File)
-		if err != nil {
-			return nil, gqlerror.Errorf("Failed to upload photos")
+			fileExtension := filepath.Ext(fileHeader)
+			id := primitive.NewObjectID()
+			fileName := fmt.Sprintf("catch/%v-images%v", id.Hex(), fileExtension)
+
+			imageURL, err := utils.UploadToS3(fileName, upload.File)
+			if err != nil {
+				return nil, gqlerror.Errorf("Failed to upload photos")
+			}
+
+			newPhotosURLs = append(newPhotosURLs, imageURL)
 		}
-
-		newPhotosURLs = append(newPhotosURLs, imageURL)
 	}
 
 	updateFields := bson.M{
@@ -86,13 +88,42 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 	updateFields["images"] = append(input.OldPhotosUrls, newPhotosURLs...)
 	update := bson.M{"$set": updateFields}
 
-	updateRes, err := catchColl.UpdateOne(ctx, filter, update)
+	session, err := db.GetMongoClient().StartSession()
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to update catch")
+		return nil, gqlerror.Errorf("Failed to start session")
+	}
+	defer session.EndSession(ctx)
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+
+		updateRes, err := catchColl.UpdateOne(sessCtx, filter, update)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to update catch")
+		}
+
+		if updateRes.MatchedCount == 0 {
+			return nil, gqlerror.Errorf("No catch found")
+		}
+
+		trackInfoFilter := bson.M{
+			"tagNumber": catch.TagNumber,
+		}
+
+		trackInfoUpdate := bson.M{
+			"tagNumber": input.TagNumber,
+		}
+
+		_, err = db.GetCollection("trackInfo").UpdateOne(sessCtx, trackInfoFilter, trackInfoUpdate)
+		if err != nil && err != mongo.ErrNoDocuments {
+			return nil, gqlerror.Errorf("Failed to update trackInfo")
+		}
+
+		return nil, nil
 	}
 
-	if updateRes.MatchedCount == 0 {
-		return nil, gqlerror.Errorf("No catch found")
+	_, err = session.WithTransaction(ctx, callback)
+	if err != nil {
+		return nil, gqlerror.Errorf("Transaction failed: %v", err)
 	}
 
 	return &model.Response{

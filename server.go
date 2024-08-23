@@ -62,6 +62,7 @@ func main() {
 			getSellerOperations(),
 			getAdminOperations(),
 			getBuyerOperations(),
+			getTrackerOperations(),
 		)
 
 		if authRequiredOperations[opName] {
@@ -147,8 +148,11 @@ func getAdminOperations() map[string]bool {
 		"EditFishInventory":           true,
 		"HideUnhideFishInventoryData": true,
 		"GetAllFishInventories":       true,
+		"ExportFishInventories":       true,
 		"GetCategoryData":             true,
 		"GetCatchesByFish":            true,
+		"AdminDeleteCatch":            true,
+		"AdminCatchesTrackInfo":       true,
 		"ChangePaymentStatus":         true,
 		"GetAllOrders":                true,
 		"GetAdminBuyerOrders":         true,
@@ -184,5 +188,21 @@ func getBuyerOperations() map[string]bool {
 		"GetBuyerOrders":                 true,
 		"BuyerOrderDetail":               true,
 		"UsaStates":                      false,
+	}
+}
+
+func getTrackerOperations() map[string]bool {
+	return map[string]bool{
+		"LoginTracker":                             false,
+		"TrackInfoPersonForgotPassword":            false,
+		"TrackInfoPersonVerifyOtpForResetPassword": false,
+		"TrackInfoPersonResetPassword":             true,
+		"TrackInfoPersonChangePassword":            true,
+		"TrackInfoPersonDetail":                    true,
+		"GetFishDetailbyTagNumber":                 true,
+		"ScannedBy":                                true,
+		"DeliveryStatus":                           true,
+		"AddStatusNote":                            true,
+		"TrackInfo":                                true,
 	}
 }

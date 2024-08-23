@@ -8,6 +8,7 @@ import (
 	"context"
 	"ctfOffShore/graph/model"
 	fishinventory "ctfOffShore/handlers/admin/fishInventory"
+	"fmt"
 )
 
 // FishInventory is the resolver for the fishInventory field.
@@ -71,4 +72,30 @@ func (r *queryResolver) ChangePaymentStatus(ctx context.Context, id string, stat
 		return nil, err
 	}
 	return payload, nil
+}
+
+// ExportFishInventories is the resolver for the exportFishInventories field.
+func (r *queryResolver) ExportFishInventories(ctx context.Context) (*model.ExportOrderResponse, error) {
+	payload, err := fishinventory.ExportFishInventories(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// !!! WARNING !!!
+// The code below was going to be deleted when updating resolvers. It has been copied here so you have
+// one last chance to move it out of harms way if you want. There are two reasons this happens:
+//   - When renaming or deleting a resolver the old code will be put in here. You can safely delete
+//     it when you're done.
+//   - You have helper methods in this file. Move them out to keep these resolver files clean.
+func (r *mutationResolver) ExportFishInventories(ctx context.Context) (*model.ExportOrderResponse, error) {
+	payload, err := fishinventory.ExportFishInventories(ctx, r.DB)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+func (r *queryResolver) ExportInventories(ctx context.Context) (*model.ExportOrderResponse, error) {
+	panic(fmt.Errorf("not implemented: ExportInventories - exportInventories"))
 }

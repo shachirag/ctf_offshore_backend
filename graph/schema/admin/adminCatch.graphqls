@@ -6,6 +6,19 @@ extend type Query {
   ): AdminCatchesPaginationResponse!
   catchChangeStatus(id: ID!, status: String!): Response!
   catchDetail(id: ID!): CatchDetail!
+  adminDeleteCatch(catchId: ID!): Response!
+  adminCatchesTrackInfo(tagNumber: String!): [AdminCatchesTrackInfo!]!
+}
+
+type AdminCatchesTrackInfo {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  address: String!
+  longitude: Float!
+  latitude: Float!
+  statusNote: String
+  createdAt: String!
 }
 
 extend type Mutation {
@@ -24,8 +37,8 @@ input EditAdminSideCatchRequestInput {
   longitude: String!
   tagNumber: String!
   story: String
-  newPhotosFiles: [Upload!]!
-  oldPhotosUrls: [String!]!
+  newPhotosFiles: [Upload!]
+  oldPhotosUrls: [String!]
 }
 
 type AdminCatchesPaginationResponse {

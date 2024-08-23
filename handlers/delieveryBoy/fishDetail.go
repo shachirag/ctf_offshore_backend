@@ -5,6 +5,7 @@ import (
 	"ctfOffShore/database"
 	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
+	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
 )
@@ -45,6 +46,13 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 		images = catch.Images
 	}
 
+	var orderStatus string
+	var orderDeliveryDateTime string
+	if catch.DeliveryStatus != nil {
+		orderStatus = catch.DeliveryStatus.Status
+		orderDeliveryDateTime = catch.DeliveryStatus.DateTime.Format(time.RFC3339)
+	}
+
 	return &model.Fish{
 		ID:              catch.Id.Hex(),
 		TotalWeight:     catch.TotalWeight,
@@ -58,5 +66,9 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 		Longitude:       catch.Location.Coordinates[0],
 		Images:          images,
 		Status:          true,
+		DeliveryStatus: &model.DeliveryStatus{
+			Status:   orderStatus,
+			DateTime: orderDeliveryDateTime,
+		},
 	}, nil
 }

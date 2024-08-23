@@ -100,6 +100,17 @@ type AdminCatchesPaginationResponse struct {
 	Catches     []*AdminCatches `json:"catches"`
 }
 
+type AdminCatchesTrackInfo struct {
+	ID         string  `json:"id"`
+	FirstName  string  `json:"firstName"`
+	LastName   string  `json:"lastName"`
+	Address    string  `json:"address"`
+	Longitude  float64 `json:"longitude"`
+	Latitude   float64 `json:"latitude"`
+	StatusNote *string `json:"statusNote,omitempty"`
+	CreatedAt  string  `json:"createdAt"`
+}
+
 type AdminOrders struct {
 	ID                string  `json:"id"`
 	OrderID           string  `json:"orderId"`
@@ -406,6 +417,11 @@ type CompanyInfoInput struct {
 	Logo                 *graphql.Upload `json:"logo,omitempty"`
 }
 
+type DeliveryStatus struct {
+	DateTime string `json:"dateTime"`
+	Status   string `json:"status"`
+}
+
 type Earnings struct {
 	TotalEarnings float64 `json:"totalEarnings"`
 	TotalCatches  int     `json:"totalCatches"`
@@ -420,8 +436,8 @@ type EditAdminSideCatchRequestInput struct {
 	Longitude      string            `json:"longitude"`
 	TagNumber      string            `json:"tagNumber"`
 	Story          *string           `json:"story,omitempty"`
-	NewPhotosFiles []*graphql.Upload `json:"newPhotosFiles"`
-	OldPhotosUrls  []string          `json:"oldPhotosUrls"`
+	NewPhotosFiles []*graphql.Upload `json:"newPhotosFiles,omitempty"`
+	OldPhotosUrls  []string          `json:"oldPhotosUrls,omitempty"`
 }
 
 type EditBuyerCompanyInfoInput struct {
@@ -511,18 +527,19 @@ type ExportOrderResponse struct {
 }
 
 type Fish struct {
-	ID              string   `json:"Id"`
-	TotalWeight     float64  `json:"totalWeight"`
-	FishSpeciesName string   `json:"fishSpeciesName"`
-	TotalPrice      float64  `json:"totalPrice"`
-	TagNumber       string   `json:"tagNumber"`
-	DateTime        string   `json:"dateTime"`
-	Location        string   `json:"location"`
-	Story           *string  `json:"story,omitempty"`
-	Latitude        float64  `json:"latitude"`
-	Longitude       float64  `json:"longitude"`
-	Images          []string `json:"images"`
-	Status          bool     `json:"status"`
+	ID              string          `json:"Id"`
+	TotalWeight     float64         `json:"totalWeight"`
+	FishSpeciesName string          `json:"fishSpeciesName"`
+	TotalPrice      float64         `json:"totalPrice"`
+	TagNumber       string          `json:"tagNumber"`
+	DateTime        string          `json:"dateTime"`
+	Location        string          `json:"location"`
+	Story           *string         `json:"story,omitempty"`
+	Latitude        float64         `json:"latitude"`
+	Longitude       float64         `json:"longitude"`
+	Images          []string        `json:"images"`
+	Status          bool            `json:"status"`
+	DeliveryStatus  *DeliveryStatus `json:"deliveryStatus,omitempty"`
 }
 
 type FishData struct {
@@ -736,6 +753,16 @@ type Response struct {
 	Message string `json:"message"`
 }
 
+type ScannedByRequestInput struct {
+	TrackInfoPersonID string  `json:"trackInfoPersonId"`
+	FirstName         string  `json:"firstName"`
+	LastName          string  `json:"lastName"`
+	Longitude         float64 `json:"longitude"`
+	Latitude          float64 `json:"latitude"`
+	Address           string  `json:"address"`
+	CatchTagNumber    string  `json:"catchTagNumber"`
+}
+
 type SellerCatches struct {
 	ID        string  `json:"id"`
 	Name      string  `json:"name"`
@@ -829,6 +856,32 @@ type SubadminPaginationResponse struct {
 	CurrentPage int         `json:"currentPage"`
 	TotalPages  int         `json:"totalPages"`
 	Subadmins   []*Subadmin `json:"subadmins"`
+}
+
+type TrackInfoPersonLoginResponse struct {
+	ID        string `json:"id"`
+	FirstName string `json:"firstName"`
+	LastName  string `json:"lastName"`
+	Email     string `json:"email"`
+	Image     string `json:"image"`
+	Token     string `json:"token"`
+	Role      string `json:"role"`
+}
+
+type TrackInfoResponse struct {
+	ID         string  `json:"id"`
+	FirstName  string  `json:"firstName"`
+	LastName   string  `json:"lastName"`
+	Address    string  `json:"address"`
+	Longitude  float64 `json:"longitude"`
+	Latitude   float64 `json:"latitude"`
+	StatusNote *string `json:"statusNote,omitempty"`
+	CreatedAt  string  `json:"createdAt"`
+}
+
+type TrackerLoginRequestInput struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }
 
 type VerifyOtpForResetPasswordRequestInput struct {

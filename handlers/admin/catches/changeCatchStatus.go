@@ -116,6 +116,11 @@ func CatchChangeStatus(ctx context.Context, db *database.DB, sesClient *ses.Clie
 		return nil, nil
 	}
 
+	_, err = session.WithTransaction(ctx, callback)
+	if err != nil {
+		return nil, gqlerror.Errorf("Transaction failed: %v", err)
+	}
+
 	if status == "approved" {
 		_, err = utils.SendAcceptedCatchEmail(sesClient, seller.SignUpInfo.Email, seller.SignUpInfo.Name, catch.DateTime.Format("01/02/2006"), catch.Species.Name, catch.Location.Address, catch.TotalWeight)
 		if err != nil {
@@ -126,11 +131,6 @@ func CatchChangeStatus(ctx context.Context, db *database.DB, sesClient *ses.Clie
 		if err != nil {
 			return nil, gqlerror.Errorf("Error sending rejection email: " + err.Error())
 		}
-	}
-
-	_, err = session.WithTransaction(ctx, callback)
-	if err != nil {
-		return nil, gqlerror.Errorf("Transaction failed: %v", err)
 	}
 
 	return &model.Response{

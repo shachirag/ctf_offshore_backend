@@ -86,7 +86,6 @@ func GetBuyerFishCatches(ctx context.Context, db *database.DB, fishId string) ([
 		"_id": bson.M{"$in": catchIds},
 	}
 
-	// var fishInventory []entity.FishInventoryEntity
 	cursor, err = db.GetCollection("fishInventory").Find(ctx, fishInventoryFilter)
 	if err != nil {
 		return nil, gqlerror.Errorf("Internal server error while fetching the fish.")

@@ -8,7 +8,80 @@ import (
 	"context"
 	"ctfOffShore/graph/model"
 	delieveryboy "ctfOffShore/handlers/delieveryBoy"
+	"fmt"
 )
+
+// LoginTracker is the resolver for the loginTracker field.
+func (r *mutationResolver) LoginTracker(ctx context.Context, input model.TrackerLoginRequestInput) (*model.TrackInfoPersonLoginResponse, error) {
+	payload, err := delieveryboy.LoginTracker(ctx, r.DB, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// ScannedBy is the resolver for the ScannedBy field.
+func (r *mutationResolver) ScannedBy(ctx context.Context, input model.ScannedByRequestInput) (*model.Response, error) {
+	payload, err := delieveryboy.ScannedBy(ctx, r.DB, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// DeliveryStatus is the resolver for the deliveryStatus field.
+func (r *mutationResolver) DeliveryStatus(ctx context.Context, id string) (*model.Response, error) {
+	payload, err := delieveryboy.DeliveryStatus(ctx, r.DB, id)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// AddStatusNote is the resolver for the addStatusNote field.
+func (r *mutationResolver) AddStatusNote(ctx context.Context, id string, statusNote *string) (*model.Response, error) {
+	payload, err := delieveryboy.AddStatusNote(ctx, r.DB, id, *statusNote)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// TrackInfoPersonForgotPassword is the resolver for the TrackInfoPersonForgotPassword field.
+func (r *mutationResolver) TrackInfoPersonForgotPassword(ctx context.Context, input model.ForgotPasswordRequestInput) (*model.Response, error) {
+	payload, err := delieveryboy.TrackInfoPersonForgotPassword(ctx, r.DB, r.SESClient, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// TrackInfoPersonVerifyOtpForResetPassword is the resolver for the TrackInfoPersonVerifyOtpForResetPassword field.
+func (r *mutationResolver) TrackInfoPersonVerifyOtpForResetPassword(ctx context.Context, input model.VerifyOtpForResetPasswordRequestInput) (*model.Response, error) {
+	payload, err := delieveryboy.TrackInfoPersonVerifyOtpForResetPassword(ctx, r.DB, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// TrackInfoPersonResetPassword is the resolver for the TrackInfoPersonResetPassword field.
+func (r *mutationResolver) TrackInfoPersonResetPassword(ctx context.Context, input model.ResetPasswordRequestInput) (*model.Response, error) {
+	payload, err := delieveryboy.TrackInfoPersonResetPassword(ctx, r.DB, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// TrackInfoPersonChangePassword is the resolver for the TrackInfoPersonChangePassword field.
+func (r *mutationResolver) TrackInfoPersonChangePassword(ctx context.Context, id string, role string, input model.ChangePasswordRequestInput) (*model.Response, error) {
+	payload, err := delieveryboy.TrackInfoPersonChangePassword(ctx, r.DB, id, role, input)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
 
 // FishDetail is the resolver for the fishDetail field.
 func (r *queryResolver) FishDetail(ctx context.Context, tagNumber string) (*model.Fish, error) {
@@ -17,4 +90,42 @@ func (r *queryResolver) FishDetail(ctx context.Context, tagNumber string) (*mode
 		return nil, err
 	}
 	return payload, nil
+}
+
+// TrackInfoPersonDetail is the resolver for the trackInfoPersonDetail field.
+func (r *queryResolver) TrackInfoPersonDetail(ctx context.Context, id string, role string) (*model.TrackInfoPersonLoginResponse, error) {
+	payload, err := delieveryboy.TrackInfoPersonDetail(ctx, r.DB, id, role)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// TrackInfo is the resolver for the trackInfo field.
+func (r *queryResolver) TrackInfo(ctx context.Context, tagNumber string) ([]*model.TrackInfoResponse, error) {
+	payload, err := delieveryboy.TrackInfo(ctx, r.DB, tagNumber)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// !!! WARNING !!!
+// The code below was going to be deleted when updating resolvers. It has been copied here so you have
+// one last chance to move it out of harms way if you want. There are two reasons this happens:
+//   - When renaming or deleting a resolver the old code will be put in here. You can safely delete
+//     it when you're done.
+//   - You have helper methods in this file. Move them out to keep these resolver files clean.
+func (r *mutationResolver) AddNote(ctx context.Context, id string, statusNote *string) (*model.Response, error) {
+	payload, err := delieveryboy.AddStatusNote(ctx, r.DB, id, *statusNote)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+func (r *mutationResolver) Add(ctx context.Context, id string) (*model.Response, error) {
+	panic(fmt.Errorf("not implemented: Add - add"))
+}
+func (r *mutationResolver) LoginInTracker(ctx context.Context, input model.TrackerLoginRequestInput) (*model.LoginResponse, error) {
+	panic(fmt.Errorf("not implemented: LoginInTracker - loginInTracker"))
 }

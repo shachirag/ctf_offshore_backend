@@ -29,6 +29,7 @@ extend type Query {
     search: String
   ): CatchByFishPaginationResponse!
   changePaymentStatus(id: ID!, status: String!): Response!
+  exportFishInventories: ExportOrderResponse!
 }
 
 type CatchByFishPaginationResponse {

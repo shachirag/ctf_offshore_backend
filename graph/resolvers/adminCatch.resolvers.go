@@ -46,6 +46,24 @@ func (r *queryResolver) CatchDetail(ctx context.Context, id string) (*model.Catc
 	return payload, nil
 }
 
+// AdminDeleteCatch is the resolver for the adminDeleteCatch field.
+func (r *queryResolver) AdminDeleteCatch(ctx context.Context, catchID string) (*model.Response, error) {
+	payload, err := catches.AdminDeleteCatch(ctx, r.DB, catchID)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
+// AdminCatchesTrackInfo is the resolver for the adminCatchesTrackInfo field.
+func (r *queryResolver) AdminCatchesTrackInfo(ctx context.Context, tagNumber string) ([]*model.AdminCatchesTrackInfo, error) {
+	payload, err := catches.AdminCatchesTrackInfo(ctx, r.DB, tagNumber)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
 // Mutation returns MutationResolver implementation.
 func (r *Resolver) Mutation() MutationResolver { return &mutationResolver{r} }
 
