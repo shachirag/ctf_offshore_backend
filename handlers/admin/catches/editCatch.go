@@ -110,7 +110,9 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		}
 
 		trackInfoUpdate := bson.M{
-			"tagNumber": input.TagNumber,
+			"$set": bson.M{
+				"tagNumber": input.TagNumber,
+			},
 		}
 
 		_, err = db.GetCollection("trackInfo").UpdateOne(sessCtx, trackInfoFilter, trackInfoUpdate)

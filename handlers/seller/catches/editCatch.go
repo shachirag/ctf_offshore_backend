@@ -100,7 +100,9 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		}
 
 		trackInfoUpdate := bson.M{
-			"tagNumber": input.TagNumber,
+			"$set": bson.M{
+				"tagNumber": input.TagNumber,
+			},
 		}
 
 		_, err = db.GetCollection("trackInfo").UpdateOne(sessCtx, trackInfoFilter, trackInfoUpdate)
