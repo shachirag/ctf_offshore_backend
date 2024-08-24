@@ -43,6 +43,12 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		return nil, gqlerror.Errorf("You cannot edit this catch as it has already been rejected")
 	}
 
+	var fishInventory entity.FishInventoryEntity
+	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": catch.Species.ID}).Decode(&fishInventory)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to fetch fishInventory")
+	}
+
 	longitude, err := strconv.ParseFloat(input.Longitude, 64)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid longitude format")
@@ -103,6 +109,25 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 
 		if updateRes.MatchedCount == 0 {
 			return nil, gqlerror.Errorf("No catch found")
+		}
+
+		fishInventoryFilter := bson.M{
+			"_id": catch.Species.ID,
+		}
+
+		oldWeight := catch.TotalWeight
+		newWeight := input.TotalWeight
+		adjustedStock := (fishInventory.QuantityInStock - oldWeight) + newWeight
+
+		fishInventoryUpdate := bson.M{
+			"$set": bson.M{
+				"quantityInStock": adjustedStock,
+			},
+		}
+
+		_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, fishInventoryFilter, fishInventoryUpdate)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to update stock of fish inventory")
 		}
 
 		trackInfoFilter := bson.M{

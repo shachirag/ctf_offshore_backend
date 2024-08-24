@@ -38,13 +38,44 @@ func AdminDeleteCatch(ctx context.Context, db *database.DB, catchId string) (*mo
 		},
 	}
 
-	updateRes, err := db.GetCollection("catch").UpdateOne(ctx, filter, update)
+	session, err := db.GetMongoClient().StartSession()
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to delete catch")
+		return nil, gqlerror.Errorf("Failed to start session")
+	}
+	defer session.EndSession(ctx)
+
+	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
+
+		updateRes, err := db.GetCollection("catch").UpdateOne(sessCtx, filter, update)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to delete catch")
+		}
+
+		if updateRes.MatchedCount == 0 {
+			return nil, gqlerror.Errorf("No catch found")
+		}
+
+		fishInventoryFilter := bson.M{
+			"_id": catch.Species.ID,
+		}
+
+		fishInventoryUpdate := bson.M{
+			"$set": bson.M{
+				"quantityInStock": -catch.TotalWeight,
+			},
+		}
+
+		_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, fishInventoryFilter, fishInventoryUpdate)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to update stock of fish inventory")
+		}
+
+		return nil, nil
 	}
 
-	if updateRes.MatchedCount == 0 {
-		return nil, gqlerror.Errorf("No catch found")
+	_, err = session.WithTransaction(ctx, callback)
+	if err != nil {
+		return nil, gqlerror.Errorf("Transaction failed: %v", err)
 	}
 
 	return &model.Response{

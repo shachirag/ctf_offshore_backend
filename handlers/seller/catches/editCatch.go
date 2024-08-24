@@ -37,6 +37,12 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		return nil, gqlerror.Errorf("Failed to fetch catch")
 	}
 
+	if catch.Status == "approved" {
+		return nil, gqlerror.Errorf("This catch has already been approved and cannot be edited.")
+	} else if catch.Status == "rejected" {
+		return nil, gqlerror.Errorf("This catch has already been rejected and cannot be edited.")
+	}
+
 	longitude, err := strconv.ParseFloat(input.Longitude, 64)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid longitude format")
