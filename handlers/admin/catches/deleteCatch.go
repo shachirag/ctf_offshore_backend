@@ -32,6 +32,12 @@ func AdminDeleteCatch(ctx context.Context, db *database.DB, catchId string) (*mo
 		return nil, gqlerror.Errorf("Failed to fetch catch")
 	}
 
+	var fishInventory entity.FishInventoryEntity
+	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": catch.Species.ID}).Decode(&fishInventory)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to fetch fishInventory")
+	}
+
 	update := bson.M{
 		"$set": bson.M{
 			"isDeleted": true,
@@ -61,7 +67,7 @@ func AdminDeleteCatch(ctx context.Context, db *database.DB, catchId string) (*mo
 
 		fishInventoryUpdate := bson.M{
 			"$set": bson.M{
-				"quantityInStock": -catch.TotalWeight,
+				"quantityInStock": fishInventory.QuantityInStock - catch.TotalWeight,
 			},
 		}
 
