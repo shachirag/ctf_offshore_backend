@@ -210,8 +210,8 @@ func createExcelFile(catches []entity.CatchEntity, sellerMap map[primitive.Objec
                     catchDetails.TagNumber,
                     catchDetails.CreatedAt.Format("2/1/2006"),
                     sellerName[0],
-                    fmt.Sprintf("$%.2f", catchDetails.SellerTotalPrice),
-                    fmt.Sprintf("$%.2f", catchDetails.TotalWeight*catchDetails.SellerTotalPrice),
+                    fmt.Sprintf("$%.2f", catchDetails.TotalPrice),
+                    fmt.Sprintf("$%.2f", catchDetails.TotalWeight*catchDetails.TotalPrice),
                 }
  
                 for col, value := range values {
@@ -223,7 +223,7 @@ func createExcelFile(catches []entity.CatchEntity, sellerMap map[primitive.Objec
                 }
  
                 totalWeight += catchDetails.TotalWeight
-                totalPrice += catchDetails.TotalWeight * catchDetails.SellerTotalPrice
+                totalPrice += catchDetails.TotalWeight * catchDetails.TotalPrice
                 row++
             }
         }

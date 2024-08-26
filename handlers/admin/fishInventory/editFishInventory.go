@@ -122,11 +122,11 @@ func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId str
 
 			catchUpdate := bson.M{
 				"$set": bson.M{
-					"sellerTotalPrice":  input.SellerPrice * totalWeight,
-					"sellerPricePerLbs": input.SellerPrice,
-					"buyerTotalPrice":   input.BuyerPrice * totalWeight,
-					"buyerPricePerLbs":  input.BuyerPrice,
-					"updatedAt":         time.Now().UTC(),
+					"totalPrice":       input.SellerPrice * totalWeight,
+					"pricePerLbs":      input.SellerPrice,
+					"buyerTotalPrice":  input.BuyerPrice * totalWeight,
+					"buyerPricePerLbs": input.BuyerPrice,
+					"updatedAt":        time.Now().UTC(),
 				},
 			}
 
