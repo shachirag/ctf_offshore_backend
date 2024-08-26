@@ -344,17 +344,20 @@ type ComplexityRoot struct {
 	}
 
 	CatchInfo struct {
-		DateTime    func(childComplexity int) int
-		FishSpecies func(childComplexity int) int
-		Images      func(childComplexity int) int
-		Latitude    func(childComplexity int) int
-		Location    func(childComplexity int) int
-		Longitude   func(childComplexity int) int
-		PricePerLbs func(childComplexity int) int
-		Story       func(childComplexity int) int
-		TagNumber   func(childComplexity int) int
-		TotalPrice  func(childComplexity int) int
-		Weight      func(childComplexity int) int
+		BuyerPricePerLbs  func(childComplexity int) int
+		BuyerTotalPrice   func(childComplexity int) int
+		DateTime          func(childComplexity int) int
+		FishSpecies       func(childComplexity int) int
+		Images            func(childComplexity int) int
+		Latitude          func(childComplexity int) int
+		Location          func(childComplexity int) int
+		Longitude         func(childComplexity int) int
+		SellerPricePerLbs func(childComplexity int) int
+		SpeciesID         func(childComplexity int) int
+		Story             func(childComplexity int) int
+		TagNumber         func(childComplexity int) int
+		TotalPrice        func(childComplexity int) int
+		Weight            func(childComplexity int) int
 	}
 
 	CatchSummary struct {
@@ -533,6 +536,7 @@ type ComplexityRoot struct {
 		DeleteSubadmin                           func(childComplexity int, id string) int
 		DeletedCart                              func(childComplexity int, id string) int
 		DeliveryStatus                           func(childComplexity int, id string) int
+		EditAdminSideBuyerPrice                  func(childComplexity int, catchID string, buyerPrice float64) int
 		EditAdminSideCatch                       func(childComplexity int, catchID string, input model.EditAdminSideCatchRequestInput) int
 		EditCatch                                func(childComplexity int, catchID string, input model.EditCatchRequestInput) int
 		EditFishInventory                        func(childComplexity int, id string, input model.EditFishInventoryRequestInput) int
@@ -757,6 +761,7 @@ type ComplexityRoot struct {
 
 type MutationResolver interface {
 	EditAdminSideCatch(ctx context.Context, catchID string, input model.EditAdminSideCatchRequestInput) (*model.Response, error)
+	EditAdminSideBuyerPrice(ctx context.Context, catchID string, buyerPrice float64) (*model.Response, error)
 	AdminLoginResponseogin(ctx context.Context, input model.LoginRequestInput) (*model.LoginResponse, error)
 	ForgotPassword(ctx context.Context, input model.ForgotPasswordRequestInput) (*model.Response, error)
 	VerifyOtpForResetPassword(ctx context.Context, input model.VerifyOtpForResetPasswordRequestInput) (*model.Response, error)
@@ -2256,6 +2261,20 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.CatchDetail.SellerInfo(childComplexity), true
 
+	case "CatchInfo.buyerPricePerLbs":
+		if e.complexity.CatchInfo.BuyerPricePerLbs == nil {
+			break
+		}
+
+		return e.complexity.CatchInfo.BuyerPricePerLbs(childComplexity), true
+
+	case "CatchInfo.buyerTotalPrice":
+		if e.complexity.CatchInfo.BuyerTotalPrice == nil {
+			break
+		}
+
+		return e.complexity.CatchInfo.BuyerTotalPrice(childComplexity), true
+
 	case "CatchInfo.dateTime":
 		if e.complexity.CatchInfo.DateTime == nil {
 			break
@@ -2298,12 +2317,19 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.CatchInfo.Longitude(childComplexity), true
 
-	case "CatchInfo.pricePerLbs":
-		if e.complexity.CatchInfo.PricePerLbs == nil {
+	case "CatchInfo.sellerPricePerLbs":
+		if e.complexity.CatchInfo.SellerPricePerLbs == nil {
 			break
 		}
 
-		return e.complexity.CatchInfo.PricePerLbs(childComplexity), true
+		return e.complexity.CatchInfo.SellerPricePerLbs(childComplexity), true
+
+	case "CatchInfo.speciesId":
+		if e.complexity.CatchInfo.SpeciesID == nil {
+			break
+		}
+
+		return e.complexity.CatchInfo.SpeciesID(childComplexity), true
 
 	case "CatchInfo.story":
 		if e.complexity.CatchInfo.Story == nil {
@@ -3243,6 +3269,18 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Mutation.DeliveryStatus(childComplexity, args["id"].(string)), true
+
+	case "Mutation.editAdminSideBuyerPrice":
+		if e.complexity.Mutation.EditAdminSideBuyerPrice == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_editAdminSideBuyerPrice_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Mutation.EditAdminSideBuyerPrice(childComplexity, args["catchId"].(string), args["buyerPrice"].(float64)), true
 
 	case "Mutation.editAdminSideCatch":
 		if e.complexity.Mutation.EditAdminSideCatch == nil {
@@ -4928,16 +4966,16 @@ extend type Mutation {
     catchId: ID!
     input: EditAdminSideCatchRequestInput!
   ): Response!
+  editAdminSideBuyerPrice(catchId: ID!, buyerPrice: Float!): Response!
 }
 
 input EditAdminSideCatchRequestInput {
   totalWeight: Float!
-  totalPrice: Float!
-  pricePerLbs: Float!
   location: String!
   latitude: String!
   longitude: String!
   tagNumber: String!
+  speciesId: ID!
   story: String
   newPhotosFiles: [Upload!]
   oldPhotosUrls: [String!]
@@ -4971,8 +5009,10 @@ type CatchDetail {
 
 type CatchInfo {
   fishSpecies: String!
+  speciesId: ID!
   weight: Float!
-  pricePerLbs: Float!
+  sellerPricePerLbs: Float!
+  buyerPricePerLbs: Float!
   tagNumber: String!
   dateTime: String!
   location: String!
@@ -4981,6 +5021,7 @@ type CatchInfo {
   story: String
   images: [String!]!
   totalPrice: Float!
+  buyerTotalPrice: Float!
 }
 
 type SellerInfo {
@@ -6309,6 +6350,30 @@ func (ec *executionContext) field_Mutation_deliveryStatus_args(ctx context.Conte
 		}
 	}
 	args["id"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_editAdminSideBuyerPrice_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["catchId"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("catchId"))
+		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["catchId"] = arg0
+	var arg1 float64
+	if tmp, ok := rawArgs["buyerPrice"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("buyerPrice"))
+		arg1, err = ec.unmarshalNFloat2float64(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["buyerPrice"] = arg1
 	return args, nil
 }
 
@@ -16381,10 +16446,14 @@ func (ec *executionContext) fieldContext_CatchDetail_catchInfo(_ context.Context
 			switch field.Name {
 			case "fishSpecies":
 				return ec.fieldContext_CatchInfo_fishSpecies(ctx, field)
+			case "speciesId":
+				return ec.fieldContext_CatchInfo_speciesId(ctx, field)
 			case "weight":
 				return ec.fieldContext_CatchInfo_weight(ctx, field)
-			case "pricePerLbs":
-				return ec.fieldContext_CatchInfo_pricePerLbs(ctx, field)
+			case "sellerPricePerLbs":
+				return ec.fieldContext_CatchInfo_sellerPricePerLbs(ctx, field)
+			case "buyerPricePerLbs":
+				return ec.fieldContext_CatchInfo_buyerPricePerLbs(ctx, field)
 			case "tagNumber":
 				return ec.fieldContext_CatchInfo_tagNumber(ctx, field)
 			case "dateTime":
@@ -16401,6 +16470,8 @@ func (ec *executionContext) fieldContext_CatchDetail_catchInfo(_ context.Context
 				return ec.fieldContext_CatchInfo_images(ctx, field)
 			case "totalPrice":
 				return ec.fieldContext_CatchInfo_totalPrice(ctx, field)
+			case "buyerTotalPrice":
+				return ec.fieldContext_CatchInfo_buyerTotalPrice(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type CatchInfo", field.Name)
 		},
@@ -16552,6 +16623,50 @@ func (ec *executionContext) fieldContext_CatchInfo_fishSpecies(_ context.Context
 	return fc, nil
 }
 
+func (ec *executionContext) _CatchInfo_speciesId(ctx context.Context, field graphql.CollectedField, obj *model.CatchInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CatchInfo_speciesId(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SpeciesID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CatchInfo_speciesId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CatchInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _CatchInfo_weight(ctx context.Context, field graphql.CollectedField, obj *model.CatchInfo) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_CatchInfo_weight(ctx, field)
 	if err != nil {
@@ -16596,8 +16711,8 @@ func (ec *executionContext) fieldContext_CatchInfo_weight(_ context.Context, fie
 	return fc, nil
 }
 
-func (ec *executionContext) _CatchInfo_pricePerLbs(ctx context.Context, field graphql.CollectedField, obj *model.CatchInfo) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_CatchInfo_pricePerLbs(ctx, field)
+func (ec *executionContext) _CatchInfo_sellerPricePerLbs(ctx context.Context, field graphql.CollectedField, obj *model.CatchInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CatchInfo_sellerPricePerLbs(ctx, field)
 	if err != nil {
 		return graphql.Null
 	}
@@ -16610,7 +16725,7 @@ func (ec *executionContext) _CatchInfo_pricePerLbs(ctx context.Context, field gr
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return obj.PricePerLbs, nil
+		return obj.SellerPricePerLbs, nil
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -16627,7 +16742,51 @@ func (ec *executionContext) _CatchInfo_pricePerLbs(ctx context.Context, field gr
 	return ec.marshalNFloat2float64(ctx, field.Selections, res)
 }
 
-func (ec *executionContext) fieldContext_CatchInfo_pricePerLbs(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_CatchInfo_sellerPricePerLbs(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CatchInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CatchInfo_buyerPricePerLbs(ctx context.Context, field graphql.CollectedField, obj *model.CatchInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CatchInfo_buyerPricePerLbs(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.BuyerPricePerLbs, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CatchInfo_buyerPricePerLbs(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "CatchInfo",
 		Field:      field,
@@ -16977,6 +17136,50 @@ func (ec *executionContext) _CatchInfo_totalPrice(ctx context.Context, field gra
 }
 
 func (ec *executionContext) fieldContext_CatchInfo_totalPrice(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "CatchInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _CatchInfo_buyerTotalPrice(ctx context.Context, field graphql.CollectedField, obj *model.CatchInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_CatchInfo_buyerTotalPrice(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.BuyerTotalPrice, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_CatchInfo_buyerTotalPrice(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "CatchInfo",
 		Field:      field,
@@ -21478,6 +21681,65 @@ func (ec *executionContext) fieldContext_Mutation_editAdminSideCatch(ctx context
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_editAdminSideCatch_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_editAdminSideBuyerPrice(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Mutation_editAdminSideBuyerPrice(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Mutation().EditAdminSideBuyerPrice(rctx, fc.Args["catchId"].(string), fc.Args["buyerPrice"].(float64))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*model.Response)
+	fc.Result = res
+	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Mutation_editAdminSideBuyerPrice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "message":
+				return ec.fieldContext_Response_message(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_editAdminSideBuyerPrice_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -33506,7 +33768,7 @@ func (ec *executionContext) unmarshalInputEditAdminSideCatchRequestInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"totalWeight", "totalPrice", "pricePerLbs", "location", "latitude", "longitude", "tagNumber", "story", "newPhotosFiles", "oldPhotosUrls"}
+	fieldsInOrder := [...]string{"totalWeight", "location", "latitude", "longitude", "tagNumber", "speciesId", "story", "newPhotosFiles", "oldPhotosUrls"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -33520,20 +33782,6 @@ func (ec *executionContext) unmarshalInputEditAdminSideCatchRequestInput(ctx con
 				return it, err
 			}
 			it.TotalWeight = data
-		case "totalPrice":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalPrice"))
-			data, err := ec.unmarshalNFloat2float64(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.TotalPrice = data
-		case "pricePerLbs":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("pricePerLbs"))
-			data, err := ec.unmarshalNFloat2float64(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.PricePerLbs = data
 		case "location":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("location"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -33562,6 +33810,13 @@ func (ec *executionContext) unmarshalInputEditAdminSideCatchRequestInput(ctx con
 				return it, err
 			}
 			it.TagNumber = data
+		case "speciesId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("speciesId"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SpeciesID = data
 		case "story":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("story"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
@@ -36963,13 +37218,23 @@ func (ec *executionContext) _CatchInfo(ctx context.Context, sel ast.SelectionSet
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "speciesId":
+			out.Values[i] = ec._CatchInfo_speciesId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "weight":
 			out.Values[i] = ec._CatchInfo_weight(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "pricePerLbs":
-			out.Values[i] = ec._CatchInfo_pricePerLbs(ctx, field, obj)
+		case "sellerPricePerLbs":
+			out.Values[i] = ec._CatchInfo_sellerPricePerLbs(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "buyerPricePerLbs":
+			out.Values[i] = ec._CatchInfo_buyerPricePerLbs(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -37007,6 +37272,11 @@ func (ec *executionContext) _CatchInfo(ctx context.Context, sel ast.SelectionSet
 			}
 		case "totalPrice":
 			out.Values[i] = ec._CatchInfo_totalPrice(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "buyerTotalPrice":
+			out.Values[i] = ec._CatchInfo_buyerTotalPrice(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -38170,6 +38440,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "editAdminSideCatch":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_editAdminSideCatch(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "editAdminSideBuyerPrice":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_editAdminSideBuyerPrice(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++

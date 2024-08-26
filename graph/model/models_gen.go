@@ -349,17 +349,20 @@ type CatchDetail struct {
 }
 
 type CatchInfo struct {
-	FishSpecies string   `json:"fishSpecies"`
-	Weight      float64  `json:"weight"`
-	PricePerLbs float64  `json:"pricePerLbs"`
-	TagNumber   string   `json:"tagNumber"`
-	DateTime    string   `json:"dateTime"`
-	Location    string   `json:"location"`
-	Latitude    float64  `json:"latitude"`
-	Longitude   float64  `json:"longitude"`
-	Story       *string  `json:"story,omitempty"`
-	Images      []string `json:"images"`
-	TotalPrice  float64  `json:"totalPrice"`
+	FishSpecies       string   `json:"fishSpecies"`
+	SpeciesID         string   `json:"speciesId"`
+	Weight            float64  `json:"weight"`
+	SellerPricePerLbs float64  `json:"sellerPricePerLbs"`
+	BuyerPricePerLbs  float64  `json:"buyerPricePerLbs"`
+	TagNumber         string   `json:"tagNumber"`
+	DateTime          string   `json:"dateTime"`
+	Location          string   `json:"location"`
+	Latitude          float64  `json:"latitude"`
+	Longitude         float64  `json:"longitude"`
+	Story             *string  `json:"story,omitempty"`
+	Images            []string `json:"images"`
+	TotalPrice        float64  `json:"totalPrice"`
+	BuyerTotalPrice   float64  `json:"buyerTotalPrice"`
 }
 
 type CatchRequestInput struct {
@@ -430,12 +433,11 @@ type Earnings struct {
 
 type EditAdminSideCatchRequestInput struct {
 	TotalWeight    float64           `json:"totalWeight"`
-	TotalPrice     float64           `json:"totalPrice"`
-	PricePerLbs    float64           `json:"pricePerLbs"`
 	Location       string            `json:"location"`
 	Latitude       string            `json:"latitude"`
 	Longitude      string            `json:"longitude"`
 	TagNumber      string            `json:"tagNumber"`
+	SpeciesID      string            `json:"speciesId"`
 	Story          *string           `json:"story,omitempty"`
 	NewPhotosFiles []*graphql.Upload `json:"newPhotosFiles,omitempty"`
 	OldPhotosUrls  []string          `json:"oldPhotosUrls,omitempty"`

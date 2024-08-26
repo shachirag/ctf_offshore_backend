@@ -57,7 +57,7 @@ func GetCatch(ctx context.Context, db *database.DB, catchId string) (*model.Catc
 		Longitude:     catch.Location.Coordinates[0],
 		Latitude:      catch.Location.Coordinates[1],
 		Location:      catch.Location.Address,
-		TotalPrice:    catch.TotalPrice,
+		TotalPrice:    catch.SellerTotalPrice,
 		Quantity:      catch.TotalWeight,
 		Status:        catch.Status,
 		PricePerLbs:   fishInventory.SellerPrice,

@@ -26,16 +26,16 @@ extend type Mutation {
     catchId: ID!
     input: EditAdminSideCatchRequestInput!
   ): Response!
+  editAdminSideBuyerPrice(catchId: ID!, buyerPrice: Float!): Response!
 }
 
 input EditAdminSideCatchRequestInput {
   totalWeight: Float!
-  totalPrice: Float!
-  pricePerLbs: Float!
   location: String!
   latitude: String!
   longitude: String!
   tagNumber: String!
+  speciesId: ID!
   story: String
   newPhotosFiles: [Upload!]
   oldPhotosUrls: [String!]
@@ -69,8 +69,10 @@ type CatchDetail {
 
 type CatchInfo {
   fishSpecies: String!
+  speciesId: ID!
   weight: Float!
-  pricePerLbs: Float!
+  sellerPricePerLbs: Float!
+  buyerPricePerLbs: Float!
   tagNumber: String!
   dateTime: String!
   location: String!
@@ -79,6 +81,7 @@ type CatchInfo {
   story: String
   images: [String!]!
   totalPrice: Float!
+  buyerTotalPrice: Float!
 }
 
 type SellerInfo {

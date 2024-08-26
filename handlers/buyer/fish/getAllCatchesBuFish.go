@@ -65,47 +65,13 @@ func GetBuyerFishCatches(ctx context.Context, db *database.DB, fishId string) ([
 	}
 	defer cursor.Close(ctx)
 
-	var catchIds []primitive.ObjectID
 	var fishInventoryData []*model.BuyerCatchesByFish
-	var catches []entity.CatchEntity
-
 	for cursor.Next(ctx) {
 		var catch entity.CatchEntity
 		if err := cursor.Decode(&catch); err != nil {
 			return nil, gqlerror.Errorf("Failed to decode catch")
 		}
-		catchIds = append(catchIds, catch.Species.ID)
-		catches = append(catches, catch)
-	}
 
-	if len(catchIds) == 0 {
-		return []*model.BuyerCatchesByFish{}, nil
-	}
-
-	fishInventoryFilter := bson.M{
-		"_id": bson.M{"$in": catchIds},
-	}
-
-	cursor, err = db.GetCollection("fishInventory").Find(ctx, fishInventoryFilter)
-	if err != nil {
-		return nil, gqlerror.Errorf("Internal server error while fetching the fish.")
-	}
-	defer cursor.Close(ctx)
-
-	fishMap := make(map[primitive.ObjectID]entity.FishInventoryEntity)
-	for cursor.Next(ctx) {
-		var fish entity.FishInventoryEntity
-		if err := cursor.Decode(&fish); err != nil {
-			return nil, gqlerror.Errorf("Failed to decode fish inventory")
-		}
-		fishMap[fish.Id] = fish
-	}
-
-	for _, catch := range catches {
-		fish, exists := fishMap[catch.Species.ID]
-		if !exists {
-			continue
-		}
 		image := ""
 		if len(catch.Images) > 0 {
 			image = catch.Images[0]
@@ -115,7 +81,7 @@ func GetBuyerFishCatches(ctx context.Context, db *database.DB, fishId string) ([
 			ID:     catch.Id.Hex(),
 			Weight: catch.TotalWeight,
 			Image:  image,
-			Price:  fish.BuyerPrice * catch.TotalWeight,
+			Price:  catch.BuyerTotalPrice,
 		})
 	}
 

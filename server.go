@@ -142,6 +142,7 @@ func getAdminOperations() map[string]bool {
 		"GetAdminCatches":             true,
 		"GetCatchDetail":              true,
 		"EditAdminSideCatch":          true,
+		"EditAdminSideBuyerPrice":     true,
 		"GetAdminBuyerDetail":         true,
 		"GetAdminBuyers":              true,
 		"AddFishInventory":            true,

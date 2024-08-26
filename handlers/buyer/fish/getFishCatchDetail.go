@@ -36,12 +36,6 @@ func GetBuyerFishCatchDetail(ctx context.Context, db *database.DB, catchId strin
 		return nil, gqlerror.Errorf("Failed to fetch seller")
 	}
 
-	var fish entity.FishInventoryEntity
-	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": catch.Species.ID}).Decode(&fish)
-	if err != nil {
-		return nil, gqlerror.Errorf("Failed to fetch fish")
-	}
-
 	images := []string{}
 	if len(catch.Images) > 0 {
 		images = catch.Images
@@ -71,9 +65,9 @@ func GetBuyerFishCatchDetail(ctx context.Context, db *database.DB, catchId strin
 			Latitude:    catch.Location.Coordinates[1],
 		},
 		CatchSummary: &model.CatchSummary{
-			PricePerLbs: fish.BuyerPrice,
+			PricePerLbs: catch.BuyerPricePerLbs,
 			Quantity:    catch.TotalWeight,
-			TotalPrice:  fish.BuyerPrice * catch.TotalWeight,
+			TotalPrice:  catch.BuyerPricePerLbs * catch.TotalWeight,
 		},
 	}, nil
 }

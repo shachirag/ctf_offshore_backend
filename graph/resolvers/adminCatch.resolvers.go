@@ -19,6 +19,15 @@ func (r *mutationResolver) EditAdminSideCatch(ctx context.Context, catchID strin
 	return payload, nil
 }
 
+// EditAdminSideBuyerPrice is the resolver for the editAdminSideBuyerPrice field.
+func (r *mutationResolver) EditAdminSideBuyerPrice(ctx context.Context, catchID string, buyerPrice float64) (*model.Response, error) {
+	payload, err := catches.EditAdminSideBuyerPrice(ctx, r.DB, catchID, buyerPrice)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}
+
 // GetAdminCatches is the resolver for the getAdminCatches field.
 func (r *queryResolver) GetAdminCatches(ctx context.Context, page int, limit int, search *string) (*model.AdminCatchesPaginationResponse, error) {
 	payload, err := catches.GetAdminCatches(ctx, r.DB, page, limit, *search)
