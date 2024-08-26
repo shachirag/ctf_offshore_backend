@@ -5,10 +5,12 @@ extend type Mutation {
 
 input EditCatchRequestInput {
   totalWeight: Float!
+  speciesId: ID!
   totalPrice: Float!
   pricePerLbs: Float!
   location: String!
   latitude: String!
+  dateTime: String!
   longitude: String!
   tagNumber: String!
   story: String
@@ -61,6 +63,7 @@ type AllCatches {
 type Catch {
   id: ID!
   name: String!
+  speciesId: ID!
   images: [String!]!
   paymentStatus: String!
   weight: Float!

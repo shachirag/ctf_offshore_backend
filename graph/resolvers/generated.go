@@ -312,6 +312,7 @@ type ComplexityRoot struct {
 		PaymentStatus func(childComplexity int) int
 		PricePerLbs   func(childComplexity int) int
 		Quantity      func(childComplexity int) int
+		SpeciesID     func(childComplexity int) int
 		Status        func(childComplexity int) int
 		Story         func(childComplexity int) int
 		TagNumber     func(childComplexity int) int
@@ -2114,6 +2115,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.Catch.Quantity(childComplexity), true
+
+	case "Catch.speciesId":
+		if e.complexity.Catch.SpeciesID == nil {
+			break
+		}
+
+		return e.complexity.Catch.SpeciesID(childComplexity), true
 
 	case "Catch.status":
 		if e.complexity.Catch.Status == nil {
@@ -5671,10 +5679,12 @@ type DeliveryStatus {
 
 input EditCatchRequestInput {
   totalWeight: Float!
+  speciesId: ID!
   totalPrice: Float!
   pricePerLbs: Float!
   location: String!
   latitude: String!
+  dateTime: String!
   longitude: String!
   tagNumber: String!
   story: String
@@ -5727,6 +5737,7 @@ type AllCatches {
 type Catch {
   id: ID!
   name: String!
+  speciesId: ID!
   images: [String!]!
   paymentStatus: String!
   weight: Float!
@@ -15215,6 +15226,50 @@ func (ec *executionContext) fieldContext_Catch_name(_ context.Context, field gra
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Catch_speciesId(ctx context.Context, field graphql.CollectedField, obj *model.Catch) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Catch_speciesId(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.SpeciesID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNID2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Catch_speciesId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Catch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type ID does not have child fields")
 		},
 	}
 	return fc, nil
@@ -27750,6 +27805,8 @@ func (ec *executionContext) fieldContext_Query_getCatch(ctx context.Context, fie
 				return ec.fieldContext_Catch_id(ctx, field)
 			case "name":
 				return ec.fieldContext_Catch_name(ctx, field)
+			case "speciesId":
+				return ec.fieldContext_Catch_speciesId(ctx, field)
 			case "images":
 				return ec.fieldContext_Catch_images(ctx, field)
 			case "paymentStatus":
@@ -33677,7 +33734,7 @@ func (ec *executionContext) unmarshalInputEditCatchRequestInput(ctx context.Cont
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"totalWeight", "totalPrice", "pricePerLbs", "location", "latitude", "longitude", "tagNumber", "story", "newPhotosFiles", "oldPhotosUrls"}
+	fieldsInOrder := [...]string{"totalWeight", "speciesId", "totalPrice", "pricePerLbs", "location", "latitude", "dateTime", "longitude", "tagNumber", "story", "newPhotosFiles", "oldPhotosUrls"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -33691,6 +33748,13 @@ func (ec *executionContext) unmarshalInputEditCatchRequestInput(ctx context.Cont
 				return it, err
 			}
 			it.TotalWeight = data
+		case "speciesId":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("speciesId"))
+			data, err := ec.unmarshalNID2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.SpeciesID = data
 		case "totalPrice":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalPrice"))
 			data, err := ec.unmarshalNFloat2float64(ctx, v)
@@ -33719,6 +33783,13 @@ func (ec *executionContext) unmarshalInputEditCatchRequestInput(ctx context.Cont
 				return it, err
 			}
 			it.Latitude = data
+		case "dateTime":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("dateTime"))
+			data, err := ec.unmarshalNString2string(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.DateTime = data
 		case "longitude":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("longitude"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -36611,6 +36682,11 @@ func (ec *executionContext) _Catch(ctx context.Context, sel ast.SelectionSet, ob
 			}
 		case "name":
 			out.Values[i] = ec._Catch_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "speciesId":
+			out.Values[i] = ec._Catch_speciesId(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

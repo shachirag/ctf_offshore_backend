@@ -37,11 +37,29 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		return nil, gqlerror.Errorf("Failed to fetch catch")
 	}
 
+	fishObjID, err := primitive.ObjectIDFromHex(input.SpeciesID)
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid fishInventory Id")
+	}
+
+	var fishInventory entity.FishInventoryEntity
+	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": fishObjID}).Decode(&fishInventory)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to fetch fishInventory")
+	}
+
 	if catch.Status == "approved" {
 		return nil, gqlerror.Errorf("This catch has already been approved and cannot be edited.")
 	} else if catch.Status == "rejected" {
 		return nil, gqlerror.Errorf("This catch has already been rejected and cannot be edited.")
 	}
+
+	dateTime, err := utils.ParseDate(input.DateTime)
+	if err != nil {
+		return nil, gqlerror.Errorf("Failed to covert date")
+	}
+
+	dateTimeUtc := dateTime.UTC()
 
 	longitude, err := strconv.ParseFloat(input.Longitude, 64)
 	if err != nil {
@@ -75,8 +93,11 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		"location.coordinates": []float64{longitude, latitude},
 		"tagNumber":            input.TagNumber,
 		"story":                input.Story,
+		"species.id":           fishObjID,
+		"species.name":         fishInventory.SpeciesName,
 		"pricePerLbs":          input.PricePerLbs,
 		"totalWeight":          input.TotalWeight,
+		"dateTime":             dateTimeUtc,
 		"totalPrice":           input.TotalPrice,
 		"updatedAt":            time.Now().UTC(),
 	}

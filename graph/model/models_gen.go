@@ -309,6 +309,7 @@ type CartListing struct {
 type Catch struct {
 	ID            string   `json:"id"`
 	Name          string   `json:"name"`
+	SpeciesID     string   `json:"speciesId"`
 	Images        []string `json:"images"`
 	PaymentStatus string   `json:"paymentStatus"`
 	Weight        float64  `json:"weight"`
@@ -462,10 +463,12 @@ type EditBuyerPersonalInfoInput struct {
 
 type EditCatchRequestInput struct {
 	TotalWeight    float64           `json:"totalWeight"`
+	SpeciesID      string            `json:"speciesId"`
 	TotalPrice     float64           `json:"totalPrice"`
 	PricePerLbs    float64           `json:"pricePerLbs"`
 	Location       string            `json:"location"`
 	Latitude       string            `json:"latitude"`
+	DateTime       string            `json:"dateTime"`
 	Longitude      string            `json:"longitude"`
 	TagNumber      string            `json:"tagNumber"`
 	Story          *string           `json:"story,omitempty"`

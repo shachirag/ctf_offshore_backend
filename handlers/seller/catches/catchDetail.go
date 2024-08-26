@@ -48,6 +48,7 @@ func GetCatch(ctx context.Context, db *database.DB, catchId string) (*model.Catc
 	return &model.Catch{
 		ID:            catch.Id.Hex(),
 		Name:          catch.Species.Name,
+		SpeciesID:     catch.Species.ID.Hex(),
 		Images:        images,
 		Weight:        catch.TotalWeight,
 		TagNumber:     catch.TagNumber,
