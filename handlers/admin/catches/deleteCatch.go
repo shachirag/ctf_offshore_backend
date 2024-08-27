@@ -40,7 +40,8 @@ func AdminDeleteCatch(ctx context.Context, db *database.DB, catchId string) (*mo
 
 	update := bson.M{
 		"$set": bson.M{
-			"isDeleted": true,
+			"isDeleted":            true,
+			"adminCatch.isDeleted": true,
 		},
 	}
 

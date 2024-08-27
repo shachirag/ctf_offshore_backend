@@ -11,7 +11,7 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-func DeliveryStatus(ctx context.Context, db *database.DB, id string) (*model.Response, error) {
+func DeliveryStatus(ctx context.Context, db *database.DB, id string, role string, deliveryById string) (*model.Response, error) {
 	var (
 		catchColl = db.GetCollection("catch")
 	)
@@ -21,14 +21,21 @@ func DeliveryStatus(ctx context.Context, db *database.DB, id string) (*model.Res
 		return nil, gqlerror.Errorf("invalid catch Id")
 	}
 
+	deliveryByObjID, err := primitive.ObjectIDFromHex(deliveryById)
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid delivery by Id")
+	}
+
 	filter := bson.M{
 		"_id": catchObjID,
 	}
 
 	update := bson.M{
 		"$set": bson.M{
-			"deliveryStatus.status":   "delivered",
-			"deliveryStatus.dateTime": time.Now().UTC(),
+			"deliveryStatus.deliveryBy.id":   deliveryByObjID,
+			"deliveryStatus.deliveryBy.type": role,
+			"deliveryStatus.status":          "delivered",
+			"deliveryStatus.dateTime":        time.Now().UTC(),
 		},
 	}
 

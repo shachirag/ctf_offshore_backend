@@ -17,20 +17,16 @@ import (
 )
 
 func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId string, input model.EditFishInventoryRequestInput) (*model.Response, error) {
-	var (
-		fishInventoryColl = db.GetCollection("fishInventory")
-	)
+	var fishInventoryColl = db.GetCollection("fishInventory")
 
 	fishInventoryObjID, err := primitive.ObjectIDFromHex(fishInventoryId)
 	if err != nil {
-		return nil, gqlerror.Errorf("invalid fishInventory Id")
+		return nil, gqlerror.Errorf("Invalid fishInventory Id")
 	}
 
-	// Filter to exclude catches that are part of existing orders
 	orderFilter := bson.M{
 		"items.catchId": bson.M{"$exists": true, "$ne": nil},
 	}
-
 	orderCursor, err := db.GetCollection("order").Find(ctx, orderFilter)
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to fetch orders")
@@ -40,16 +36,13 @@ func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId str
 	var catchIDsInOrders []primitive.ObjectID
 	for orderCursor.Next(ctx) {
 		var order entity.OrderEntity
-		err := orderCursor.Decode(&order)
-		if err != nil {
+		if err := orderCursor.Decode(&order); err != nil {
 			return nil, gqlerror.Errorf("Failed to decode orders")
 		}
 		for _, item := range order.Items {
 			catchIDsInOrders = append(catchIDsInOrders, item.CatchId)
 		}
 	}
-
-	filter := bson.M{"_id": fishInventoryObjID}
 
 	var fishImageURL string
 	if input.NewImageFile != nil {
@@ -85,8 +78,7 @@ func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId str
 	defer session.EndSession(ctx)
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
-
-		updateRes, err := fishInventoryColl.UpdateOne(sessCtx, filter, update)
+		updateRes, err := fishInventoryColl.UpdateOne(sessCtx, bson.M{"_id": fishInventoryObjID}, update)
 		if err != nil {
 			return nil, gqlerror.Errorf("Failed to update fishInventory")
 		}
@@ -104,35 +96,40 @@ func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId str
 			catchFilter["_id"] = bson.M{"$nin": catchIDsInOrders}
 		}
 
-		// Update catches based on totalWeight
 		catchCursor, err := db.GetCollection("catch").Find(sessCtx, catchFilter)
 		if err != nil {
 			return nil, gqlerror.Errorf("Failed to fetch catches")
 		}
 		defer catchCursor.Close(sessCtx)
 
+		var updates []mongo.WriteModel
+
 		for catchCursor.Next(sessCtx) {
 			var catch entity.CatchEntity
-			err := catchCursor.Decode(&catch)
-			if err != nil {
+			if err := catchCursor.Decode(&catch); err != nil {
 				return nil, gqlerror.Errorf("Failed to decode catch")
 			}
 
-			totalWeight := catch.TotalWeight
+			totalPrice := input.SellerPrice * catch.TotalWeight
+			buyerTotalPrice := input.BuyerPrice * catch.TotalWeight
 
-			catchUpdate := bson.M{
+			updateModel := mongo.NewUpdateOneModel().SetFilter(bson.M{"_id": catch.Id}).SetUpdate(bson.M{
 				"$set": bson.M{
-					"totalPrice":       input.SellerPrice * totalWeight,
+					"totalPrice":       totalPrice,
 					"pricePerLbs":      input.SellerPrice,
-					"buyerTotalPrice":  input.BuyerPrice * totalWeight,
+					"buyerTotalPrice":  buyerTotalPrice,
 					"buyerPricePerLbs": input.BuyerPrice,
 					"updatedAt":        time.Now().UTC(),
 				},
-			}
+			})
 
-			_, err = db.GetCollection("catch").UpdateOne(sessCtx, bson.M{"_id": catch.Id}, catchUpdate)
+			updates = append(updates, updateModel)
+		}
+
+		if len(updates) > 0 {
+			_, err = db.GetCollection("catch").BulkWrite(sessCtx, updates)
 			if err != nil {
-				return nil, gqlerror.Errorf("Failed to update catch with ID %v", catch.Id.Hex())
+				return nil, gqlerror.Errorf("Failed to update catches")
 			}
 		}
 

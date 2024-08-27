@@ -3,43 +3,57 @@ package catches
 import (
 	"context"
 	"ctfOffShore/database"
+	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-func EditAdminSideBuyerPrice(ctx context.Context, db *database.DB, catchId string, buyerPrice float64) (*model.Response, error) {
+func EditAdminSideBuyerPrice(ctx context.Context, db *database.DB) (*model.Response, error) {
 	var (
-		catchColl = db.GetCollection("catch")
+		catchColl         = db.GetCollection("catch")
+		fishInventoryColl = db.GetCollection("fishInventory")
 	)
 
-	catchObjID, err := primitive.ObjectIDFromHex(catchId)
+	catchesCursor, err := catchColl.Find(ctx, bson.M{})
 	if err != nil {
-		return nil, gqlerror.Errorf("invalid catch Id")
+		return nil, gqlerror.Errorf("Failed to fetch catches")
+	}
+	defer catchesCursor.Close(ctx)
+
+	var catches []entity.CatchEntity
+	if err := catchesCursor.All(ctx, &catches); err != nil {
+		return nil, gqlerror.Errorf("Failed to decode catches")
 	}
 
-	filter := bson.M{"_id": catchObjID}
+	for _, catch := range catches {
+		fishInventoryObjID := catch.Species.ID
+		var fishInventory model.FishInventory
+		err := fishInventoryColl.FindOne(ctx, bson.M{"_id": fishInventoryObjID}).Decode(&fishInventory)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to fetch fish inventory details for catch ID ")
+		}
 
-	update := bson.M{
-		"$set": bson.M{
-			"buyerTotalPrice": buyerPrice,
-			"updatedAt":       time.Now().UTC(),
-		},
-	}
+		buyerTotalPrice := catch.TotalWeight * fishInventory.BuyerPrice
 
-	updateRes, err := catchColl.UpdateOne(ctx, filter, update)
-	if err != nil {
-		return nil, gqlerror.Errorf("Failed to update catch")
-	}
+		filter := bson.M{"_id": catch.Id}
+		update := bson.M{
+			"$set": bson.M{
+				"buyerTotalPrice":  buyerTotalPrice,
+				"buyerPricePerLbs": fishInventory.BuyerPrice,
+				"updatedAt":        time.Now().UTC(),
+			},
+		}
 
-	if updateRes.MatchedCount == 0 {
-		return nil, gqlerror.Errorf("No catch found")
+		_, err = catchColl.UpdateOne(ctx, filter, update)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to update catch ID ")
+		}
 	}
 
 	return &model.Response{
-		Message: "Catch Updated Successfully",
+		Message: "Catches Updated Successfully",
 	}, nil
 }

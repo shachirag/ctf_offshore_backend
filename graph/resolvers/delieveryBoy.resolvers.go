@@ -30,8 +30,8 @@ func (r *mutationResolver) ScannedBy(ctx context.Context, input model.ScannedByR
 }
 
 // DeliveryStatus is the resolver for the deliveryStatus field.
-func (r *mutationResolver) DeliveryStatus(ctx context.Context, id string) (*model.Response, error) {
-	payload, err := delieveryboy.DeliveryStatus(ctx, r.DB, id)
+func (r *mutationResolver) DeliveryStatus(ctx context.Context, id string, role string, deliveryByID string) (*model.Response, error) {
+	payload, err := delieveryboy.DeliveryStatus(ctx, r.DB, id, role, deliveryByID)
 	if err != nil {
 		return nil, err
 	}

@@ -26,12 +26,58 @@ type CatchEntity struct {
 	CreatedAt        time.Time          `json:"createdAt" bson:"createdAt"`
 	DateTime         time.Time          `json:"dateTime" bson:"dateTime"`
 	UpdatedAt        time.Time          `json:"updatedAt" bson:"updatedAt"`
+	SellerCatch      SellerCatch        `json:"sellerCatch" bson:"sellerCatch"`
+	AdminCatch       *AdminCatch        `json:"adminCatch,omitempty" bson:"adminCatch,omitempty"`
 	DeliveryStatus   *DeliveryStatus    `json:"deliveryStatus,omitempty" bson:"deliveryStatus,omitempty"`
 }
 
+type SellerCatch struct {
+	Images           []string  `json:"images" bson:"images"`
+	Location         Location  `json:"location" bson:"location"`
+	PricePerLbs      float64   `json:"pricePerLbs" bson:"pricePerLbs"`
+	BuyerPricePerLbs float64   `json:"buyerPricePerLbs" bson:"buyerPricePerLbs"`
+	Species          Species   `json:"species" bson:"species"`
+	Story            *string   `json:"story,omitempty" bson:"story,omitempty"`
+	TagNumber        string    `json:"tagNumber" bson:"tagNumber"`
+	TotalWeight      float64   `json:"totalWeight" bson:"totalWeight"`
+	TotalPrice       float64   `json:"totalPrice" bson:"totalPrice"`
+	BuyerTotalPrice  float64   `json:"buyerTotalPrice" bson:"buyerTotalPrice"`
+	IsDeleted        bool      `json:"isDeleted" bson:"isDeleted"`
+	CreatedAt        time.Time `json:"createdAt" bson:"createdAt"`
+	DateTime         time.Time `json:"dateTime" bson:"dateTime"`
+	UpdatedAt        time.Time `json:"updatedAt" bson:"updatedAt"`
+}
+
+type AdminCatch struct {
+	EditedBy         EditedBy  `json:"editedBy" bson:"editedBy"`
+	Images           []string  `json:"images" bson:"images"`
+	Location         Location  `json:"location" bson:"location"`
+	PricePerLbs      float64   `json:"pricePerLbs" bson:"pricePerLbs"`
+	BuyerPricePerLbs float64   `json:"buyerPricePerLbs" bson:"buyerPricePerLbs"`
+	Species          Species   `json:"species" bson:"species"`
+	Story            *string   `json:"story,omitempty" bson:"story,omitempty"`
+	TagNumber        string    `json:"tagNumber" bson:"tagNumber"`
+	TotalWeight      float64   `json:"totalWeight" bson:"totalWeight"`
+	TotalPrice       float64   `json:"totalPrice" bson:"totalPrice"`
+	BuyerTotalPrice  float64   `json:"buyerTotalPrice" bson:"buyerTotalPrice"`
+	IsDeleted        bool      `json:"isDeleted" bson:"isDeleted"`
+	UpdatedAt        time.Time `json:"updatedAt" bson:"updatedAt"`
+}
+
+type EditedBy struct {
+	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Type string             `json:"type" bson:"type"`
+}
+
 type DeliveryStatus struct {
-	Status   string    `json:"status" bson:"status"`
-	DateTime time.Time `json:"dateTime" bson:"dateTime"`
+	DeliveryBy DeliveryBy `json:"deliveryBy" bson:"deliveryBy"`
+	Status     string     `json:"status" bson:"status"`
+	DateTime   time.Time  `json:"dateTime" bson:"dateTime"`
+}
+
+type DeliveryBy struct {
+	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Type string             `json:"type" bson:"type"`
 }
 
 type ApprovedBy struct {

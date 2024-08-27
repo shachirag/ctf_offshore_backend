@@ -535,8 +535,8 @@ type ComplexityRoot struct {
 		ChangePassword                           func(childComplexity int, input model.ChangePasswordRequestInput) int
 		DeleteSubadmin                           func(childComplexity int, id string) int
 		DeletedCart                              func(childComplexity int, id string) int
-		DeliveryStatus                           func(childComplexity int, id string) int
-		EditAdminSideBuyerPrice                  func(childComplexity int, catchID string, buyerPrice float64) int
+		DeliveryStatus                           func(childComplexity int, id string, role string, deliveryByID string) int
+		EditAdminSideBuyerPrice                  func(childComplexity int) int
 		EditAdminSideCatch                       func(childComplexity int, catchID string, input model.EditAdminSideCatchRequestInput) int
 		EditCatch                                func(childComplexity int, catchID string, input model.EditCatchRequestInput) int
 		EditFishInventory                        func(childComplexity int, id string, input model.EditFishInventoryRequestInput) int
@@ -761,7 +761,7 @@ type ComplexityRoot struct {
 
 type MutationResolver interface {
 	EditAdminSideCatch(ctx context.Context, catchID string, input model.EditAdminSideCatchRequestInput) (*model.Response, error)
-	EditAdminSideBuyerPrice(ctx context.Context, catchID string, buyerPrice float64) (*model.Response, error)
+	EditAdminSideBuyerPrice(ctx context.Context) (*model.Response, error)
 	AdminLoginResponseogin(ctx context.Context, input model.LoginRequestInput) (*model.LoginResponse, error)
 	ForgotPassword(ctx context.Context, input model.ForgotPasswordRequestInput) (*model.Response, error)
 	VerifyOtpForResetPassword(ctx context.Context, input model.VerifyOtpForResetPasswordRequestInput) (*model.Response, error)
@@ -787,7 +787,7 @@ type MutationResolver interface {
 	AddOrder(ctx context.Context, input model.OrderRequestInput) (*model.OrderResponse, error)
 	LoginTracker(ctx context.Context, input model.TrackerLoginRequestInput) (*model.TrackInfoPersonLoginResponse, error)
 	ScannedBy(ctx context.Context, input model.ScannedByRequestInput) (*model.Response, error)
-	DeliveryStatus(ctx context.Context, id string) (*model.Response, error)
+	DeliveryStatus(ctx context.Context, id string, role string, deliveryByID string) (*model.Response, error)
 	AddStatusNote(ctx context.Context, id string, statusNote *string) (*model.Response, error)
 	TrackInfoPersonForgotPassword(ctx context.Context, input model.ForgotPasswordRequestInput) (*model.Response, error)
 	TrackInfoPersonVerifyOtpForResetPassword(ctx context.Context, input model.VerifyOtpForResetPasswordRequestInput) (*model.Response, error)
@@ -3268,19 +3268,14 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			return 0, false
 		}
 
-		return e.complexity.Mutation.DeliveryStatus(childComplexity, args["id"].(string)), true
+		return e.complexity.Mutation.DeliveryStatus(childComplexity, args["id"].(string), args["role"].(string), args["deliveryById"].(string)), true
 
 	case "Mutation.editAdminSideBuyerPrice":
 		if e.complexity.Mutation.EditAdminSideBuyerPrice == nil {
 			break
 		}
 
-		args, err := ec.field_Mutation_editAdminSideBuyerPrice_args(context.TODO(), rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.complexity.Mutation.EditAdminSideBuyerPrice(childComplexity, args["catchId"].(string), args["buyerPrice"].(float64)), true
+		return e.complexity.Mutation.EditAdminSideBuyerPrice(childComplexity), true
 
 	case "Mutation.editAdminSideCatch":
 		if e.complexity.Mutation.EditAdminSideCatch == nil {
@@ -4966,7 +4961,7 @@ extend type Mutation {
     catchId: ID!
     input: EditAdminSideCatchRequestInput!
   ): Response!
-  editAdminSideBuyerPrice(catchId: ID!, buyerPrice: Float!): Response!
+  editAdminSideBuyerPrice: Response!
 }
 
 input EditAdminSideCatchRequestInput {
@@ -5653,7 +5648,7 @@ type TrackInfoResponse {
 extend type Mutation {
   loginTracker(input: TrackerLoginRequestInput!): TrackInfoPersonLoginResponse!
   ScannedBy(input: ScannedByRequestInput!): Response!
-  deliveryStatus(id: ID!): Response!
+  deliveryStatus(id: ID!, role: String!, deliveryById: ID!): Response!
   addStatusNote(id: ID!, statusNote: String): Response!
   TrackInfoPersonForgotPassword(input: ForgotPasswordRequestInput!): Response!
   TrackInfoPersonVerifyOtpForResetPassword(
@@ -6350,30 +6345,24 @@ func (ec *executionContext) field_Mutation_deliveryStatus_args(ctx context.Conte
 		}
 	}
 	args["id"] = arg0
-	return args, nil
-}
-
-func (ec *executionContext) field_Mutation_editAdminSideBuyerPrice_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
-	var err error
-	args := map[string]interface{}{}
-	var arg0 string
-	if tmp, ok := rawArgs["catchId"]; ok {
-		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("catchId"))
-		arg0, err = ec.unmarshalNID2string(ctx, tmp)
+	var arg1 string
+	if tmp, ok := rawArgs["role"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("role"))
+		arg1, err = ec.unmarshalNString2string(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
 	}
-	args["catchId"] = arg0
-	var arg1 float64
-	if tmp, ok := rawArgs["buyerPrice"]; ok {
-		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("buyerPrice"))
-		arg1, err = ec.unmarshalNFloat2float64(ctx, tmp)
+	args["role"] = arg1
+	var arg2 string
+	if tmp, ok := rawArgs["deliveryById"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("deliveryById"))
+		arg2, err = ec.unmarshalNID2string(ctx, tmp)
 		if err != nil {
 			return nil, err
 		}
 	}
-	args["buyerPrice"] = arg1
+	args["deliveryById"] = arg2
 	return args, nil
 }
 
@@ -21701,7 +21690,7 @@ func (ec *executionContext) _Mutation_editAdminSideBuyerPrice(ctx context.Contex
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().EditAdminSideBuyerPrice(rctx, fc.Args["catchId"].(string), fc.Args["buyerPrice"].(float64))
+		return ec.resolvers.Mutation().EditAdminSideBuyerPrice(rctx)
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -21718,7 +21707,7 @@ func (ec *executionContext) _Mutation_editAdminSideBuyerPrice(ctx context.Contex
 	return ec.marshalNResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐResponse(ctx, field.Selections, res)
 }
 
-func (ec *executionContext) fieldContext_Mutation_editAdminSideBuyerPrice(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_editAdminSideBuyerPrice(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
 		Field:      field,
@@ -21731,17 +21720,6 @@ func (ec *executionContext) fieldContext_Mutation_editAdminSideBuyerPrice(ctx co
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Response", field.Name)
 		},
-	}
-	defer func() {
-		if r := recover(); r != nil {
-			err = ec.Recover(ctx, r)
-			ec.Error(ctx, err)
-		}
-	}()
-	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_editAdminSideBuyerPrice_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
-		ec.Error(ctx, err)
-		return fc, err
 	}
 	return fc, nil
 }
@@ -23277,7 +23255,7 @@ func (ec *executionContext) _Mutation_deliveryStatus(ctx context.Context, field 
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().DeliveryStatus(rctx, fc.Args["id"].(string))
+		return ec.resolvers.Mutation().DeliveryStatus(rctx, fc.Args["id"].(string), fc.Args["role"].(string), fc.Args["deliveryById"].(string))
 	})
 	if err != nil {
 		ec.Error(ctx, err)

@@ -22,6 +22,11 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		catchColl = db.GetCollection("catch")
 	)
 
+	adminData, err := utils.ExtractAdminFromContext(ctx, db)
+	if err != nil {
+		return nil, err
+	}
+
 	catchObjID, err := primitive.ObjectIDFromHex(catchId)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid catch Id")
@@ -91,18 +96,32 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 	}
 
 	updateFields := bson.M{
-		"location.address":     input.Location,
-		"location.type":        "Point",
-		"location.coordinates": []float64{longitude, latitude},
-		"tagNumber":            input.TagNumber,
-		"story":                input.Story,
-		"species.id":           fishInventoryNewData.Id,
-		"species.name":         fishInventoryNewData.SpeciesName,
-		"pricePerLbs":          catch.PricePerLbs,
-		"totalPrice":           catch.PricePerLbs * input.TotalWeight,
-		"buyerTotalPrice":      catch.BuyerPricePerLbs * input.TotalWeight,
-		"TotalWeight":          input.TotalWeight,
-		"updatedAt":            time.Now().UTC(),
+		"location.address":                input.Location,
+		"location.type":                   "Point",
+		"location.coordinates":            []float64{longitude, latitude},
+		"tagNumber":                       input.TagNumber,
+		"story":                           input.Story,
+		"species.id":                      fishInventoryNewData.Id,
+		"species.name":                    fishInventoryNewData.SpeciesName,
+		"pricePerLbs":                     catch.PricePerLbs,
+		"totalPrice":                      catch.PricePerLbs * input.TotalWeight,
+		"buyerTotalPrice":                 catch.BuyerPricePerLbs * input.TotalWeight,
+		"totalWeight":                     input.TotalWeight,
+		"updatedAt":                       time.Now().UTC(),
+		"adminCatch.editBy.id":            adminData.Id,
+		"adminCatch.editBy.type":          adminData.Role,
+		"adminCatch.address":              input.Location,
+		"adminCatch.location.type":        "Point",
+		"adminCatch.location.coordinates": []float64{longitude, latitude},
+		"adminCatch.tagNumber":            input.TagNumber,
+		"adminCatch.story":                input.Story,
+		"adminCatch.species.id":           fishInventoryNewData.Id,
+		"adminCatch.species.name":         fishInventoryNewData.SpeciesName,
+		"adminCatch.pricePerLbs":          catch.PricePerLbs,
+		"adminCatch.totalPrice":           catch.PricePerLbs * input.TotalWeight,
+		"adminCatch.buyerTotalPrice":      catch.BuyerPricePerLbs * input.TotalWeight,
+		"adminCatch.totalWeight":          input.TotalWeight,
+		"adminCatch.updatedAt":            time.Now().UTC(),
 	}
 
 	updateFields["images"] = append(input.OldPhotosUrls, newPhotosURLs...)

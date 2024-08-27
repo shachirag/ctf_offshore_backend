@@ -88,6 +88,28 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		PaymentStatus:   "Pending",
 		CreatedAt:       time.Now().UTC(),
 		UpdatedAt:       time.Now().UTC(),
+		SellerCatch: entity.SellerCatch{
+			Location: entity.Location{
+				Coordinates: []float64{longitude, latitude},
+				Type:        "Point",
+				Address:     data.Location,
+			},
+			IsDeleted:        false,
+			PricePerLbs:      data.PricePerLbs,
+			BuyerPricePerLbs: fishInventory.BuyerPrice,
+			Story:            data.Story,
+			DateTime:         dateTimeUtc,
+			Species: entity.Species{
+				ID:   fishObjID,
+				Name: fishInventory.SpeciesName,
+			},
+			TagNumber:       data.TagNumber,
+			TotalWeight:     data.TotalWeight,
+			TotalPrice:      data.TotalPrice,
+			BuyerTotalPrice: fishInventory.BuyerPrice * data.TotalWeight,
+			CreatedAt:       time.Now().UTC(),
+			UpdatedAt:       time.Now().UTC(),
+		},
 	}
 
 	for _, upload := range imagesFiles {

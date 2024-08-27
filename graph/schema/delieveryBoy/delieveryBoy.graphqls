@@ -18,7 +18,7 @@ type TrackInfoResponse {
 extend type Mutation {
   loginTracker(input: TrackerLoginRequestInput!): TrackInfoPersonLoginResponse!
   ScannedBy(input: ScannedByRequestInput!): Response!
-  deliveryStatus(id: ID!): Response!
+  deliveryStatus(id: ID!, role: String!, deliveryById: ID!): Response!
   addStatusNote(id: ID!, statusNote: String): Response!
   TrackInfoPersonForgotPassword(input: ForgotPasswordRequestInput!): Response!
   TrackInfoPersonVerifyOtpForResetPassword(

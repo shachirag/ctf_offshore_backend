@@ -40,7 +40,8 @@ func DeleteCatch(ctx context.Context, db *database.DB, catchId string) (*model.R
 
 	update := bson.M{
 		"$set": bson.M{
-			"isDeleted": true,
+			"isDeleted":             true,
+			"sellerCatch.isDeleted": true,
 		},
 	}
 
