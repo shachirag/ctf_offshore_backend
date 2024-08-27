@@ -4971,6 +4971,7 @@ input EditAdminSideCatchRequestInput {
   longitude: String!
   tagNumber: String!
   speciesId: ID!
+  totalBuyerPrice: Float
   story: String
   newPhotosFiles: [Upload!]
   oldPhotosUrls: [String!]
@@ -33746,7 +33747,7 @@ func (ec *executionContext) unmarshalInputEditAdminSideCatchRequestInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"totalWeight", "location", "latitude", "longitude", "tagNumber", "speciesId", "story", "newPhotosFiles", "oldPhotosUrls"}
+	fieldsInOrder := [...]string{"totalWeight", "location", "latitude", "longitude", "tagNumber", "speciesId", "totalBuyerPrice", "story", "newPhotosFiles", "oldPhotosUrls"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -33795,6 +33796,13 @@ func (ec *executionContext) unmarshalInputEditAdminSideCatchRequestInput(ctx con
 				return it, err
 			}
 			it.SpeciesID = data
+		case "totalBuyerPrice":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalBuyerPrice"))
+			data, err := ec.unmarshalOFloat2ᚖfloat64(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.TotalBuyerPrice = data
 		case "story":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("story"))
 			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
@@ -43618,6 +43626,22 @@ func (ec *executionContext) marshalODeliveryStatus2ᚖctfOffShoreᚋgraphᚋmode
 		return graphql.Null
 	}
 	return ec._DeliveryStatus(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalOFloat2ᚖfloat64(ctx context.Context, v interface{}) (*float64, error) {
+	if v == nil {
+		return nil, nil
+	}
+	res, err := graphql.UnmarshalFloatContext(ctx, v)
+	return &res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOFloat2ᚖfloat64(ctx context.Context, sel ast.SelectionSet, v *float64) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	res := graphql.MarshalFloatContext(*v)
+	return graphql.WrapContextMarshaler(ctx, res)
 }
 
 func (ec *executionContext) marshalOSellerLoginResponse2ᚖctfOffShoreᚋgraphᚋmodelᚐSellerLoginResponse(ctx context.Context, sel ast.SelectionSet, v *model.SellerLoginResponse) graphql.Marshaler {

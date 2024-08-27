@@ -48,8 +48,8 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		return nil, gqlerror.Errorf("You cannot edit this catch as it has already been rejected")
 	}
 
-	var fishInventoryOldData entity.FishInventoryEntity
-	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": catch.Species.ID}).Decode(&fishInventoryOldData)
+	var fishInventoryData entity.FishInventoryEntity
+	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": catch.Species.ID}).Decode(&fishInventoryData)
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to fetch fishInventory")
 	}
@@ -59,8 +59,18 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		return nil, gqlerror.Errorf("invalid fishInventory Id")
 	}
 
+	isSameSpecies := catch.Species.ID == fishObjID
+
 	var fishInventoryNewData entity.FishInventoryEntity
-	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": fishObjID}).Decode(&fishInventoryNewData)
+	if !isSameSpecies {
+		err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": fishObjID}).Decode(&fishInventoryNewData)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to fetch fishInventory")
+		}
+	}
+
+	var fishInventoryNewData1 entity.FishInventoryEntity
+	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": fishObjID}).Decode(&fishInventoryNewData1)
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to fetch fishInventory")
 	}
@@ -101,8 +111,8 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		"location.coordinates":            []float64{longitude, latitude},
 		"tagNumber":                       input.TagNumber,
 		"story":                           input.Story,
-		"species.id":                      fishInventoryNewData.Id,
-		"species.name":                    fishInventoryNewData.SpeciesName,
+		"species.id":                      fishObjID,
+		"species.name":                    fishInventoryNewData1.SpeciesName,
 		"pricePerLbs":                     catch.PricePerLbs,
 		"totalPrice":                      catch.PricePerLbs * input.TotalWeight,
 		"buyerTotalPrice":                 catch.BuyerPricePerLbs * input.TotalWeight,
@@ -120,8 +130,14 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		"adminCatch.pricePerLbs":          catch.PricePerLbs,
 		"adminCatch.totalPrice":           catch.PricePerLbs * input.TotalWeight,
 		"adminCatch.buyerTotalPrice":      catch.BuyerPricePerLbs * input.TotalWeight,
+		"adminCatch.buyerPricePerLbs":     catch.BuyerPricePerLbs,
 		"adminCatch.totalWeight":          input.TotalWeight,
 		"adminCatch.updatedAt":            time.Now().UTC(),
+	}
+
+	if input.TotalBuyerPrice != nil {
+		updateFields["buyerTotalPrice"] = *input.TotalBuyerPrice
+		updateFields["adminCatch.buyerTotalPrice"] = *input.TotalBuyerPrice
 	}
 
 	updateFields["images"] = append(input.OldPhotosUrls, newPhotosURLs...)
@@ -144,40 +160,43 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 			return nil, gqlerror.Errorf("No catch found")
 		}
 
-		fishInventoryFilter := bson.M{
-			"_id": catch.Species.ID,
-		}
+		if isSameSpecies {
+			adjustedStock := fishInventoryData.QuantityInStock - catch.TotalWeight + input.TotalWeight
+			fishInventoryUpdate := bson.M{
+				"$set": bson.M{
+					"quantityInStock": adjustedStock,
+				},
+			}
 
-		oldWeight := catch.TotalWeight
-		adjustedStock := fishInventoryOldData.QuantityInStock - oldWeight
+			_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, bson.M{"_id": fishObjID}, fishInventoryUpdate)
+			if err != nil {
+				return nil, gqlerror.Errorf("Failed to update stock of fish inventory")
+			}
+		} else {
+			// Update the old species stock
+			adjustedOldStock := fishInventoryData.QuantityInStock - catch.TotalWeight
+			fishInventoryOldUpdate := bson.M{
+				"$set": bson.M{
+					"quantityInStock": adjustedOldStock,
+				},
+			}
 
-		fishInventoryUpdate := bson.M{
-			"$set": bson.M{
-				"quantityInStock": adjustedStock,
-			},
-		}
+			_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, bson.M{"_id": catch.Species.ID}, fishInventoryOldUpdate)
+			if err != nil {
+				return nil, gqlerror.Errorf("Failed to update stock of old fish inventory")
+			}
 
-		_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, fishInventoryFilter, fishInventoryUpdate)
-		if err != nil {
-			return nil, gqlerror.Errorf("Failed to update stock of fish inventory")
-		}
+			adjustedNewStock := fishInventoryNewData.QuantityInStock + input.TotalWeight
+			fishInventoryNewUpdate := bson.M{
+				"$set": bson.M{
+					"quantityInStock": adjustedNewStock,
+				},
+			}
 
-		newWeight := input.TotalWeight
-		adjustedNewStock := fishInventoryNewData.QuantityInStock + newWeight
-
-		fishInventoryNewUpdate := bson.M{
-			"$set": bson.M{
-				"quantityInStock": adjustedNewStock,
-			},
-		}
-
-		fishInventoryNewFilter := bson.M{
-			"_id": fishObjID,
-		}
-
-		_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, fishInventoryNewFilter, fishInventoryNewUpdate)
-		if err != nil {
-			return nil, gqlerror.Errorf("Failed to update stock of fish inventory")
+			_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, bson.M{"_id": fishObjID}, fishInventoryNewUpdate)
+			if err != nil {
+				return nil, gqlerror.Errorf("Failed to update stock of new fish inventory")
+			}
 		}
 
 		trackInfoFilter := bson.M{

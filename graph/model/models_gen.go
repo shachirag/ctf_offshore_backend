@@ -432,15 +432,16 @@ type Earnings struct {
 }
 
 type EditAdminSideCatchRequestInput struct {
-	TotalWeight    float64           `json:"totalWeight"`
-	Location       string            `json:"location"`
-	Latitude       string            `json:"latitude"`
-	Longitude      string            `json:"longitude"`
-	TagNumber      string            `json:"tagNumber"`
-	SpeciesID      string            `json:"speciesId"`
-	Story          *string           `json:"story,omitempty"`
-	NewPhotosFiles []*graphql.Upload `json:"newPhotosFiles,omitempty"`
-	OldPhotosUrls  []string          `json:"oldPhotosUrls,omitempty"`
+	TotalWeight     float64           `json:"totalWeight"`
+	Location        string            `json:"location"`
+	Latitude        string            `json:"latitude"`
+	Longitude       string            `json:"longitude"`
+	TagNumber       string            `json:"tagNumber"`
+	SpeciesID       string            `json:"speciesId"`
+	TotalBuyerPrice *float64          `json:"totalBuyerPrice,omitempty"`
+	Story           *string           `json:"story,omitempty"`
+	NewPhotosFiles  []*graphql.Upload `json:"newPhotosFiles,omitempty"`
+	OldPhotosUrls   []string          `json:"oldPhotosUrls,omitempty"`
 }
 
 type EditBuyerCompanyInfoInput struct {

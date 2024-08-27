@@ -59,6 +59,7 @@ func GetCatchDetail(ctx context.Context, db *database.DB, catchId string) (*mode
 		CatchInfo: &model.CatchInfo{
 			FishSpecies:       catch.Species.Name,
 			Images:            images,
+			SpeciesID:         catch.Species.ID.Hex(),
 			Weight:            catch.TotalWeight,
 			TagNumber:         catch.TagNumber,
 			DateTime:          catch.DateTime.Format("01/02/2006"),

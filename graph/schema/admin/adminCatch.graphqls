@@ -36,6 +36,7 @@ input EditAdminSideCatchRequestInput {
   longitude: String!
   tagNumber: String!
   speciesId: ID!
+  totalBuyerPrice: Float
   story: String
   newPhotosFiles: [Upload!]
   oldPhotosUrls: [String!]
