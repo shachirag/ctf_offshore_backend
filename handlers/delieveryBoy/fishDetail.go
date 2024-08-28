@@ -47,10 +47,12 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 	}
 
 	var orderStatus string
-	var orderDeliveryDateTime string
+	var orderDeliveryStartTime string
+	var orderDeliveryEndTime string
 	if catch.DeliveryStatus != nil {
 		orderStatus = catch.DeliveryStatus.Status
-		orderDeliveryDateTime = catch.DeliveryStatus.DateTime.Format(time.RFC3339)
+		orderDeliveryStartTime = catch.DeliveryStatus.DeliveryStartTime.Format(time.RFC3339)
+		orderDeliveryEndTime = catch.DeliveryStatus.DeliveryEndTime.Format(time.RFC3339)
 	}
 
 	return &model.Fish{
@@ -67,8 +69,9 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 		Images:          images,
 		Status:          true,
 		DeliveryStatus: &model.DeliveryStatus{
-			Status:   orderStatus,
-			DateTime: orderDeliveryDateTime,
+			Status:            orderStatus,
+			DeliveryStartTime: orderDeliveryStartTime,
+			DeliveryEndTime:   orderDeliveryEndTime,
 		},
 	}, nil
 }

@@ -74,6 +74,7 @@ type Fish {
 }
 
 type DeliveryStatus {
-  dateTime: String!
+  deliveryStartTime: String!
+  deliveryEndTime: String!
   status: String!
 }

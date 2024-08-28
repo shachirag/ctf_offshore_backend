@@ -422,8 +422,9 @@ type CompanyInfoInput struct {
 }
 
 type DeliveryStatus struct {
-	DateTime string `json:"dateTime"`
-	Status   string `json:"status"`
+	DeliveryStartTime string `json:"deliveryStartTime"`
+	DeliveryEndTime   string `json:"deliveryEndTime"`
+	Status            string `json:"status"`
 }
 
 type Earnings struct {
@@ -433,11 +434,7 @@ type Earnings struct {
 
 type EditAdminSideCatchRequestInput struct {
 	TotalWeight     float64           `json:"totalWeight"`
-	Location        string            `json:"location"`
-	Latitude        string            `json:"latitude"`
-	Longitude       string            `json:"longitude"`
 	TagNumber       string            `json:"tagNumber"`
-	SpeciesID       string            `json:"speciesId"`
 	TotalBuyerPrice *float64          `json:"totalBuyerPrice,omitempty"`
 	Story           *string           `json:"story,omitempty"`
 	NewPhotosFiles  []*graphql.Upload `json:"newPhotosFiles,omitempty"`

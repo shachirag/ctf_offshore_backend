@@ -31,11 +31,7 @@ extend type Mutation {
 
 input EditAdminSideCatchRequestInput {
   totalWeight: Float!
-  location: String!
-  latitude: String!
-  longitude: String!
   tagNumber: String!
-  speciesId: ID!
   totalBuyerPrice: Float
   story: String
   newPhotosFiles: [Upload!]

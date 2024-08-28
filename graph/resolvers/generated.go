@@ -386,8 +386,9 @@ type ComplexityRoot struct {
 	}
 
 	DeliveryStatus struct {
-		DateTime func(childComplexity int) int
-		Status   func(childComplexity int) int
+		DeliveryEndTime   func(childComplexity int) int
+		DeliveryStartTime func(childComplexity int) int
+		Status            func(childComplexity int) int
 	}
 
 	Earnings struct {
@@ -2471,12 +2472,19 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.CompanyInfoData.Website(childComplexity), true
 
-	case "DeliveryStatus.dateTime":
-		if e.complexity.DeliveryStatus.DateTime == nil {
+	case "DeliveryStatus.deliveryEndTime":
+		if e.complexity.DeliveryStatus.DeliveryEndTime == nil {
 			break
 		}
 
-		return e.complexity.DeliveryStatus.DateTime(childComplexity), true
+		return e.complexity.DeliveryStatus.DeliveryEndTime(childComplexity), true
+
+	case "DeliveryStatus.deliveryStartTime":
+		if e.complexity.DeliveryStatus.DeliveryStartTime == nil {
+			break
+		}
+
+		return e.complexity.DeliveryStatus.DeliveryStartTime(childComplexity), true
 
 	case "DeliveryStatus.status":
 		if e.complexity.DeliveryStatus.Status == nil {
@@ -4966,11 +4974,7 @@ extend type Mutation {
 
 input EditAdminSideCatchRequestInput {
   totalWeight: Float!
-  location: String!
-  latitude: String!
-  longitude: String!
   tagNumber: String!
-  speciesId: ID!
   totalBuyerPrice: Float
   story: String
   newPhotosFiles: [Upload!]
@@ -5705,7 +5709,8 @@ type Fish {
 }
 
 type DeliveryStatus {
-  dateTime: String!
+  deliveryStartTime: String!
+  deliveryEndTime: String!
   status: String!
 }
 `, BuiltIn: false},
@@ -17871,8 +17876,8 @@ func (ec *executionContext) fieldContext_CompanyInfoData_federalLicenseNumber(_ 
 	return fc, nil
 }
 
-func (ec *executionContext) _DeliveryStatus_dateTime(ctx context.Context, field graphql.CollectedField, obj *model.DeliveryStatus) (ret graphql.Marshaler) {
-	fc, err := ec.fieldContext_DeliveryStatus_dateTime(ctx, field)
+func (ec *executionContext) _DeliveryStatus_deliveryStartTime(ctx context.Context, field graphql.CollectedField, obj *model.DeliveryStatus) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_DeliveryStatus_deliveryStartTime(ctx, field)
 	if err != nil {
 		return graphql.Null
 	}
@@ -17885,7 +17890,7 @@ func (ec *executionContext) _DeliveryStatus_dateTime(ctx context.Context, field 
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return obj.DateTime, nil
+		return obj.DeliveryStartTime, nil
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -17902,7 +17907,51 @@ func (ec *executionContext) _DeliveryStatus_dateTime(ctx context.Context, field 
 	return ec.marshalNString2string(ctx, field.Selections, res)
 }
 
-func (ec *executionContext) fieldContext_DeliveryStatus_dateTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_DeliveryStatus_deliveryStartTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "DeliveryStatus",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _DeliveryStatus_deliveryEndTime(ctx context.Context, field graphql.CollectedField, obj *model.DeliveryStatus) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_DeliveryStatus_deliveryEndTime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DeliveryEndTime, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_DeliveryStatus_deliveryEndTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "DeliveryStatus",
 		Field:      field,
@@ -18652,8 +18701,10 @@ func (ec *executionContext) fieldContext_Fish_deliveryStatus(_ context.Context, 
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			switch field.Name {
-			case "dateTime":
-				return ec.fieldContext_DeliveryStatus_dateTime(ctx, field)
+			case "deliveryStartTime":
+				return ec.fieldContext_DeliveryStatus_deliveryStartTime(ctx, field)
+			case "deliveryEndTime":
+				return ec.fieldContext_DeliveryStatus_deliveryEndTime(ctx, field)
 			case "status":
 				return ec.fieldContext_DeliveryStatus_status(ctx, field)
 			}
@@ -33747,7 +33798,7 @@ func (ec *executionContext) unmarshalInputEditAdminSideCatchRequestInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"totalWeight", "location", "latitude", "longitude", "tagNumber", "speciesId", "totalBuyerPrice", "story", "newPhotosFiles", "oldPhotosUrls"}
+	fieldsInOrder := [...]string{"totalWeight", "tagNumber", "totalBuyerPrice", "story", "newPhotosFiles", "oldPhotosUrls"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -33761,27 +33812,6 @@ func (ec *executionContext) unmarshalInputEditAdminSideCatchRequestInput(ctx con
 				return it, err
 			}
 			it.TotalWeight = data
-		case "location":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("location"))
-			data, err := ec.unmarshalNString2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Location = data
-		case "latitude":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("latitude"))
-			data, err := ec.unmarshalNString2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Latitude = data
-		case "longitude":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("longitude"))
-			data, err := ec.unmarshalNString2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Longitude = data
 		case "tagNumber":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("tagNumber"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -33789,13 +33819,6 @@ func (ec *executionContext) unmarshalInputEditAdminSideCatchRequestInput(ctx con
 				return it, err
 			}
 			it.TagNumber = data
-		case "speciesId":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("speciesId"))
-			data, err := ec.unmarshalNID2string(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.SpeciesID = data
 		case "totalBuyerPrice":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("totalBuyerPrice"))
 			data, err := ec.unmarshalOFloat2ᚖfloat64(ctx, v)
@@ -37467,8 +37490,13 @@ func (ec *executionContext) _DeliveryStatus(ctx context.Context, sel ast.Selecti
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("DeliveryStatus")
-		case "dateTime":
-			out.Values[i] = ec._DeliveryStatus_dateTime(ctx, field, obj)
+		case "deliveryStartTime":
+			out.Values[i] = ec._DeliveryStatus_deliveryStartTime(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deliveryEndTime":
+			out.Values[i] = ec._DeliveryStatus_deliveryEndTime(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

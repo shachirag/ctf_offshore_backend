@@ -3,8 +3,8 @@ package delieveryboy
 import (
 	"context"
 	"ctfOffShore/database"
+	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
-	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
@@ -26,16 +26,27 @@ func DeliveryStatus(ctx context.Context, db *database.DB, id string, role string
 		return nil, gqlerror.Errorf("invalid delivery by Id")
 	}
 
+	orderFilter := bson.M{
+		"items.catchId": catchObjID,
+	}
+
+	var order entity.OrderEntity
+	err = db.GetCollection("order").FindOne(ctx, orderFilter).Decode(&order)
+	if err != nil {
+		return nil, gqlerror.Errorf("Order not found")
+	}
+
 	filter := bson.M{
 		"_id": catchObjID,
 	}
 
 	update := bson.M{
 		"$set": bson.M{
-			"deliveryStatus.deliveryBy.id":   deliveryByObjID,
-			"deliveryStatus.deliveryBy.type": role,
-			"deliveryStatus.status":          "delivered",
-			"deliveryStatus.dateTime":        time.Now().UTC(),
+			"deliveryStatus.deliveryBy.id":     deliveryByObjID,
+			"deliveryStatus.deliveryBy.type":   role,
+			"deliveryStatus.status":            "delivered",
+			"deliveryStatus.deliveryStartTime": order.DeliveryStartTime,
+			"deliveryStatus.deliveryEndTime":   order.DeliveryEndTime,
 		},
 	}
 

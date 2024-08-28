@@ -8,7 +8,6 @@ import (
 	"ctfOffShore/utils"
 	"fmt"
 	"path/filepath"
-	"strconv"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -54,37 +53,6 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		return nil, gqlerror.Errorf("Failed to fetch fishInventory")
 	}
 
-	fishObjID, err := primitive.ObjectIDFromHex(input.SpeciesID)
-	if err != nil {
-		return nil, gqlerror.Errorf("invalid fishInventory Id")
-	}
-
-	isSameSpecies := catch.Species.ID == fishObjID
-
-	var fishInventoryNewData entity.FishInventoryEntity
-	if !isSameSpecies {
-		err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": fishObjID}).Decode(&fishInventoryNewData)
-		if err != nil {
-			return nil, gqlerror.Errorf("Failed to fetch fishInventory")
-		}
-	}
-
-	var fishInventoryNewData1 entity.FishInventoryEntity
-	err = db.GetCollection("fishInventory").FindOne(ctx, bson.M{"_id": fishObjID}).Decode(&fishInventoryNewData1)
-	if err != nil {
-		return nil, gqlerror.Errorf("Failed to fetch fishInventory")
-	}
-
-	longitude, err := strconv.ParseFloat(input.Longitude, 64)
-	if err != nil {
-		return nil, gqlerror.Errorf("invalid longitude format")
-	}
-
-	latitude, err := strconv.ParseFloat(input.Latitude, 64)
-	if err != nil {
-		return nil, gqlerror.Errorf("invalid latitude format")
-	}
-
 	newPhotosURLs := make([]string, 0)
 
 	if input.NewPhotosFiles != nil {
@@ -106,33 +74,23 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 	}
 
 	updateFields := bson.M{
-		"location.address":                input.Location,
-		"location.type":                   "Point",
-		"location.coordinates":            []float64{longitude, latitude},
-		"tagNumber":                       input.TagNumber,
-		"story":                           input.Story,
-		"species.id":                      fishObjID,
-		"species.name":                    fishInventoryNewData1.SpeciesName,
-		"sellerPricePerLbs":               catch.SellerPricePerLbs,
-		"sellerTotalPrice":                catch.SellerPricePerLbs * input.TotalWeight,
-		"buyerTotalPrice":                 catch.BuyerPricePerLbs * input.TotalWeight,
-		"totalWeight":                     input.TotalWeight,
-		"updatedAt":                       time.Now().UTC(),
-		"adminCatch.editBy.id":            adminData.Id,
-		"adminCatch.editBy.type":          adminData.Role,
-		"adminCatch.address":              input.Location,
-		"adminCatch.location.type":        "Point",
-		"adminCatch.location.coordinates": []float64{longitude, latitude},
-		"adminCatch.tagNumber":            input.TagNumber,
-		"adminCatch.story":                input.Story,
-		"adminCatch.species.id":           fishInventoryNewData.Id,
-		"adminCatch.species.name":         fishInventoryNewData.SpeciesName,
-		"adminCatch.sellerPricePerLbs":    catch.SellerPricePerLbs,
-		"adminCatch.sellerTotalPrice":     catch.SellerPricePerLbs * input.TotalWeight,
-		"adminCatch.buyerTotalPrice":      catch.BuyerPricePerLbs * input.TotalWeight,
-		"adminCatch.buyerPricePerLbs":     catch.BuyerPricePerLbs,
-		"adminCatch.totalWeight":          input.TotalWeight,
-		"adminCatch.updatedAt":            time.Now().UTC(),
+		"tagNumber":                    input.TagNumber,
+		"story":                        input.Story,
+		"sellerPricePerLbs":            catch.SellerPricePerLbs,
+		"sellerTotalPrice":             catch.SellerPricePerLbs * input.TotalWeight,
+		"buyerTotalPrice":              catch.BuyerPricePerLbs * input.TotalWeight,
+		"totalWeight":                  input.TotalWeight,
+		"updatedAt":                    time.Now().UTC(),
+		"adminCatch.editBy.id":         adminData.Id,
+		"adminCatch.editBy.type":       adminData.Role,
+		"adminCatch.tagNumber":         input.TagNumber,
+		"adminCatch.story":             input.Story,
+		"adminCatch.sellerPricePerLbs": catch.SellerPricePerLbs,
+		"adminCatch.sellerTotalPrice":  catch.SellerPricePerLbs * input.TotalWeight,
+		"adminCatch.buyerTotalPrice":   catch.BuyerPricePerLbs * input.TotalWeight,
+		"adminCatch.buyerPricePerLbs":  catch.BuyerPricePerLbs,
+		"adminCatch.totalWeight":       input.TotalWeight,
+		"adminCatch.updatedAt":         time.Now().UTC(),
 	}
 
 	if input.TotalBuyerPrice != nil {
@@ -160,42 +118,17 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 			return nil, gqlerror.Errorf("No catch found")
 		}
 
-		if isSameSpecies {
-			adjustedStock := fishInventoryData.QuantityInStock - catch.TotalWeight + input.TotalWeight
-			fishInventoryUpdate := bson.M{
-				"$set": bson.M{
-					"quantityInStock": adjustedStock,
-				},
-			}
+		
+		adjustedNewStock := (fishInventoryData.QuantityInStock - catch.TotalWeight) + input.TotalWeight
+		fishInventoryNewUpdate := bson.M{
+			"$set": bson.M{
+				"quantityInStock": adjustedNewStock,
+			},
+		}
 
-			_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, bson.M{"_id": fishObjID}, fishInventoryUpdate)
-			if err != nil {
-				return nil, gqlerror.Errorf("Failed to update stock of fish inventory")
-			}
-		} else {
-			adjustedOldStock := fishInventoryData.QuantityInStock - catch.TotalWeight
-			fishInventoryOldUpdate := bson.M{
-				"$set": bson.M{
-					"quantityInStock": adjustedOldStock,
-				},
-			}
-
-			_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, bson.M{"_id": catch.Species.ID}, fishInventoryOldUpdate)
-			if err != nil {
-				return nil, gqlerror.Errorf("Failed to update stock of old fish inventory")
-			}
-
-			adjustedNewStock := fishInventoryNewData.QuantityInStock + input.TotalWeight
-			fishInventoryNewUpdate := bson.M{
-				"$set": bson.M{
-					"quantityInStock": adjustedNewStock,
-				},
-			}
-
-			_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, bson.M{"_id": fishObjID}, fishInventoryNewUpdate)
-			if err != nil {
-				return nil, gqlerror.Errorf("Failed to update stock of new fish inventory")
-			}
+		_, err = db.GetCollection("fishInventory").UpdateOne(sessCtx, bson.M{"_id": catch.Species.ID}, fishInventoryNewUpdate)
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to update stock of new fish inventory")
 		}
 
 		trackInfoFilter := bson.M{

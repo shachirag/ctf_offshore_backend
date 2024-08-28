@@ -70,9 +70,10 @@ type EditedBy struct {
 }
 
 type DeliveryStatus struct {
-	DeliveryBy DeliveryBy `json:"deliveryBy" bson:"deliveryBy"`
-	Status     string     `json:"status" bson:"status"`
-	DateTime   time.Time  `json:"dateTime" bson:"dateTime"`
+	DeliveryBy        DeliveryBy `json:"deliveryBy" bson:"deliveryBy"`
+	Status            string     `json:"status" bson:"status"`
+	DeliveryStartTime time.Time  `json:"deliveryStartTime" bson:"deliveryStartTime"`
+	DeliveryEndTime   time.Time  `json:"deliveryEndTime" bson:"deliveryEndTime"`
 }
 
 type DeliveryBy struct {
