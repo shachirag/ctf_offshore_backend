@@ -81,7 +81,7 @@ func CatchChangeStatus(ctx context.Context, db *database.DB, sesClient *ses.Clie
 
 			sellerUpdate := bson.M{
 				"$set": bson.M{
-					"totalEarnings": seller.TotalEarnings + catch.TotalPrice,
+					"totalEarnings": seller.TotalEarnings + catch.SellerTotalPrice,
 				},
 			}
 

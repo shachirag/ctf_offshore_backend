@@ -126,7 +126,7 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 	for _, catch := range catches {
 		fishInventory := fishInventoriesHashMap[catch.Species.ID]
 
-		earning := (catch.BuyerTotalPrice - catch.TotalPrice) * catch.TotalWeight
+		earning := (catch.BuyerTotalPrice - catch.SellerTotalPrice) * catch.TotalWeight
 		totalEarnings += earning
 
 		item := entity.Item{

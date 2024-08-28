@@ -113,8 +113,8 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		"story":                           input.Story,
 		"species.id":                      fishObjID,
 		"species.name":                    fishInventoryNewData1.SpeciesName,
-		"pricePerLbs":                     catch.PricePerLbs,
-		"totalPrice":                      catch.PricePerLbs * input.TotalWeight,
+		"sellerPricePerLbs":               catch.SellerPricePerLbs,
+		"sellerTotalPrice":                catch.SellerPricePerLbs * input.TotalWeight,
 		"buyerTotalPrice":                 catch.BuyerPricePerLbs * input.TotalWeight,
 		"totalWeight":                     input.TotalWeight,
 		"updatedAt":                       time.Now().UTC(),
@@ -127,8 +127,8 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		"adminCatch.story":                input.Story,
 		"adminCatch.species.id":           fishInventoryNewData.Id,
 		"adminCatch.species.name":         fishInventoryNewData.SpeciesName,
-		"adminCatch.pricePerLbs":          catch.PricePerLbs,
-		"adminCatch.totalPrice":           catch.PricePerLbs * input.TotalWeight,
+		"adminCatch.sellerPricePerLbs":    catch.SellerPricePerLbs,
+		"adminCatch.sellerTotalPrice":     catch.SellerPricePerLbs * input.TotalWeight,
 		"adminCatch.buyerTotalPrice":      catch.BuyerPricePerLbs * input.TotalWeight,
 		"adminCatch.buyerPricePerLbs":     catch.BuyerPricePerLbs,
 		"adminCatch.totalWeight":          input.TotalWeight,
@@ -173,7 +173,6 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 				return nil, gqlerror.Errorf("Failed to update stock of fish inventory")
 			}
 		} else {
-			// Update the old species stock
 			adjustedOldStock := fishInventoryData.QuantityInStock - catch.TotalWeight
 			fishInventoryOldUpdate := bson.M{
 				"$set": bson.M{

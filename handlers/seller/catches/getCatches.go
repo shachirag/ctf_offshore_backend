@@ -28,7 +28,7 @@ func GetAllCatches(ctx context.Context, db *database.DB, page int, limit int, st
 		limit = 15
 	}
 
-	sellerColl := db.GetCollection("catch")
+	catchColl := db.GetCollection("catch")
 
 	filter := bson.M{
 		"status":    status,
@@ -40,7 +40,7 @@ func GetAllCatches(ctx context.Context, db *database.DB, page int, limit int, st
 	skip := (page - 1) * limit
 	findOptions := options.Find().SetSkip(int64(skip)).SetLimit(int64(limit))
 
-	cursor, err := sellerColl.Find(ctx, filter, findOptions, sortOptions)
+	cursor, err := catchColl.Find(ctx, filter, findOptions, sortOptions)
 	if err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, gqlerror.Errorf("catch not Found")
@@ -74,7 +74,7 @@ func GetAllCatches(ctx context.Context, db *database.DB, page int, limit int, st
 		sellers = append(sellers, &catchesRes)
 	}
 
-	totalCount, err := sellerColl.CountDocuments(ctx, filter)
+	totalCount, err := catchColl.CountDocuments(ctx, filter)
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to count catches")
 	}
