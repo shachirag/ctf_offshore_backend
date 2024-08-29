@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"path/filepath"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/service/ses"
@@ -29,10 +28,8 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		return nil, err
 	}
 
-	smallTagNumber := strings.ToLower(data.TagNumber)
-
 	filter := bson.M{
-		"tagNumber": smallTagNumber,
+		"tagNumber": data.TagNumber,
 		"isDeleted": false,
 	}
 
@@ -97,7 +94,7 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 			Name: fishInventory.SpeciesName,
 		},
 		SellerID:         sellerData.Id,
-		TagNumber:        smallTagNumber,
+		TagNumber:        data.TagNumber,
 		TotalWeight:      data.TotalWeight,
 		SellerTotalPrice: data.TotalPrice,
 		BuyerTotalPrice:  fishInventory.BuyerPrice * data.TotalWeight,
@@ -120,7 +117,7 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 				ID:   fishObjID,
 				Name: fishInventory.SpeciesName,
 			},
-			TagNumber:       smallTagNumber,
+			TagNumber:       data.TagNumber,
 			TotalWeight:     data.TotalWeight,
 			TotalPrice:      data.TotalPrice,
 			BuyerTotalPrice: fishInventory.BuyerPrice * data.TotalWeight,

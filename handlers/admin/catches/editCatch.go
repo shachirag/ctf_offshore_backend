@@ -8,7 +8,6 @@ import (
 	"ctfOffShore/utils"
 	"fmt"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -27,9 +26,8 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		return nil, err
 	}
 
-	smallTagNumber := strings.ToLower(input.TagNumber)
 	catchFilter := bson.M{
-		"tagNumber": smallTagNumber,
+		"tagNumber": input.TagNumber,
 		"isDeleted": false,
 	}
 
@@ -90,7 +88,7 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 	}
 
 	updateFields := bson.M{
-		"tagNumber":                    smallTagNumber,
+		"tagNumber":                    input.TagNumber,
 		"story":                        input.Story,
 		"sellerPricePerLbs":            catch.SellerPricePerLbs,
 		"sellerTotalPrice":             catch.SellerPricePerLbs * input.TotalWeight,
@@ -99,7 +97,7 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		"updatedAt":                    time.Now().UTC(),
 		"adminCatch.editBy.id":         adminData.Id,
 		"adminCatch.editBy.type":       adminData.Role,
-		"adminCatch.tagNumber":         smallTagNumber,
+		"adminCatch.tagNumber":         input.TagNumber,
 		"adminCatch.story":             input.Story,
 		"adminCatch.sellerPricePerLbs": catch.SellerPricePerLbs,
 		"adminCatch.sellerTotalPrice":  catch.SellerPricePerLbs * input.TotalWeight,
@@ -147,12 +145,12 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		}
 
 		trackInfoFilter := bson.M{
-			"tagNumber": smallTagNumber,
+			"tagNumber": input.TagNumber,
 		}
 
 		trackInfoUpdate := bson.M{
 			"$set": bson.M{
-				"tagNumber": smallTagNumber,
+				"tagNumber": input.TagNumber,
 			},
 		}
 

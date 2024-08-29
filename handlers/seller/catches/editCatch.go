@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"path/filepath"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -23,9 +22,8 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		catchColl = db.GetCollection("catch")
 	)
 
-	smallTagNumber := strings.ToLower(input.TagNumber)
 	catchFilter := bson.M{
-		"tagNumber": smallTagNumber,
+		"tagNumber": input.TagNumber,
 		"isDeleted": false,
 	}
 
@@ -107,7 +105,7 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		"location.address":                 input.Location,
 		"location.type":                    "Point",
 		"location.coordinates":             []float64{longitude, latitude},
-		"tagNumber":                        smallTagNumber,
+		"tagNumber":                        input.TagNumber,
 		"story":                            input.Story,
 		"species.id":                       fishObjID,
 		"species.name":                     fishInventory.SpeciesName,
@@ -120,7 +118,7 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		"sellerCatch.location.address":     input.Location,
 		"sellerCatch.location.type":        "Point",
 		"sellerCatch.location.coordinates": []float64{longitude, latitude},
-		"sellerCatch.tagNumber":            smallTagNumber,
+		"sellerCatch.tagNumber":            input.TagNumber,
 		"sellerCatch.story":                input.Story,
 		"sellerCatch.species.id":           fishObjID,
 		"sellerCatch.species.name":         fishInventory.SpeciesName,
@@ -154,12 +152,12 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		}
 
 		trackInfoFilter := bson.M{
-			"tagNumber": smallTagNumber,
+			"tagNumber": input.TagNumber,
 		}
 
 		trackInfoUpdate := bson.M{
 			"$set": bson.M{
-				"tagNumber": smallTagNumber,
+				"tagNumber": input.TagNumber,
 			},
 		}
 
