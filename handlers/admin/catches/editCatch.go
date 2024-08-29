@@ -113,6 +113,7 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 	}
 
 	updateFields["images"] = append(input.OldPhotosUrls, newPhotosURLs...)
+	updateFields["adminCatch.images"] = append(input.OldPhotosUrls, newPhotosURLs...)
 	update := bson.M{"$set": updateFields}
 
 	session, err := db.GetMongoClient().StartSession()

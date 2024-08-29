@@ -139,6 +139,7 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 			return nil, gqlerror.Errorf("Failed to upload images")
 		}
 		catch.Images = append(catch.Images, imageURL)
+		catch.SellerCatch.Images = append(catch.SellerCatch.Images, imageURL)
 	}
 
 	_, err = catchColl.InsertOne(ctx, catch)

@@ -132,6 +132,7 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 	}
 
 	updateFields["images"] = append(input.OldPhotosUrls, newPhotosURLs...)
+	updateFields["sellerCatch.images"] = append(input.OldPhotosUrls, newPhotosURLs...)
 	update := bson.M{"$set": updateFields}
 
 	session, err := db.GetMongoClient().StartSession()
