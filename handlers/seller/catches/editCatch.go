@@ -22,20 +22,6 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		catchColl = db.GetCollection("catch")
 	)
 
-	catchFilter := bson.M{
-		"tagNumber": input.TagNumber,
-		"isDeleted": false,
-	}
-
-	exists, err := catchColl.CountDocuments(ctx, catchFilter)
-	if err != nil {
-		return nil, gqlerror.Errorf("Database error: " + err.Error())
-	}
-
-	if exists > 0 {
-		return nil, gqlerror.Errorf("The tag number '%s' is already in use. Please use a different tag number.", input.TagNumber)
-	}
-
 	catchObjID, err := primitive.ObjectIDFromHex(catchId)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid catch Id")
@@ -49,6 +35,18 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 			return nil, gqlerror.Errorf("catch not Found")
 		}
 		return nil, gqlerror.Errorf("Failed to fetch catch")
+	}
+
+	if input.TagNumber != catch.TagNumber {
+		existingTagNumberFilter := bson.M{"tagNumber": input.TagNumber}
+		var existingCatch entity.CatchEntity
+		err = catchColl.FindOne(ctx, existingTagNumberFilter).Decode(&existingCatch)
+		if err == nil {
+			return nil, gqlerror.Errorf("The tag number '%s' is already in use. Please use a different tag number.", input.TagNumber)
+		}
+		if err != mongo.ErrNoDocuments {
+			return nil, gqlerror.Errorf("Failed to check existing TagNumber")
+		}
 	}
 
 	fishObjID, err := primitive.ObjectIDFromHex(input.SpeciesID)
