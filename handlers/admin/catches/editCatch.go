@@ -27,8 +27,9 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		return nil, err
 	}
 
+	smallTagNumber := strings.ToLower(input.TagNumber)
 	catchFilter := bson.M{
-		"tagNumber": strings.ToLower(input.TagNumber),
+		"tagNumber": smallTagNumber,
 		"isDeleted": false,
 	}
 
@@ -89,7 +90,7 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 	}
 
 	updateFields := bson.M{
-		"tagNumber":                    input.TagNumber,
+		"tagNumber":                    smallTagNumber,
 		"story":                        input.Story,
 		"sellerPricePerLbs":            catch.SellerPricePerLbs,
 		"sellerTotalPrice":             catch.SellerPricePerLbs * input.TotalWeight,
@@ -98,7 +99,7 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		"updatedAt":                    time.Now().UTC(),
 		"adminCatch.editBy.id":         adminData.Id,
 		"adminCatch.editBy.type":       adminData.Role,
-		"adminCatch.tagNumber":         input.TagNumber,
+		"adminCatch.tagNumber":         smallTagNumber,
 		"adminCatch.story":             input.Story,
 		"adminCatch.sellerPricePerLbs": catch.SellerPricePerLbs,
 		"adminCatch.sellerTotalPrice":  catch.SellerPricePerLbs * input.TotalWeight,
@@ -146,12 +147,12 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		}
 
 		trackInfoFilter := bson.M{
-			"tagNumber": catch.TagNumber,
+			"tagNumber": smallTagNumber,
 		}
 
 		trackInfoUpdate := bson.M{
 			"$set": bson.M{
-				"tagNumber": input.TagNumber,
+				"tagNumber": smallTagNumber,
 			},
 		}
 

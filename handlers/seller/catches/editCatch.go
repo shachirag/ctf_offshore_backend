@@ -23,8 +23,9 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		catchColl = db.GetCollection("catch")
 	)
 
+	smallTagNumber := strings.ToLower(input.TagNumber)
 	catchFilter := bson.M{
-		"tagNumber": strings.ToLower(input.TagNumber),
+		"tagNumber": smallTagNumber,
 		"isDeleted": false,
 	}
 
@@ -106,7 +107,7 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		"location.address":                 input.Location,
 		"location.type":                    "Point",
 		"location.coordinates":             []float64{longitude, latitude},
-		"tagNumber":                        input.TagNumber,
+		"tagNumber":                        smallTagNumber,
 		"story":                            input.Story,
 		"species.id":                       fishObjID,
 		"species.name":                     fishInventory.SpeciesName,
@@ -119,7 +120,7 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		"sellerCatch.location.address":     input.Location,
 		"sellerCatch.location.type":        "Point",
 		"sellerCatch.location.coordinates": []float64{longitude, latitude},
-		"sellerCatch.tagNumber":            input.TagNumber,
+		"sellerCatch.tagNumber":            smallTagNumber,
 		"sellerCatch.story":                input.Story,
 		"sellerCatch.species.id":           fishObjID,
 		"sellerCatch.species.name":         fishInventory.SpeciesName,
@@ -153,12 +154,12 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		}
 
 		trackInfoFilter := bson.M{
-			"tagNumber": catch.TagNumber,
+			"tagNumber": smallTagNumber,
 		}
 
 		trackInfoUpdate := bson.M{
 			"$set": bson.M{
-				"tagNumber": input.TagNumber,
+				"tagNumber": smallTagNumber,
 			},
 		}
 

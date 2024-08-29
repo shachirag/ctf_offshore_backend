@@ -29,8 +29,10 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 		return nil, err
 	}
 
+	smallTagNumber := strings.ToLower(data.TagNumber)
+
 	filter := bson.M{
-		"tagNumber": strings.ToLower(data.TagNumber),
+		"tagNumber": smallTagNumber,
 		"isDeleted": false,
 	}
 
@@ -95,7 +97,7 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 			Name: fishInventory.SpeciesName,
 		},
 		SellerID:         sellerData.Id,
-		TagNumber:        data.TagNumber,
+		TagNumber:        smallTagNumber,
 		TotalWeight:      data.TotalWeight,
 		SellerTotalPrice: data.TotalPrice,
 		BuyerTotalPrice:  fishInventory.BuyerPrice * data.TotalWeight,
@@ -118,7 +120,7 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 				ID:   fishObjID,
 				Name: fishInventory.SpeciesName,
 			},
-			TagNumber:       data.TagNumber,
+			TagNumber:       smallTagNumber,
 			TotalWeight:     data.TotalWeight,
 			TotalPrice:      data.TotalPrice,
 			BuyerTotalPrice: fishInventory.BuyerPrice * data.TotalWeight,
