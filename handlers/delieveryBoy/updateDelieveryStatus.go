@@ -33,7 +33,7 @@ func DeliveryStatus(ctx context.Context, db *database.DB, id string, role string
 	var order entity.OrderEntity
 	err = db.GetCollection("order").FindOne(ctx, orderFilter).Decode(&order)
 	if err != nil {
-		return nil, gqlerror.Errorf("Order not found")
+		return nil, gqlerror.Errorf("fish not ordered yet")
 	}
 
 	filter := bson.M{

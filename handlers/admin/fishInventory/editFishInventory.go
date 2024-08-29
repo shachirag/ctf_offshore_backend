@@ -115,11 +115,15 @@ func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId str
 
 			updateModel := mongo.NewUpdateOneModel().SetFilter(bson.M{"_id": catch.Id}).SetUpdate(bson.M{
 				"$set": bson.M{
-					"sellerTotalPrice":  totalPrice,
-					"sellerPricePerLbs": input.SellerPrice,
-					"buyerTotalPrice":   buyerTotalPrice,
-					"buyerPricePerLbs":  input.BuyerPrice,
-					"updatedAt":         time.Now().UTC(),
+					"sellerTotalPrice":             totalPrice,
+					"sellerPricePerLbs":            input.SellerPrice,
+					"buyerTotalPrice":              buyerTotalPrice,
+					"buyerPricePerLbs":             input.BuyerPrice,
+					"adminCatch.buyerTotalPrice":   buyerTotalPrice,
+					"adminCatch.buyerPricePerLbs":  input.BuyerPrice,
+					"adminCatch.sellerTotalPrice":  totalPrice,
+					"adminCatch.sellerPricePerLbs": input.SellerPrice,
+					"updatedAt":                    time.Now().UTC(),
 				},
 			})
 

@@ -34,13 +34,13 @@ type CatchEntity struct {
 type SellerCatch struct {
 	Images           []string  `json:"images" bson:"images"`
 	Location         Location  `json:"location" bson:"location"`
-	PricePerLbs      float64   `json:"pricePerLbs" bson:"pricePerLbs"`
+	PricePerLbs      float64   `json:"sellerPricePerLbs" bson:"sellerPricePerLbs"`
 	BuyerPricePerLbs float64   `json:"buyerPricePerLbs" bson:"buyerPricePerLbs"`
 	Species          Species   `json:"species" bson:"species"`
 	Story            *string   `json:"story,omitempty" bson:"story,omitempty"`
 	TagNumber        string    `json:"tagNumber" bson:"tagNumber"`
 	TotalWeight      float64   `json:"totalWeight" bson:"totalWeight"`
-	TotalPrice       float64   `json:"totalPrice" bson:"totalPrice"`
+	TotalPrice       float64   `json:"sellerTotalPrice" bson:"sellerTotalPrice"`
 	BuyerTotalPrice  float64   `json:"buyerTotalPrice" bson:"buyerTotalPrice"`
 	IsDeleted        bool      `json:"isDeleted" bson:"isDeleted"`
 	CreatedAt        time.Time `json:"createdAt" bson:"createdAt"`
@@ -52,13 +52,13 @@ type AdminCatch struct {
 	EditedBy         EditedBy  `json:"editedBy" bson:"editedBy"`
 	Images           []string  `json:"images" bson:"images"`
 	Location         Location  `json:"location" bson:"location"`
-	PricePerLbs      float64   `json:"pricePerLbs" bson:"pricePerLbs"`
+	PricePerLbs      float64   `json:"sellerPricePerLbs" bson:"sellerPricePerLbs"`
 	BuyerPricePerLbs float64   `json:"buyerPricePerLbs" bson:"buyerPricePerLbs"`
 	Species          Species   `json:"species" bson:"species"`
 	Story            *string   `json:"story,omitempty" bson:"story,omitempty"`
 	TagNumber        string    `json:"tagNumber" bson:"tagNumber"`
 	TotalWeight      float64   `json:"totalWeight" bson:"totalWeight"`
-	TotalPrice       float64   `json:"totalPrice" bson:"totalPrice"`
+	TotalPrice       float64   `json:"sellerTotalPrice" bson:"sellerTotalPrice"`
 	BuyerTotalPrice  float64   `json:"buyerTotalPrice" bson:"buyerTotalPrice"`
 	IsDeleted        bool      `json:"isDeleted" bson:"isDeleted"`
 	UpdatedAt        time.Time `json:"updatedAt" bson:"updatedAt"`
