@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -21,6 +22,20 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 	var (
 		catchColl = db.GetCollection("catch")
 	)
+
+	catchFilter := bson.M{
+		"tagNumber": strings.ToLower(input.TagNumber),
+		"isDeleted": false,
+	}
+
+	exists, err := catchColl.CountDocuments(ctx, catchFilter)
+	if err != nil {
+		return nil, gqlerror.Errorf("Database error: " + err.Error())
+	}
+
+	if exists > 0 {
+		return nil, gqlerror.Errorf("The tag number '%s' is already in use. Please use a different tag number.", input.TagNumber)
+	}
 
 	catchObjID, err := primitive.ObjectIDFromHex(catchId)
 	if err != nil {

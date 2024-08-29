@@ -8,6 +8,7 @@ import (
 	"ctfOffShore/utils"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
@@ -24,6 +25,20 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 	adminData, err := utils.ExtractAdminFromContext(ctx, db)
 	if err != nil {
 		return nil, err
+	}
+
+	catchFilter := bson.M{
+		"tagNumber": strings.ToLower(input.TagNumber),
+		"isDeleted": false,
+	}
+
+	exists, err := catchColl.CountDocuments(ctx, catchFilter)
+	if err != nil {
+		return nil, gqlerror.Errorf("Database error: " + err.Error())
+	}
+
+	if exists > 0 {
+		return nil, gqlerror.Errorf("The tag number '%s' is already in use. Please use a different tag number.", input.TagNumber)
 	}
 
 	catchObjID, err := primitive.ObjectIDFromHex(catchId)
@@ -118,7 +133,6 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 			return nil, gqlerror.Errorf("No catch found")
 		}
 
-		
 		adjustedNewStock := (fishInventoryData.QuantityInStock - catch.TotalWeight) + input.TotalWeight
 		fishInventoryNewUpdate := bson.M{
 			"$set": bson.M{

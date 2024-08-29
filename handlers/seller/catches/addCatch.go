@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/service/ses"
@@ -26,6 +27,20 @@ func AddCatch(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 	sellerData, err := utils.ExtractSellerFromContext(ctx, db)
 	if err != nil {
 		return nil, err
+	}
+
+	filter := bson.M{
+		"tagNumber": strings.ToLower(data.TagNumber),
+		"isDeleted": false,
+	}
+
+	exists, err := catchColl.CountDocuments(ctx, filter)
+	if err != nil {
+		return nil, gqlerror.Errorf("Database error: " + err.Error())
+	}
+
+	if exists > 0 {
+		return nil, gqlerror.Errorf("The tag number '%s' is already in use. Please use a different tag number.", data.TagNumber)
 	}
 
 	fishObjID, err := primitive.ObjectIDFromHex(data.SpeciesID)
