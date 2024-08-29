@@ -143,7 +143,7 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 
 	callback := func(sessCtx mongo.SessionContext) (interface{}, error) {
 
-		updateRes, err := catchColl.UpdateOne(ctx, filter, update)
+		updateRes, err := catchColl.UpdateOne(sessCtx, filter, update)
 		if err != nil {
 			return nil, gqlerror.Errorf("Failed to update catch" + err.Error())
 		}
