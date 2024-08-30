@@ -43,11 +43,12 @@ func AddFishInventory(ctx context.Context, db *database.DB, data model.FishInven
 	id := primitive.NewObjectID()
 
 	fishInventory = entity.FishInventoryEntity{
-		Id:          id,
-		SpeciesName: data.SpeciesName,
-		SellerPrice: data.SellerPrice,
-		BuyerPrice:  data.BuyerPrice,
-		IsHide:      false,
+		Id:            id,
+		SpeciesName:   data.SpeciesName,
+		SellerPrice:   data.SellerPrice,
+		BuyerPrice:    data.BuyerPrice,
+		ConsumerPrice: data.ConsumerPrice,
+		IsHide:        false,
 		CreatedBy: entity.CreatedBy{
 			Id:   adminData.Id,
 			Type: adminData.Role,

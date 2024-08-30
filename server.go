@@ -63,6 +63,7 @@ func main() {
 			getAdminOperations(),
 			getBuyerOperations(),
 			getTrackerOperations(),
+			getConsumerOperations(),
 		)
 
 		if authRequiredOperations[opName] {
@@ -205,5 +206,19 @@ func getTrackerOperations() map[string]bool {
 		"DeliveryStatus":                           true,
 		"AddStatusNote":                            true,
 		"TrackInfo":                                true,
+	}
+}
+
+func getConsumerOperations() map[string]bool {
+	return map[string]bool{
+		"ConsumerLogin":                     false,
+		"ConsumerSignup":                    false,
+		"ConsumerVerifyOtpForSignup":        false,
+		"ConsumerForgotPassword":            false,
+		"ConsumerVerifyOtpForResetPassword": false,
+		"ConsumerResetPassword":             false,
+		"ConsumerDetail":                    true,
+		"ConsumerEditProfile":               true,
+		"ConsumerChangePassword":            true,
 	}
 }

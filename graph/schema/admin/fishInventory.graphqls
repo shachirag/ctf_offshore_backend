@@ -7,6 +7,7 @@ extend type Mutation {
 input FishInventoryRequestInput {
   speciesName: String!
   buyerPrice: Float!
+  consumerPrice: Float!
   sellerPrice: Float!
   image: Upload
 }
@@ -15,6 +16,7 @@ input EditFishInventoryRequestInput {
   speciesName: String!
   buyerPrice: Float!
   sellerPrice: Float!
+  consumerPrice: Float!
   oldImageUrl: String!
   newImageFile: Upload
 }
@@ -53,6 +55,7 @@ type FishInventory {
   speciesName: String!
   buyerPrice: Float!
   sellerPrice: Float!
+  consumerPrice: Float!
   image: String!
   isHide: Boolean!
 }
@@ -62,6 +65,7 @@ type FishInventories {
   speciesName: String!
   buyerPrice: Float!
   sellerPrice: Float!
+  consumerPrice: Float!
   image: String!
   quantityInStock: Float!
   isHide: Boolean!

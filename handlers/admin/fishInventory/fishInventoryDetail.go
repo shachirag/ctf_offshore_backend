@@ -31,11 +31,12 @@ func GetCategoryData(ctx context.Context, db *database.DB, categoryId string) (*
 	}
 
 	return &model.FishInventory{
-		ID:          fishInventory.Id.Hex(),
-		SpeciesName: fishInventory.SpeciesName,
-		SellerPrice: fishInventory.SellerPrice,
-		BuyerPrice:  fishInventory.BuyerPrice,
-		Image:       fishInventory.Image,
-		IsHide:      fishInventory.IsHide,
+		ID:            fishInventory.Id.Hex(),
+		SpeciesName:   fishInventory.SpeciesName,
+		SellerPrice:   fishInventory.SellerPrice,
+		BuyerPrice:    fishInventory.BuyerPrice,
+		ConsumerPrice: fishInventory.ConsumerPrice,
+		Image:         fishInventory.Image,
+		IsHide:        fishInventory.IsHide,
 	}, nil
 }

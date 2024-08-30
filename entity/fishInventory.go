@@ -11,6 +11,7 @@ type FishInventoryEntity struct {
 	SpeciesName     string             `json:"speciesName" bson:"speciesName"`
 	SellerPrice     float64            `json:"sellerPrice" bson:"sellerPrice"`
 	BuyerPrice      float64            `json:"buyerPrice" bson:"buyerPrice"`
+	ConsumerPrice   float64            `json:"consumerPrice" bson:"consumerPrice"`
 	QuantityInStock float64            `json:"quantityInStock" bson:"quantityInStock"`
 	Image           string             `json:"image" bson:"image"`
 	IsHide          bool               `json:"isHide" bson:"isHide"`

@@ -63,11 +63,12 @@ func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId str
 
 	update := bson.M{
 		"$set": bson.M{
-			"speciesName": input.SpeciesName,
-			"sellerPrice": float64(input.SellerPrice),
-			"buyerPrice":  float64(input.BuyerPrice),
-			"image":       fishImageURL,
-			"updatedAt":   time.Now().UTC(),
+			"speciesName":   input.SpeciesName,
+			"sellerPrice":   float64(input.SellerPrice),
+			"buyerPrice":    float64(input.BuyerPrice),
+			"consumerPrice": float64(input.ConsumerPrice),
+			"image":         fishImageURL,
+			"updatedAt":     time.Now().UTC(),
 		},
 	}
 
@@ -110,20 +111,25 @@ func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId str
 				return nil, gqlerror.Errorf("Failed to decode catch")
 			}
 
-			totalPrice := input.SellerPrice * catch.TotalWeight
+			sellerTotalPrice := input.SellerPrice * catch.TotalWeight
 			buyerTotalPrice := input.BuyerPrice * catch.TotalWeight
+			consumerTotalPrice := input.ConsumerPrice * catch.TotalWeight
 
 			updateModel := mongo.NewUpdateOneModel().SetFilter(bson.M{"_id": catch.Id}).SetUpdate(bson.M{
 				"$set": bson.M{
-					"sellerTotalPrice":             totalPrice,
-					"sellerPricePerLbs":            input.SellerPrice,
-					"buyerTotalPrice":              buyerTotalPrice,
-					"buyerPricePerLbs":             input.BuyerPrice,
-					"adminCatch.buyerTotalPrice":   buyerTotalPrice,
-					"adminCatch.buyerPricePerLbs":  input.BuyerPrice,
-					"adminCatch.sellerTotalPrice":  totalPrice,
-					"adminCatch.sellerPricePerLbs": input.SellerPrice,
-					"updatedAt":                    time.Now().UTC(),
+					"sellerTotalPrice":               sellerTotalPrice,
+					"sellerPricePerLbs":              input.SellerPrice,
+					"consumerPricePerLbs":            input.ConsumerPrice,
+					"consumerTotalPrice":             consumerTotalPrice,
+					"buyerTotalPrice":                buyerTotalPrice,
+					"buyerPricePerLbs":               input.BuyerPrice,
+					"adminCatch.buyerTotalPrice":     buyerTotalPrice,
+					"adminCatch.buyerPricePerLbs":    input.BuyerPrice,
+					"adminCatch.sellerTotalPrice":    sellerTotalPrice,
+					"adminCatch.sellerPricePerLbs":   input.SellerPrice,
+					"adminCatch.consumerTotalPrice":  consumerTotalPrice,
+					"adminCatch.consumerPricePerLbs": input.ConsumerPrice,
+					"updatedAt":                      time.Now().UTC(),
 				},
 			})
 

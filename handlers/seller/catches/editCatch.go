@@ -108,9 +108,11 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		"species.id":                       fishObjID,
 		"species.name":                     fishInventory.SpeciesName,
 		"sellerPricePerLbs":                input.PricePerLbs,
+		"consumerPricePerLbs":              input.PricePerLbs,
 		"totalWeight":                      input.TotalWeight,
 		"dateTime":                         dateTimeUtc,
 		"buyerTotalPrice":                  fishInventory.BuyerPrice * input.TotalWeight,
+		"consumerTotalPrice":               fishInventory.ConsumerPrice * input.TotalWeight,
 		"sellerTotalPrice":                 input.TotalPrice,
 		"updatedAt":                        time.Now().UTC(),
 		"sellerCatch.location.address":     input.Location,
@@ -126,6 +128,8 @@ func EditCatch(ctx context.Context, db *database.DB, catchId string, input model
 		"sellerCatch.buyerTotalPrice":      fishInventory.BuyerPrice * input.TotalWeight,
 		"sellerCatch.buyerPricePerLbs":     catch.BuyerPricePerLbs,
 		"sellerCatch.sellerTotalPrice":     input.TotalPrice,
+		"sellerCatch.consumerPricePerLbs":  catch.ConsumerPricePerLbs,
+		"sellerCatch.consumerTotalPrice":   fishInventory.ConsumerPrice * input.TotalWeight,
 		"sellerCatch.updatedAt":            time.Now().UTC(),
 	}
 

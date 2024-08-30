@@ -46,6 +46,32 @@ func ExtractSellerFromContext(ctx context.Context, db *database.DB) (*entity.Sel
 	return &seller, nil
 }
 
+func ExtractConsumerFromContext(ctx context.Context, db *database.DB) (*entity.ConsumerEntity, error) {
+	claims, err := ExtractClaimsFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	consumerIDHex, ok := claims["Id"].(string)
+	if !ok {
+		return nil, gqlerror.Errorf("consumer ID not found in token claims")
+	}
+
+	consumerID, err := primitive.ObjectIDFromHex(consumerIDHex)
+	if err != nil {
+		return nil, gqlerror.Errorf("invalid consumer ID format in token claims")
+	}
+
+	var consumer entity.ConsumerEntity
+	consumerColl := db.GetCollection("consumer")
+	err = consumerColl.FindOne(ctx, bson.M{"_id": consumerID}).Decode(&consumer)
+	if err != nil {
+		return nil, gqlerror.Errorf("failed to fetch consumer details: " + err.Error())
+	}
+
+	return &consumer, nil
+}
+
 func ExtractBuyerFromContext(ctx context.Context, db *database.DB) (*entity.BuyerEntity, error) {
 	claims, err := ExtractClaimsFromContext(ctx)
 	if err != nil {

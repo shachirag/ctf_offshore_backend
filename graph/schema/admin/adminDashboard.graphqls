@@ -7,4 +7,5 @@ type GetDashboardData {
   totalFishSpecies: Int!
   totalBuyers: Int!
   totalSellers: Int!
+  totalConsumers:Int!
 }

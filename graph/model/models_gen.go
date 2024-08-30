@@ -421,6 +421,43 @@ type CompanyInfoInput struct {
 	Logo                 *graphql.Upload `json:"logo,omitempty"`
 }
 
+type ConsumerEditProfileRequestInput struct {
+	Address             string            `json:"address"`
+	FirstName           string            `json:"firstName"`
+	LastName            string            `json:"lastName"`
+	PhoneNumber         *PhoneNumberInput `json:"phoneNumber"`
+	InstagramHandle     string            `json:"instagramHandle"`
+	FacebookHandle      string            `json:"facebookHandle"`
+	OldProfileImageURL  string            `json:"oldProfileImageUrl"`
+	NewProfileImageFile *graphql.Upload   `json:"newProfileImageFile,omitempty"`
+}
+
+type ConsumerLoginResponse struct {
+	ID              string       `json:"id"`
+	FirstName       string       `json:"firstName"`
+	LastName        string       `json:"lastName"`
+	Email           string       `json:"email"`
+	PhoneNumber     *PhoneNumber `json:"phoneNumber"`
+	InstagramHandle string       `json:"instagramHandle"`
+	FacebookHandle  string       `json:"facebookHandle"`
+	Image           string       `json:"image"`
+	CreatedAt       string       `json:"createdAt"`
+	UpdatedAt       string       `json:"updatedAt"`
+	Token           string       `json:"token"`
+}
+
+type ConsumerVerifyOtpForSignUpRequestInput struct {
+	Email           string            `json:"email"`
+	Password        string            `json:"password"`
+	Address         string            `json:"address"`
+	FirstName       string            `json:"firstName"`
+	LastName        string            `json:"lastName"`
+	PhoneNumber     *PhoneNumberInput `json:"phoneNumber"`
+	InstagramHandle string            `json:"instagramHandle"`
+	FacebookHandle  string            `json:"facebookHandle"`
+	Otp             string            `json:"otp"`
+}
+
 type DeliveryStatus struct {
 	DeliveryStartTime string `json:"deliveryStartTime"`
 	DeliveryEndTime   string `json:"deliveryEndTime"`
@@ -489,11 +526,12 @@ type EditCompanyInfo struct {
 }
 
 type EditFishInventoryRequestInput struct {
-	SpeciesName  string          `json:"speciesName"`
-	BuyerPrice   float64         `json:"buyerPrice"`
-	SellerPrice  float64         `json:"sellerPrice"`
-	OldImageURL  string          `json:"oldImageUrl"`
-	NewImageFile *graphql.Upload `json:"newImageFile,omitempty"`
+	SpeciesName   string          `json:"speciesName"`
+	BuyerPrice    float64         `json:"buyerPrice"`
+	SellerPrice   float64         `json:"sellerPrice"`
+	ConsumerPrice float64         `json:"consumerPrice"`
+	OldImageURL   string          `json:"oldImageUrl"`
+	NewImageFile  *graphql.Upload `json:"newImageFile,omitempty"`
 }
 
 type EditPersonalInfo struct {
@@ -557,25 +595,28 @@ type FishInventories struct {
 	SpeciesName     string  `json:"speciesName"`
 	BuyerPrice      float64 `json:"buyerPrice"`
 	SellerPrice     float64 `json:"sellerPrice"`
+	ConsumerPrice   float64 `json:"consumerPrice"`
 	Image           string  `json:"image"`
 	QuantityInStock float64 `json:"quantityInStock"`
 	IsHide          bool    `json:"isHide"`
 }
 
 type FishInventory struct {
-	ID          string  `json:"id"`
-	SpeciesName string  `json:"speciesName"`
-	BuyerPrice  float64 `json:"buyerPrice"`
-	SellerPrice float64 `json:"sellerPrice"`
-	Image       string  `json:"image"`
-	IsHide      bool    `json:"isHide"`
+	ID            string  `json:"id"`
+	SpeciesName   string  `json:"speciesName"`
+	BuyerPrice    float64 `json:"buyerPrice"`
+	SellerPrice   float64 `json:"sellerPrice"`
+	ConsumerPrice float64 `json:"consumerPrice"`
+	Image         string  `json:"image"`
+	IsHide        bool    `json:"isHide"`
 }
 
 type FishInventoryRequestInput struct {
-	SpeciesName string          `json:"speciesName"`
-	BuyerPrice  float64         `json:"buyerPrice"`
-	SellerPrice float64         `json:"sellerPrice"`
-	Image       *graphql.Upload `json:"image,omitempty"`
+	SpeciesName   string          `json:"speciesName"`
+	BuyerPrice    float64         `json:"buyerPrice"`
+	ConsumerPrice float64         `json:"consumerPrice"`
+	SellerPrice   float64         `json:"sellerPrice"`
+	Image         *graphql.Upload `json:"image,omitempty"`
 }
 
 type Fishes struct {
@@ -601,6 +642,7 @@ type GetDashboardData struct {
 	TotalFishSpecies int     `json:"totalFishSpecies"`
 	TotalBuyers      int     `json:"totalBuyers"`
 	TotalSellers     int     `json:"totalSellers"`
+	TotalConsumers   int     `json:"totalConsumers"`
 }
 
 type ItemDetail struct {

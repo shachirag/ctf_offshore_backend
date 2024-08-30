@@ -38,6 +38,7 @@ func GetAllFishInventories(ctx context.Context, db *database.DB) ([]*model.FishI
 			SpeciesName:     fishInventory.SpeciesName,
 			SellerPrice:     fishInventory.SellerPrice,
 			BuyerPrice:      fishInventory.BuyerPrice,
+			ConsumerPrice:   fishInventory.ConsumerPrice,
 			Image:           fishInventory.Image,
 			QuantityInStock: fishInventory.QuantityInStock,
 			IsHide:          fishInventory.IsHide,

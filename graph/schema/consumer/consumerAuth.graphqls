@@ -1,0 +1,55 @@
+extend type Query {
+  consumerDetail: ConsumerLoginResponse!
+}
+
+extend type Mutation {
+  consumerLogin(input: LoginRequestInput!): ConsumerLoginResponse!
+  consumerSignup(input: SignUpRequestInput!): Response!
+  consumerVerifyOtpForSignup(
+    input: ConsumerVerifyOtpForSignUpRequestInput!
+  ): ConsumerLoginResponse
+  consumerForgotPassword(input: ForgotPasswordRequestInput!): Response!
+  consumerVerifyOtpForResetPassword(
+    input: VerifyOtpForResetPasswordRequestInput!
+  ): Response!
+  consumerResetPassword(input: ResetPasswordRequestInput!): Response!
+  consumerChangePassword(input: ChangePasswordRequestInput!): Response!
+  consumerEditProfile(input: ConsumerEditProfileRequestInput!): Response!
+}
+
+input ConsumerVerifyOtpForSignUpRequestInput {
+  email: String!
+  password: String!
+  address: String!
+  firstName: String!
+  lastName: String!
+  phoneNumber: PhoneNumberInput!
+  instagramHandle: String!
+  facebookHandle: String!
+  otp: String!
+}
+
+input ConsumerEditProfileRequestInput {
+  address: String!
+  firstName: String!
+  lastName: String!
+  phoneNumber: PhoneNumberInput!
+  instagramHandle: String!
+  facebookHandle: String!
+  oldProfileImageUrl: String!
+  newProfileImageFile: Upload
+}
+
+type ConsumerLoginResponse {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  email: String!
+  phoneNumber: PhoneNumber!
+  instagramHandle: String!
+  facebookHandle: String!
+  image: String!
+  createdAt: String!
+  updatedAt: String!
+  token: String!
+}

@@ -18,6 +18,7 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 		sellerColl        = db.GetCollection("seller")
 		fishInventoryColl = db.GetCollection("fishInventory")
 		adminEarningColl  = db.GetCollection("adminEarning")
+		consumerColl      = db.GetCollection("consumer")
 	)
 
 	buyerFilter := bson.M{}
@@ -26,6 +27,7 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 		"isDeleted": false,
 	}
 	fishInventoryFilter := bson.M{}
+	consumerFilter := bson.M{}
 
 	earningFilter := bson.M{}
 
@@ -38,8 +40,9 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 	buyerCount, err1 := buyerColl.CountDocuments(ctx, buyerFilter)
 	sellerCount, err2 := sellerColl.CountDocuments(ctx, sellerFilter)
 	fishInventoryCount, err3 := fishInventoryColl.CountDocuments(ctx, fishInventoryFilter)
+	consumerCount, err4 := consumerColl.CountDocuments(ctx, consumerFilter)
 
-	if err1 != nil || err2 != nil || err3 != nil {
+	if err1 != nil || err2 != nil || err3 != nil || err4 != nil {
 		return nil, gqlerror.Errorf("err while fetching documents")
 	}
 
@@ -78,6 +81,7 @@ func GetDashboardCounts(ctx context.Context, db *database.DB) (*model.GetDashboa
 		TotalBuyers:      int(buyerCount),
 		TotalSellers:     int(sellerCount),
 		TotalFishSpecies: int(fishInventoryCount),
+		TotalConsumers:   int(consumerCount),
 		TotalSales:       adminEarning.TotalEarnings,
 	}, nil
 }
