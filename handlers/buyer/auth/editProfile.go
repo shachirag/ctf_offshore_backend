@@ -25,8 +25,6 @@ func EditBuyer(ctx context.Context, db *database.DB, input model.BuyerEditProfil
 		return nil, gqlerror.Errorf("Failed to get buyer from token")
 	}
 
-	fmt.Println(buyerData.Id)
-
 	filter := bson.M{"_id": buyerData.Id}
 
 	var profileImageURL string

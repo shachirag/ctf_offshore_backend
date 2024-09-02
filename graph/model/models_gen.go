@@ -101,14 +101,15 @@ type AdminCatchesPaginationResponse struct {
 }
 
 type AdminCatchesTrackInfo struct {
-	ID         string  `json:"id"`
-	FirstName  string  `json:"firstName"`
-	LastName   string  `json:"lastName"`
-	Address    string  `json:"address"`
-	Longitude  float64 `json:"longitude"`
-	Latitude   float64 `json:"latitude"`
-	StatusNote *string `json:"statusNote,omitempty"`
-	CreatedAt  string  `json:"createdAt"`
+	ID               string  `json:"id"`
+	FirstName        string  `json:"firstName"`
+	LastName         string  `json:"lastName"`
+	Address          string  `json:"address"`
+	Longitude        float64 `json:"longitude"`
+	Latitude         float64 `json:"latitude"`
+	StatusNote       *string `json:"statusNote,omitempty"`
+	CreatedAt        string  `json:"createdAt"`
+	DeliveryDateTime string  `json:"deliveryDateTime"`
 }
 
 type AdminOrders struct {
@@ -188,14 +189,15 @@ type BuyerCatchesByFish struct {
 }
 
 type BuyerCatchesTrackInfo struct {
-	ID         string  `json:"id"`
-	FirstName  string  `json:"firstName"`
-	LastName   string  `json:"lastName"`
-	Address    string  `json:"address"`
-	Longitude  float64 `json:"longitude"`
-	Latitude   float64 `json:"latitude"`
-	StatusNote *string `json:"statusNote,omitempty"`
-	CreatedAt  string  `json:"createdAt"`
+	ID               string  `json:"id"`
+	FirstName        string  `json:"firstName"`
+	LastName         string  `json:"lastName"`
+	Address          string  `json:"address"`
+	Longitude        float64 `json:"longitude"`
+	Latitude         float64 `json:"latitude"`
+	StatusNote       *string `json:"statusNote,omitempty"`
+	CreatedAt        string  `json:"createdAt"`
+	DeliveryDateTime string  `json:"deliveryDateTime"`
 }
 
 type BuyerCompanyInfo struct {
@@ -623,6 +625,7 @@ type ItemDetail struct {
 	Image       string  `json:"image"`
 	Price       float64 `json:"price"`
 	PricePerLbs float64 `json:"pricePerLbs"`
+	TagNumber   string  `json:"tagNumber"`
 	Weight      float64 `json:"weight"`
 }
 

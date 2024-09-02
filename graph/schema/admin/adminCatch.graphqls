@@ -19,6 +19,7 @@ type AdminCatchesTrackInfo {
   latitude: Float!
   statusNote: String
   createdAt: String!
+  deliveryDateTime: String!
 }
 
 extend type Mutation {

@@ -129,14 +129,15 @@ type ComplexityRoot struct {
 	}
 
 	AdminCatchesTrackInfo struct {
-		Address    func(childComplexity int) int
-		CreatedAt  func(childComplexity int) int
-		FirstName  func(childComplexity int) int
-		ID         func(childComplexity int) int
-		LastName   func(childComplexity int) int
-		Latitude   func(childComplexity int) int
-		Longitude  func(childComplexity int) int
-		StatusNote func(childComplexity int) int
+		Address          func(childComplexity int) int
+		CreatedAt        func(childComplexity int) int
+		DeliveryDateTime func(childComplexity int) int
+		FirstName        func(childComplexity int) int
+		ID               func(childComplexity int) int
+		LastName         func(childComplexity int) int
+		Latitude         func(childComplexity int) int
+		Longitude        func(childComplexity int) int
+		StatusNote       func(childComplexity int) int
 	}
 
 	AdminOrders struct {
@@ -216,14 +217,15 @@ type ComplexityRoot struct {
 	}
 
 	BuyerCatchesTrackInfo struct {
-		Address    func(childComplexity int) int
-		CreatedAt  func(childComplexity int) int
-		FirstName  func(childComplexity int) int
-		ID         func(childComplexity int) int
-		LastName   func(childComplexity int) int
-		Latitude   func(childComplexity int) int
-		Longitude  func(childComplexity int) int
-		StatusNote func(childComplexity int) int
+		Address          func(childComplexity int) int
+		CreatedAt        func(childComplexity int) int
+		DeliveryDateTime func(childComplexity int) int
+		FirstName        func(childComplexity int) int
+		ID               func(childComplexity int) int
+		LastName         func(childComplexity int) int
+		Latitude         func(childComplexity int) int
+		Longitude        func(childComplexity int) int
+		StatusNote       func(childComplexity int) int
 	}
 
 	BuyerCompanyInfo struct {
@@ -481,6 +483,7 @@ type ComplexityRoot struct {
 		Name        func(childComplexity int) int
 		Price       func(childComplexity int) int
 		PricePerLbs func(childComplexity int) int
+		TagNumber   func(childComplexity int) int
 		Weight      func(childComplexity int) int
 	}
 
@@ -1289,6 +1292,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.AdminCatchesTrackInfo.CreatedAt(childComplexity), true
 
+	case "AdminCatchesTrackInfo.deliveryDateTime":
+		if e.complexity.AdminCatchesTrackInfo.DeliveryDateTime == nil {
+			break
+		}
+
+		return e.complexity.AdminCatchesTrackInfo.DeliveryDateTime(childComplexity), true
+
 	case "AdminCatchesTrackInfo.firstName":
 		if e.complexity.AdminCatchesTrackInfo.FirstName == nil {
 			break
@@ -1687,6 +1697,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.BuyerCatchesTrackInfo.CreatedAt(childComplexity), true
+
+	case "BuyerCatchesTrackInfo.deliveryDateTime":
+		if e.complexity.BuyerCatchesTrackInfo.DeliveryDateTime == nil {
+			break
+		}
+
+		return e.complexity.BuyerCatchesTrackInfo.DeliveryDateTime(childComplexity), true
 
 	case "BuyerCatchesTrackInfo.firstName":
 		if e.complexity.BuyerCatchesTrackInfo.FirstName == nil {
@@ -2919,6 +2936,13 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 		}
 
 		return e.complexity.ItemDetail.PricePerLbs(childComplexity), true
+
+	case "ItemDetail.tagNumber":
+		if e.complexity.ItemDetail.TagNumber == nil {
+			break
+		}
+
+		return e.complexity.ItemDetail.TagNumber(childComplexity), true
 
 	case "ItemDetail.weight":
 		if e.complexity.ItemDetail.Weight == nil {
@@ -5051,6 +5075,7 @@ type AdminCatchesTrackInfo {
   latitude: Float!
   statusNote: String
   createdAt: String!
+  deliveryDateTime: String!
 }
 
 extend type Mutation {
@@ -5690,6 +5715,7 @@ type BuyerCatchesTrackInfo {
   latitude: Float!
   statusNote: String
   createdAt: String!
+  deliveryDateTime: String!
 }
 
 type BuyerOrdersPaginationResponse {
@@ -5723,6 +5749,7 @@ type ItemDetail {
   image: String!
   price: Float!
   pricePerLbs: Float!
+  tagNumber: String!
   weight: Float!
 }
 
@@ -10550,6 +10577,50 @@ func (ec *executionContext) fieldContext_AdminCatchesTrackInfo_createdAt(_ conte
 	return fc, nil
 }
 
+func (ec *executionContext) _AdminCatchesTrackInfo_deliveryDateTime(ctx context.Context, field graphql.CollectedField, obj *model.AdminCatchesTrackInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_AdminCatchesTrackInfo_deliveryDateTime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DeliveryDateTime, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_AdminCatchesTrackInfo_deliveryDateTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AdminCatchesTrackInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _AdminOrders_id(ctx context.Context, field graphql.CollectedField, obj *model.AdminOrders) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_AdminOrders_id(ctx, field)
 	if err != nil {
@@ -13121,6 +13192,50 @@ func (ec *executionContext) fieldContext_BuyerCatchesTrackInfo_createdAt(_ conte
 	return fc, nil
 }
 
+func (ec *executionContext) _BuyerCatchesTrackInfo_deliveryDateTime(ctx context.Context, field graphql.CollectedField, obj *model.BuyerCatchesTrackInfo) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_BuyerCatchesTrackInfo_deliveryDateTime(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.DeliveryDateTime, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_BuyerCatchesTrackInfo_deliveryDateTime(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "BuyerCatchesTrackInfo",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _BuyerCompanyInfo_name(ctx context.Context, field graphql.CollectedField, obj *model.BuyerCompanyInfo) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_BuyerCompanyInfo_name(ctx, field)
 	if err != nil {
@@ -14370,6 +14485,8 @@ func (ec *executionContext) fieldContext_BuyerOrderDetail_items(_ context.Contex
 				return ec.fieldContext_ItemDetail_price(ctx, field)
 			case "pricePerLbs":
 				return ec.fieldContext_ItemDetail_pricePerLbs(ctx, field)
+			case "tagNumber":
+				return ec.fieldContext_ItemDetail_tagNumber(ctx, field)
 			case "weight":
 				return ec.fieldContext_ItemDetail_weight(ctx, field)
 			}
@@ -20734,6 +20851,50 @@ func (ec *executionContext) fieldContext_ItemDetail_pricePerLbs(_ context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _ItemDetail_tagNumber(ctx context.Context, field graphql.CollectedField, obj *model.ItemDetail) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_ItemDetail_tagNumber(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TagNumber, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_ItemDetail_tagNumber(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ItemDetail",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _ItemDetail_weight(ctx context.Context, field graphql.CollectedField, obj *model.ItemDetail) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_ItemDetail_weight(ctx, field)
 	if err != nil {
@@ -26573,6 +26734,8 @@ func (ec *executionContext) fieldContext_Query_adminCatchesTrackInfo(ctx context
 				return ec.fieldContext_AdminCatchesTrackInfo_statusNote(ctx, field)
 			case "createdAt":
 				return ec.fieldContext_AdminCatchesTrackInfo_createdAt(ctx, field)
+			case "deliveryDateTime":
+				return ec.fieldContext_AdminCatchesTrackInfo_deliveryDateTime(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type AdminCatchesTrackInfo", field.Name)
 		},
@@ -28281,6 +28444,8 @@ func (ec *executionContext) fieldContext_Query_buyerCatchesTrackInfo(ctx context
 				return ec.fieldContext_BuyerCatchesTrackInfo_statusNote(ctx, field)
 			case "createdAt":
 				return ec.fieldContext_BuyerCatchesTrackInfo_createdAt(ctx, field)
+			case "deliveryDateTime":
+				return ec.fieldContext_BuyerCatchesTrackInfo_deliveryDateTime(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type BuyerCatchesTrackInfo", field.Name)
 		},
@@ -36368,6 +36533,11 @@ func (ec *executionContext) _AdminCatchesTrackInfo(ctx context.Context, sel ast.
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "deliveryDateTime":
+			out.Values[i] = ec._AdminCatchesTrackInfo_deliveryDateTime(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -36975,6 +37145,11 @@ func (ec *executionContext) _BuyerCatchesTrackInfo(ctx context.Context, sel ast.
 			out.Values[i] = ec._BuyerCatchesTrackInfo_statusNote(ctx, field, obj)
 		case "createdAt":
 			out.Values[i] = ec._BuyerCatchesTrackInfo_createdAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deliveryDateTime":
+			out.Values[i] = ec._BuyerCatchesTrackInfo_deliveryDateTime(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -38766,6 +38941,11 @@ func (ec *executionContext) _ItemDetail(ctx context.Context, sel ast.SelectionSe
 			}
 		case "pricePerLbs":
 			out.Values[i] = ec._ItemDetail_pricePerLbs(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "tagNumber":
+			out.Values[i] = ec._ItemDetail_tagNumber(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}

@@ -29,6 +29,7 @@ type BuyerCatchesTrackInfo {
   latitude: Float!
   statusNote: String
   createdAt: String!
+  deliveryDateTime: String!
 }
 
 type BuyerOrdersPaginationResponse {
@@ -62,6 +63,7 @@ type ItemDetail {
   image: String!
   price: Float!
   pricePerLbs: Float!
+  tagNumber: String!
   weight: Float!
 }
 

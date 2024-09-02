@@ -36,15 +36,21 @@ func AdminCatchesTrackInfo(ctx context.Context, db *database.DB, tagNumber strin
 			return nil, gqlerror.Errorf("Failed to deocde trackInfomations")
 		}
 
+		var deliveryDateTime string
+		if trackInfo.DeliveryStatus != nil {
+			deliveryDateTime = trackInfo.DeliveryStatus.DeliveryDateTime.Format(time.RFC3339)
+		}
+
 		trackInfoData = append(trackInfoData, &model.AdminCatchesTrackInfo{
-			ID:         trackInfo.Id.Hex(),
-			FirstName:  trackInfo.FirstName,
-			LastName:   trackInfo.LastName,
-			Address:    trackInfo.Location.Address,
-			Longitude:  trackInfo.Location.Coordinates[0],
-			Latitude:   trackInfo.Location.Coordinates[1],
-			StatusNote: trackInfo.StatusNote,
-			CreatedAt:  trackInfo.CreatedAt.Format(time.RFC3339),
+			ID:               trackInfo.Id.Hex(),
+			FirstName:        trackInfo.FirstName,
+			LastName:         trackInfo.LastName,
+			Address:          trackInfo.Location.Address,
+			Longitude:        trackInfo.Location.Coordinates[0],
+			Latitude:         trackInfo.Location.Coordinates[1],
+			StatusNote:       trackInfo.StatusNote,
+			CreatedAt:        trackInfo.CreatedAt.Format(time.RFC3339),
+			DeliveryDateTime: deliveryDateTime,
 		})
 
 	}
