@@ -24,26 +24,6 @@ func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId str
 		return nil, gqlerror.Errorf("Invalid fishInventory Id")
 	}
 
-	orderFilter := bson.M{
-		"items.catchId": bson.M{"$exists": true, "$ne": nil},
-	}
-	orderCursor, err := db.GetCollection("order").Find(ctx, orderFilter)
-	if err != nil {
-		return nil, gqlerror.Errorf("Failed to fetch orders")
-	}
-	defer orderCursor.Close(ctx)
-
-	var catchIDsInOrders []primitive.ObjectID
-	for orderCursor.Next(ctx) {
-		var order entity.OrderEntity
-		if err := orderCursor.Decode(&order); err != nil {
-			return nil, gqlerror.Errorf("Failed to decode orders")
-		}
-		for _, item := range order.Items {
-			catchIDsInOrders = append(catchIDsInOrders, item.CatchId)
-		}
-	}
-
 	var fishImageURL string
 	if input.NewImageFile != nil {
 		file := input.NewImageFile.File
@@ -90,10 +70,7 @@ func EditFishInventory(ctx context.Context, db *database.DB, fishInventoryId str
 		catchFilter := bson.M{
 			"species.id": fishInventoryObjID,
 			"isDeleted":  false,
-		}
-
-		if len(catchIDsInOrders) > 0 {
-			catchFilter["_id"] = bson.M{"$nin": catchIDsInOrders}
+			"orderId":    bson.M{"$exists": false},
 		}
 
 		catchCursor, err := db.GetCollection("catch").Find(sessCtx, catchFilter)
