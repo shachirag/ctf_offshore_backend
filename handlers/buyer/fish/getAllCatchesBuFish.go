@@ -15,36 +15,11 @@ import (
 func GetBuyerFishCatches(ctx context.Context, db *database.DB, fishId string) ([]*model.BuyerCatchesByFish, error) {
 	var (
 		catchColl = db.GetCollection("catch")
-		orderColl = db.GetCollection("order")
 	)
 
 	fishObjId, err := primitive.ObjectIDFromHex(fishId)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid fish Id")
-	}
-
-	orderFilter := bson.M{
-		"items.catchId": bson.M{"$exists": true, "$ne": nil},
-	}
-
-	orderCursor, err := orderColl.Find(ctx, orderFilter)
-	if err != nil {
-		return nil, gqlerror.Errorf("Failed to fetch orders")
-	}
-	defer orderCursor.Close(ctx)
-
-	var catchIDsInOrders []primitive.ObjectID
-	for orderCursor.Next(ctx) {
-		var order entity.OrderEntity
-		err := orderCursor.Decode(&order)
-		if err != nil {
-			return nil, gqlerror.Errorf("Failed to decode orders")
-		}
-		for _, item := range order.Items {
-			if item.CatchId != primitive.NilObjectID {
-				catchIDsInOrders = append(catchIDsInOrders, item.CatchId)
-			}
-		}
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
@@ -53,10 +28,7 @@ func GetBuyerFishCatches(ctx context.Context, db *database.DB, fishId string) ([
 		"status":     "approved",
 		"species.id": fishObjId,
 		"isDeleted":  false,
-	}
-
-	if len(catchIDsInOrders) > 0 {
-		filter["_id"] = bson.M{"$nin": catchIDsInOrders}
+		"orderId":    bson.M{"$exists": false},
 	}
 
 	cursor, err := catchColl.Find(ctx, filter, sortOptions)

@@ -24,11 +24,11 @@ type CatchData {
   weight: Float!
   tagNumber: String!
   isAvailable: Boolean!
+  pricePerLbs: Float!
 }
 
 type FishData {
   id: ID!
   image: String!
   name: String!
-  pricePerLbs: Float!
 }

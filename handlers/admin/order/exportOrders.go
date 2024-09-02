@@ -32,15 +32,42 @@ func ExportOrders(ctx context.Context, db *database.DB, status string) (*model.E
 
 	defer cursor.Close(ctx)
 
+	catchIds := make(map[primitive.ObjectID]bool)
 	for cursor.Next(ctx) {
 		var orderData entity.OrderEntity
 		if err := cursor.Decode(&orderData); err != nil {
 			return nil, gqlerror.Errorf("Failed to decode orders")
 		}
 		orders = append(orders, orderData)
+
+		for _, item := range orderData.Items {
+			catchIds[item.CatchId] = true
+		}
 	}
 
-	fileBuffer, err := createExcelFile(orders)
+	catchIDSlice := make([]primitive.ObjectID, 0, len(catchIds))
+	for catchId := range catchIds {
+		catchIDSlice = append(catchIDSlice, catchId)
+	}
+
+	catchDetailsMap := make(map[primitive.ObjectID]entity.CatchEntity)
+	if len(catchIDSlice) > 0 {
+		cursor, err := db.GetCollection("catch").Find(ctx, bson.M{"_id": bson.M{"$in": catchIDSlice}})
+		if err != nil {
+			return nil, fmt.Errorf("failed to get catch details: %v", err)
+		}
+		defer cursor.Close(ctx)
+
+		for cursor.Next(ctx) {
+			var catchData entity.CatchEntity
+			if err := cursor.Decode(&catchData); err != nil {
+				return nil, fmt.Errorf("failed to decode catch data: %v", err)
+			}
+			catchDetailsMap[catchData.Id] = catchData
+		}
+	}
+
+	fileBuffer, err := createExcelFile(orders, catchDetailsMap)
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to create excel file")
 	}
@@ -70,7 +97,7 @@ func ExportOrders(ctx context.Context, db *database.DB, status string) (*model.E
 	}, nil
 }
 
-func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
+func createExcelFile(orders []entity.OrderEntity, catchDetailsMap map[primitive.ObjectID]entity.CatchEntity) (*bytes.Buffer, error) {
 	f := excelize.NewFile()
 	sheetName := "Sheet1"
 	f.NewSheet(sheetName)
@@ -79,7 +106,7 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 		return nil, fmt.Errorf("no orders to export")
 	}
 
-	headers := []string{"Fish Type", "Weight (lbs)", "Tag Number", "Date", "Buyer Name", "Buyer Price", "Total"}
+	headers := []string{"Fish Type", "Weight (lbs)", "Tag Number", "Date", "Buyer Name", "Seller Price/Lb", "Buyer Price/Lb", "Seller Total", "Buyer Total"}
 	boldStyle, err := f.NewStyle(&excelize.Style{Font: &excelize.Font{Bold: true}})
 	if err != nil {
 		return nil, err
@@ -125,7 +152,7 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 		f.SetCellStyle(sheetName, cell, cell, greyFillStyle)
 	}
 
-	maxWidths := []int{15, 15, 15, 15, 25, 15, 15}
+	maxWidths := []int{15, 15, 15, 15, 25, 15, 15, 15, 15}
 
 	fishMap := make(map[string][]entity.OrderEntity)
 	for _, order := range orders {
@@ -136,23 +163,33 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 
 	row := emptyRow + 1
 	var grandTotalWeight float64
-	var grandTotalPrice float64
+	var grandTotalSellerPrice float64
+	var grandTotalBuyerPrice float64
 
 	for fishType, orders := range fishMap {
 		var totalWeight float64
-		var totalPrice float64
+		var totalSellerPrice float64
+		var totalBuyerPrice float64
 
 		for _, order := range orders {
 			for _, item := range order.Items {
 				if item.Name == fishType {
+
+					catchDetails, ok := catchDetailsMap[item.CatchId]
+					if !ok {
+						catchDetails = entity.CatchEntity{}
+					}
+
 					values := []string{
 						item.Name,
 						fmt.Sprintf("%.2f", item.Weight),
 						item.TagNumber,
 						order.CreatedAt.Format("2/1/2006"),
 						order.Buyer.Name,
+						fmt.Sprintf("$%.2f", catchDetails.SellerPricePerLbs),
+						fmt.Sprintf("$%.2f", item.PricePerLbs),
+						fmt.Sprintf("$%.2f", catchDetails.SellerTotalPrice),
 						fmt.Sprintf("$%.2f", item.Price),
-						fmt.Sprintf("$%.2f", item.Weight*item.Price),
 					}
 
 					for col, value := range values {
@@ -164,7 +201,8 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 					}
 
 					totalWeight += item.Weight
-					totalPrice += item.Weight * item.Price
+					totalSellerPrice += catchDetails.SellerTotalPrice
+					totalBuyerPrice += item.Price
 					row++
 				}
 			}
@@ -175,25 +213,31 @@ func createExcelFile(orders []entity.OrderEntity) (*bytes.Buffer, error) {
 		f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), boldStyle)
 		f.SetCellValue(sheetName, fmt.Sprintf("B%d", row), fmt.Sprintf("%.2f", totalWeight))
 		f.SetCellStyle(sheetName, fmt.Sprintf("B%d", row), fmt.Sprintf("B%d", row), boldStyle)
-		f.SetCellValue(sheetName, fmt.Sprintf("G%d", row), fmt.Sprintf("$%.2f", totalPrice))
-		f.SetCellStyle(sheetName, fmt.Sprintf("G%d", row), fmt.Sprintf("G%d", row), boldStyle)
+		f.SetCellValue(sheetName, fmt.Sprintf("H%d", row), fmt.Sprintf("$%.2f", totalSellerPrice))
+		f.SetCellStyle(sheetName, fmt.Sprintf("H%d", row), fmt.Sprintf("H%d", row), boldStyle)
+		f.SetCellValue(sheetName, fmt.Sprintf("I%d", row), fmt.Sprintf("$%.2f", totalBuyerPrice))
+		f.SetCellStyle(sheetName, fmt.Sprintf("I%d", row), fmt.Sprintf("I%d", row), boldStyle)
 
 		grandTotalWeight += totalWeight
-		grandTotalPrice += totalPrice
+		grandTotalSellerPrice += totalSellerPrice
+		grandTotalBuyerPrice += totalBuyerPrice
 		row++
 		row++
 	}
 
-	totalLabel := "Total"
+	totalLabel := "Grand Total"
 	f.SetCellValue(sheetName, fmt.Sprintf("A%d", row), totalLabel)
 	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("A%d", row), boldStyle)
 	f.SetCellStyle(sheetName, fmt.Sprintf("A%d", row), fmt.Sprintf("G%d", row), greyFillStyle)
 	f.SetCellValue(sheetName, fmt.Sprintf("B%d", row), fmt.Sprintf("%.2f", grandTotalWeight))
 	f.SetCellStyle(sheetName, fmt.Sprintf("B%d", row), fmt.Sprintf("B%d", row), boldStyle)
 	f.SetCellStyle(sheetName, fmt.Sprintf("B%d", row), fmt.Sprintf("G%d", row), greyFillStyle)
-	f.SetCellValue(sheetName, fmt.Sprintf("G%d", row), fmt.Sprintf("$%.2f", grandTotalPrice))
+	f.SetCellValue(sheetName, fmt.Sprintf("G%d", row), fmt.Sprintf("$%.2f", grandTotalSellerPrice))
 	f.SetCellStyle(sheetName, fmt.Sprintf("G%d", row), fmt.Sprintf("G%d", row), boldStyle)
 	f.SetCellStyle(sheetName, fmt.Sprintf("G%d", row), fmt.Sprintf("G%d", row), greyFillStyle)
+	f.SetCellValue(sheetName, fmt.Sprintf("I%d", row), fmt.Sprintf("$%.2f", grandTotalBuyerPrice))
+	f.SetCellStyle(sheetName, fmt.Sprintf("I%d", row), fmt.Sprintf("I%d", row), boldStyle)
+	f.SetCellStyle(sheetName, fmt.Sprintf("I%d", row), fmt.Sprintf("G%d", row), greyFillStyle)
 
 	row++
 

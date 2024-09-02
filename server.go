@@ -182,6 +182,7 @@ func getBuyerOperations() map[string]bool {
 		"GetBuyerFishCatches":            true,
 		"GetBuyerFishInventories":        true,
 		"GetBuyerFishCatchDetail":        true,
+		"BuyerCatchesTrackInfo":          true,
 		"AddToCart":                      true,
 		"DeletedCart":                    true,
 		"GetCart":                        true,

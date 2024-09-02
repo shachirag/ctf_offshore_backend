@@ -16,4 +16,16 @@ type TrackInfoEntity struct {
 	StatusNote        *string            `json:"statusNote,omitempty" bson:"statusNote,omitempty"`
 	CreatedAt         time.Time          `json:"createdAt" bson:"createdAt"`
 	UpdatedAt         time.Time          `json:"updatedAt" bson:"updatedAt"`
+	DeliveryStatus    *DeliveryStatus    `json:"deliveryStatus,omitempty" bson:"deliveryStatus,omitempty"`
+}
+
+type DeliveryStatus struct {
+	DeliveryBy       DeliveryBy `json:"deliveryBy" bson:"deliveryBy"`
+	Status           string     `json:"status" bson:"status"`
+	DeliveryDateTime time.Time  `json:"deliveryDateTime" bson:"deliveryDateTime"`
+}
+
+type DeliveryBy struct {
+	Id   primitive.ObjectID `json:"id" bson:"id"`
+	Type string             `json:"type" bson:"type"`
 }

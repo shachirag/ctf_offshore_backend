@@ -66,9 +66,6 @@ func GetCart(ctx context.Context, db *database.DB) ([]*model.CartListing, error)
 		catchIDs = append(catchIDs, id)
 	}
 
-	// log.Printf("Fish Species IDs: %+v\n", fishSpeciesIDs)
-	// log.Printf("Catch IDs: %+v\n", catchIDs)
-
 	fishDetails, err := FetchFishDetails(ctx, db, fishSpeciesIDs)
 	if err != nil {
 		return nil, gqlerror.Errorf("Failed to fetch fish details")
@@ -89,10 +86,9 @@ func GetCart(ctx context.Context, db *database.DB) ([]*model.CartListing, error)
 		catchID := catchIDMap[cartItem.ID]
 		if fish, exists := fishDetails[fishID]; exists {
 			cartItem.Fish = &model.FishData{
-				ID:          fish.Id.Hex(),
-				Image:       fish.Image,
-				Name:        fish.SpeciesName,
-				PricePerLbs: fish.BuyerPrice,
+				ID:    fish.Id.Hex(),
+				Image: fish.Image,
+				Name:  fish.SpeciesName,
 			}
 		}
 		if catch, exists := catchDetails[catchID]; exists {
@@ -101,9 +97,10 @@ func GetCart(ctx context.Context, db *database.DB) ([]*model.CartListing, error)
 				Weight:      catch.TotalWeight,
 				TagNumber:   catch.TagNumber,
 				IsAvailable: !catchInOrders[catchID],
+				PricePerLbs: catch.BuyerPricePerLbs,
 			}
 			if cartItem.Fish != nil {
-				cartItem.TotalPrice = cartItem.Catch.Weight * cartItem.Fish.PricePerLbs
+				cartItem.TotalPrice = cartItem.Catch.Weight * cartItem.Catch.PricePerLbs
 			}
 		}
 	}

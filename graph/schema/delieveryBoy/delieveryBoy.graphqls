@@ -13,6 +13,7 @@ type TrackInfoResponse {
   latitude: Float!
   statusNote: String
   createdAt: String!
+  deliveryStatus: DeliveryStatus
 }
 
 extend type Mutation {
@@ -62,6 +63,7 @@ type Fish {
   totalWeight: Float!
   fishSpeciesName: String!
   totalPrice: Float!
+  pricePerLbs: Float!
   tagNumber: String!
   dateTime: String!
   location: String!
@@ -74,7 +76,6 @@ type Fish {
 }
 
 type DeliveryStatus {
-  deliveryStartTime: String!
-  deliveryEndTime: String!
+  deliveryDateTime: String!
   status: String!
 }

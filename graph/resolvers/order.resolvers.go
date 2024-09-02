@@ -36,3 +36,12 @@ func (r *queryResolver) BuyerOrderDetail(ctx context.Context, id string) (*model
 	}
 	return payload, nil
 }
+
+// BuyerCatchesTrackInfo is the resolver for the buyerCatchesTrackInfo field.
+func (r *queryResolver) BuyerCatchesTrackInfo(ctx context.Context, tagNumber string) ([]*model.BuyerCatchesTrackInfo, error) {
+	payload, err := order.BuyerCatchesTrackInfo(ctx, r.DB, tagNumber)
+	if err != nil {
+		return nil, err
+	}
+	return payload, nil
+}

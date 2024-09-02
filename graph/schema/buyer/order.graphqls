@@ -17,6 +17,18 @@ extend type Query {
     status: String!
   ): BuyerOrdersPaginationResponse!
   buyerOrderDetail(id: ID!): BuyerOrderDetail!
+  buyerCatchesTrackInfo(tagNumber: String!): [BuyerCatchesTrackInfo!]!
+}
+
+type BuyerCatchesTrackInfo {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  address: String!
+  longitude: Float!
+  latitude: Float!
+  statusNote: String
+  createdAt: String!
 }
 
 type BuyerOrdersPaginationResponse {

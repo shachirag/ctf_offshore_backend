@@ -187,6 +187,17 @@ type BuyerCatchesByFish struct {
 	Price  float64 `json:"price"`
 }
 
+type BuyerCatchesTrackInfo struct {
+	ID         string  `json:"id"`
+	FirstName  string  `json:"firstName"`
+	LastName   string  `json:"lastName"`
+	Address    string  `json:"address"`
+	Longitude  float64 `json:"longitude"`
+	Latitude   float64 `json:"latitude"`
+	StatusNote *string `json:"statusNote,omitempty"`
+	CreatedAt  string  `json:"createdAt"`
+}
+
 type BuyerCompanyInfo struct {
 	Name        string   `json:"name"`
 	Website     *string  `json:"website,omitempty"`
@@ -338,6 +349,7 @@ type CatchData struct {
 	Weight      float64 `json:"weight"`
 	TagNumber   string  `json:"tagNumber"`
 	IsAvailable bool    `json:"isAvailable"`
+	PricePerLbs float64 `json:"pricePerLbs"`
 }
 
 type CatchDetail struct {
@@ -422,9 +434,8 @@ type CompanyInfoInput struct {
 }
 
 type DeliveryStatus struct {
-	DeliveryStartTime string `json:"deliveryStartTime"`
-	DeliveryEndTime   string `json:"deliveryEndTime"`
-	Status            string `json:"status"`
+	DeliveryDateTime string `json:"deliveryDateTime"`
+	Status           string `json:"status"`
 }
 
 type Earnings struct {
@@ -433,12 +444,14 @@ type Earnings struct {
 }
 
 type EditAdminSideCatchRequestInput struct {
-	TotalWeight     float64           `json:"totalWeight"`
-	TagNumber       string            `json:"tagNumber"`
-	TotalBuyerPrice *float64          `json:"totalBuyerPrice,omitempty"`
-	Story           *string           `json:"story,omitempty"`
-	NewPhotosFiles  []*graphql.Upload `json:"newPhotosFiles,omitempty"`
-	OldPhotosUrls   []string          `json:"oldPhotosUrls,omitempty"`
+	TotalWeight       float64           `json:"totalWeight"`
+	TagNumber         string            `json:"tagNumber"`
+	TotalBuyerPrice   *float64          `json:"totalBuyerPrice,omitempty"`
+	BuyerPricePerLbs  *float64          `json:"buyerPricePerLbs,omitempty"`
+	SellerPricePerLbs *float64          `json:"sellerPricePerLbs,omitempty"`
+	Story             *string           `json:"story,omitempty"`
+	NewPhotosFiles    []*graphql.Upload `json:"newPhotosFiles,omitempty"`
+	OldPhotosUrls     []string          `json:"oldPhotosUrls,omitempty"`
 }
 
 type EditBuyerCompanyInfoInput struct {
@@ -534,6 +547,7 @@ type Fish struct {
 	TotalWeight     float64         `json:"totalWeight"`
 	FishSpeciesName string          `json:"fishSpeciesName"`
 	TotalPrice      float64         `json:"totalPrice"`
+	PricePerLbs     float64         `json:"pricePerLbs"`
 	TagNumber       string          `json:"tagNumber"`
 	DateTime        string          `json:"dateTime"`
 	Location        string          `json:"location"`
@@ -546,10 +560,9 @@ type Fish struct {
 }
 
 type FishData struct {
-	ID          string  `json:"id"`
-	Image       string  `json:"image"`
-	Name        string  `json:"name"`
-	PricePerLbs float64 `json:"pricePerLbs"`
+	ID    string `json:"id"`
+	Image string `json:"image"`
+	Name  string `json:"name"`
 }
 
 type FishInventories struct {
@@ -872,14 +885,15 @@ type TrackInfoPersonLoginResponse struct {
 }
 
 type TrackInfoResponse struct {
-	ID         string  `json:"id"`
-	FirstName  string  `json:"firstName"`
-	LastName   string  `json:"lastName"`
-	Address    string  `json:"address"`
-	Longitude  float64 `json:"longitude"`
-	Latitude   float64 `json:"latitude"`
-	StatusNote *string `json:"statusNote,omitempty"`
-	CreatedAt  string  `json:"createdAt"`
+	ID             string          `json:"id"`
+	FirstName      string          `json:"firstName"`
+	LastName       string          `json:"lastName"`
+	Address        string          `json:"address"`
+	Longitude      float64         `json:"longitude"`
+	Latitude       float64         `json:"latitude"`
+	StatusNote     *string         `json:"statusNote,omitempty"`
+	CreatedAt      string          `json:"createdAt"`
+	DeliveryStatus *DeliveryStatus `json:"deliveryStatus,omitempty"`
 }
 
 type TrackerLoginRequestInput struct {

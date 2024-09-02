@@ -36,6 +36,13 @@ func TrackInfo(ctx context.Context, db *database.DB, tagNumber string) ([]*model
 			return nil, gqlerror.Errorf("Failed to deocde trackInfomations")
 		}
 
+		var deliveryStatus string
+		var deliveryDateTime string
+		if trackInfo.DeliveryStatus != nil {
+			deliveryStatus = trackInfo.DeliveryStatus.Status
+			deliveryDateTime = trackInfo.DeliveryStatus.DeliveryDateTime.Format(time.RFC3339)
+		}
+
 		trackInfoData = append(trackInfoData, &model.TrackInfoResponse{
 			ID:         trackInfo.Id.Hex(),
 			FirstName:  trackInfo.FirstName,
@@ -45,6 +52,10 @@ func TrackInfo(ctx context.Context, db *database.DB, tagNumber string) ([]*model
 			Latitude:   trackInfo.Location.Coordinates[1],
 			StatusNote: trackInfo.StatusNote,
 			CreatedAt:  trackInfo.CreatedAt.Format(time.RFC3339),
+			DeliveryStatus: &model.DeliveryStatus{
+				Status:           deliveryStatus,
+				DeliveryDateTime: deliveryDateTime,
+			},
 		})
 
 	}

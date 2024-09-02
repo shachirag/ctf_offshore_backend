@@ -3,56 +3,42 @@ package delieveryboy
 import (
 	"context"
 	"ctfOffShore/database"
-	"ctfOffShore/entity"
 	"ctfOffShore/graph/model"
+	"time"
 
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 func DeliveryStatus(ctx context.Context, db *database.DB, id string, role string, deliveryById string) (*model.Response, error) {
 	var (
-		catchColl = db.GetCollection("catch")
+		trackInfoColl = db.GetCollection("trackInfo")
 	)
-
-	catchObjID, err := primitive.ObjectIDFromHex(id)
-	if err != nil {
-		return nil, gqlerror.Errorf("invalid catch Id")
-	}
 
 	deliveryByObjID, err := primitive.ObjectIDFromHex(deliveryById)
 	if err != nil {
 		return nil, gqlerror.Errorf("invalid delivery by Id")
 	}
 
-	orderFilter := bson.M{
-		"items.catchId": catchObjID,
-	}
-
-	var order entity.OrderEntity
-	err = db.GetCollection("order").FindOne(ctx, orderFilter).Decode(&order)
-	if err != nil {
-		return nil, gqlerror.Errorf("fish not ordered yet")
-	}
-
-	filter := bson.M{
-		"_id": catchObjID,
+	trackInfoFilter := bson.M{
+		"trackInfoPersonId": deliveryByObjID,
 	}
 
 	update := bson.M{
 		"$set": bson.M{
-			"deliveryStatus.deliveryBy.id":     deliveryByObjID,
-			"deliveryStatus.deliveryBy.type":   role,
-			"deliveryStatus.status":            "delivered",
-			"deliveryStatus.deliveryStartTime": order.DeliveryStartTime,
-			"deliveryStatus.deliveryEndTime":   order.DeliveryEndTime,
+			"deliveryStatus.deliveryBy.id":    deliveryByObjID,
+			"deliveryStatus.deliveryBy.type":  role,
+			"deliveryStatus.status":           "delivered",
+			"deliveryStatus.deliveryDateTime": time.Now().UTC(),
 		},
 	}
 
-	_, err = catchColl.UpdateOne(ctx, filter, update)
+	opts := options.FindOneAndUpdate().SetSort(bson.D{{Key: "createdAt", Value: -1}})
+	err = trackInfoColl.FindOneAndUpdate(ctx, trackInfoFilter, update, opts).Err()
 	if err != nil {
-		return nil, gqlerror.Errorf("Failed to insert trackInfo")
+		return nil, gqlerror.Errorf("Failed to update status note: " + err.Error())
 	}
 
 	return &model.Response{

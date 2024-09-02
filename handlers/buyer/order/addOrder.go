@@ -126,7 +126,7 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 	for _, catch := range catches {
 		fishInventory := fishInventoriesHashMap[catch.Species.ID]
 
-		earning := (catch.BuyerPricePerLbs - catch.SellerPricePerLbs) * catch.TotalWeight
+		earning := catch.BuyerTotalPrice - catch.SellerTotalPrice
 		totalEarnings += earning
 
 		item := entity.Item{
@@ -245,6 +245,23 @@ func AddOrder(ctx context.Context, db *database.DB, sesClient *ses.Client, data 
 			_, err = db.GetCollection("fishInventory").BulkWrite(sessCtx, fishUpdates, options.BulkWrite().SetOrdered(false))
 			if err != nil {
 				return nil, gqlerror.Errorf("Failed to update fish inventory")
+			}
+		}
+
+		var catchUpdates []mongo.WriteModel
+		for _, catchID := range catchObjIDs {
+			catchFilter := bson.M{"_id": catchID}
+			catchUpdate := bson.M{
+				"$set": bson.M{"orderId": order.Id},
+			}
+			updateModel := mongo.NewUpdateOneModel().SetFilter(catchFilter).SetUpdate(catchUpdate)
+			catchUpdates = append(catchUpdates, updateModel)
+		}
+
+		if len(catchUpdates) > 0 {
+			_, err = db.GetCollection("catch").BulkWrite(sessCtx, catchUpdates, options.BulkWrite().SetOrdered(false))
+			if err != nil {
+				return nil, gqlerror.Errorf("Failed to update catch with orderId")
 			}
 		}
 

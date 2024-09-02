@@ -110,6 +110,20 @@ func EditAdminSideCatch(ctx context.Context, db *database.DB, catchId string, in
 		updateFields["adminCatch.buyerTotalPrice"] = *input.TotalBuyerPrice
 	}
 
+	if input.BuyerPricePerLbs != nil {
+		updateFields["buyerTotalPrice"] = *input.BuyerPricePerLbs * input.TotalWeight
+		updateFields["buyerPricePerLbs"] = *input.BuyerPricePerLbs
+		updateFields["adminCatch.buyerPricePerLbs"] = *input.BuyerPricePerLbs
+		updateFields["adminCatch.buyerTotalPrice"] = *input.BuyerPricePerLbs * input.TotalWeight
+	}
+
+	if input.SellerPricePerLbs != nil {
+		updateFields["sellerTotalPrice"] = *input.SellerPricePerLbs * input.TotalWeight
+		updateFields["sellerPricePerLbs"] = *input.SellerPricePerLbs
+		updateFields["adminCatch.sellerPricePerLbs"] = *input.SellerPricePerLbs
+		updateFields["adminCatch.sellerTotalPrice"] = *input.SellerPricePerLbs * input.TotalWeight
+	}
+
 	updateFields["images"] = append(input.OldPhotosUrls, newPhotosURLs...)
 	updateFields["adminCatch.images"] = append(input.OldPhotosUrls, newPhotosURLs...)
 	update := bson.M{"$set": updateFields}

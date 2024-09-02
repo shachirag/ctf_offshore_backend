@@ -8,13 +8,13 @@ import (
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
 )
 
 func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber string) (*model.Fish, error) {
 	var catch entity.CatchEntity
 
 	catchColl := db.GetCollection("catch")
-	fishInventoryColl := db.GetCollection("fishInventory")
 
 	filter := bson.M{
 		"tagNumber": tagNumber,
@@ -29,36 +29,36 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 		}, nil
 	}
 
-	fishInventoryFilter := bson.M{
-		"_id": catch.Species.ID,
-	}
-
-	var fishInventory entity.FishInventoryEntity
-	err = fishInventoryColl.FindOne(ctx, fishInventoryFilter).Decode(&fishInventory)
-	if err != nil {
-		return &model.Fish{
-			Status: false,
-		}, nil
-	}
-
 	images := []string{}
 	if len(catch.Images) > 0 {
 		images = catch.Images
 	}
 
-	var orderStatus string
-	var orderDeliveryStartTime string
-	var orderDeliveryEndTime string
-	if catch.DeliveryStatus != nil {
-		orderStatus = catch.DeliveryStatus.Status
-		orderDeliveryStartTime = catch.DeliveryStatus.DeliveryStartTime.Format(time.RFC3339)
-		orderDeliveryEndTime = catch.DeliveryStatus.DeliveryEndTime.Format(time.RFC3339)
+	var trackInfo entity.TrackInfoEntity
+	trackInfoFilter := bson.M{
+		"tagNumber":      tagNumber,
+		"deliveryStatus": bson.M{"$exists": true},
+	}
+
+	err = db.GetCollection("trackInfo").FindOne(ctx, trackInfoFilter).Decode(&trackInfo)
+	if err != nil && err != mongo.ErrNoDocuments {
+		return &model.Fish{
+			Status: false,
+		}, nil
+	}
+
+	var deliveryStatus string
+	var deliveryDateTime string
+	if trackInfo.DeliveryStatus != nil {
+		deliveryStatus = trackInfo.DeliveryStatus.Status
+		deliveryDateTime = trackInfo.DeliveryStatus.DeliveryDateTime.Format(time.RFC3339)
 	}
 
 	return &model.Fish{
 		ID:              catch.Id.Hex(),
 		TotalWeight:     catch.TotalWeight,
-		TotalPrice:      fishInventory.BuyerPrice,
+		TotalPrice:      catch.BuyerPricePerLbs * catch.TotalWeight,
+		PricePerLbs:     catch.BuyerPricePerLbs,
 		TagNumber:       catch.TagNumber,
 		FishSpeciesName: catch.Species.Name,
 		DateTime:        catch.DateTime.Format("01/02/2006"),
@@ -69,9 +69,8 @@ func GetFishDetailbyTagNumber(ctx context.Context, db *database.DB, tagNumber st
 		Images:          images,
 		Status:          true,
 		DeliveryStatus: &model.DeliveryStatus{
-			Status:            orderStatus,
-			DeliveryStartTime: orderDeliveryStartTime,
-			DeliveryEndTime:   orderDeliveryEndTime,
+			Status:           deliveryStatus,
+			DeliveryDateTime: deliveryDateTime,
 		},
 	}, nil
 }
