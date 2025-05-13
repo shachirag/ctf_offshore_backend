@@ -31,34 +31,6 @@ func GetCatchesByFish(ctx context.Context, db *database.DB, page int, limit int,
 
 	catchColl := db.GetCollection("catch")
 
-	// orderColl := db.GetCollection("order")
-
-	// orderFilter := bson.M{
-	// 	"items": bson.M{
-	// 		"$elemMatch": bson.M{
-	// 			"catchId": bson.M{"$exists": true, "$ne": nil},
-	// 		},
-	// 	},
-	// }
-
-	// orderCursor, err := orderColl.Find(ctx, orderFilter)
-	// if err != nil {
-	// 	return nil, gqlerror.Errorf("Failed to fetch orders")
-	// }
-	// defer orderCursor.Close(ctx)
-
-	// var catchIDsInOrders []primitive.ObjectID
-	// for orderCursor.Next(ctx) {
-	// 	var order entity.OrderEntity
-	// 	err := orderCursor.Decode(&order)
-	// 	if err != nil {
-	// 		return nil, gqlerror.Errorf("Failed to decode orders")
-	// 	}
-	// 	for _, item := range order.Items {
-	// 		catchIDsInOrders = append(catchIDsInOrders, item.CatchId)
-	// 	}
-	// }
-
 	filter := bson.M{
 		"status":     "approved",
 		"species.id": fishObjId,
@@ -66,12 +38,36 @@ func GetCatchesByFish(ctx context.Context, db *database.DB, page int, limit int,
 		"orderId":    bson.M{"$exists": false},
 	}
 
-	// if len(catchIDsInOrders) > 0 {
-	// 	filter["_id"] = bson.M{"$nin": catchIDsInOrders}
-	// }
-
 	if search != "blank" {
-		filter["species.name"] = primitive.Regex{Pattern: search, Options: "i"}
+		sellerColl := db.GetCollection("seller")
+		sellerCursor, err := sellerColl.Find(ctx, bson.M{
+			"signUpInfo.name": primitive.Regex{Pattern: search, Options: "i"},
+		})
+		if err != nil {
+			return nil, gqlerror.Errorf("Failed to search seller name")
+		}
+		defer sellerCursor.Close(ctx)
+
+		var matchedSellerIDs []primitive.ObjectID
+		for sellerCursor.Next(ctx) {
+			var seller entity.SellerEntity
+			if err := sellerCursor.Decode(&seller); err != nil {
+				return nil, gqlerror.Errorf("Failed to decode seller data")
+			}
+			matchedSellerIDs = append(matchedSellerIDs, seller.Id)
+		}
+
+		if len(matchedSellerIDs) == 0 {
+			return &model.CatchByFishPaginationResponse{
+				Total:       0,
+				PerPage:     limit,
+				CurrentPage: page,
+				TotalPages:  0,
+				Catches:     []*model.CatchesByFish{},
+			}, nil
+		}
+
+		filter["sellerId"] = bson.M{"$in": matchedSellerIDs}
 	}
 
 	sortOptions := options.Find().SetSort(bson.M{"updatedAt": -1})
